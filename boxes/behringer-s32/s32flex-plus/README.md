@@ -84,7 +84,7 @@ switch that is set up for it, carries more streams.
 - A power loss during a swap can damage both bitstreams. The loader stops on the
   record check; recovery needs USB and `tools/multiboot_install.py`.
 - The loader is not integrated into ATSB Flasher. Use the local tool and follow
-  its write checks. 48 V and full-scale audio are real: read the AtSB safety
+  its write checks. 48 V and full-scale audio are real: read the ATSB safety
   [disclaimer](../../../DISCLAIMER.md) first.
 
 ## Folder layout

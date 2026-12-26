@@ -120,6 +120,13 @@ SoundGrid firmware. [Step by step](docs/restore-original.md).
 
 ## Contributing
 
+**Anybody can open a pull request.** Fork the repository, make the change, send it. Merging and releases are done by Rieger Gergő only.
+
+**Please send proof from a real box.** I do not own every stagebox and cannot test them all myself, so a firmware change needs a photo, video or screenshot of it running on yours before it is merged
+or released as proven: [what to send](CONTRIBUTING.md#proof-from-a-real-box). No box? Send it anyway as a draft, and somebody who has one can test it.
+
+If you already have a tool or firmware of your own for one of these boxes, bring it here: the aim is one app for all of them, and your name stays on your work.
+
 Firmware for a listed stagebox requires a folder and a short manifest, without changes to the program.
 Start with the [guide and template](docs/add-a-box-or-firmware.md), then read the [contribution rules](CONTRIBUTING.md). The developer and everybody whose work is included are listed in
 ATSB Flasher under **About**.

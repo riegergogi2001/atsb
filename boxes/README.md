@@ -28,9 +28,8 @@ controller firmware, which the official 3.1 update brings.
 **The SD8 and the SD16 have the same FPGA and the same USB identifiers.** An image says which box it is for in its manifest,
 and the program refuses it for the other one.
 
-Other projects for boxes that are not here: [s32flex](https://github.com/soundflex-audio/s32flex) (S32) and
-[OpenMixerProject/OpenStagebox](https://github.com/OpenMixerProject/OpenStagebox) (S32, DL32, S16), both GPL-3.0 and
-independent of ATSB.
+Other projects: [s32flex](https://github.com/soundflex-audio/s32flex) (S32), on which the S32 firmware here is based, and
+[OpenMixerProject/OpenStagebox](https://github.com/OpenMixerProject/OpenStagebox) (S32, DL32, S16), both GPL-3.0.
 
 ## A box folder
 

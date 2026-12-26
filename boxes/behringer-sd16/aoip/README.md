@@ -1,7 +1,7 @@
 # ATSB for AoIP: firmware for the Behringer SD16
 
 > [!CAUTION]
-> **Still in development and being optimized. Not for live use. Two networks (redundancy) are in the sources, version 0.3.1. Test images of 0.3.0 and of 0.3.1 ran on one SD16 on 2026-12-26, for some hours. 0.3.1 is out as a test release; 0.2.0 has one network only.**
+> **Still in development and being optimized. Not for live use. Two networks (redundancy) are in the sources, version 0.3.1. Test images of 0.3.0 and of 0.3.1 ran on one SD16 on 2026-12-26, for some hours. 0.3.1 is inside ATSB Flasher at the level Test; 0.2.0 has one network only.**
 >
 > 1. **Only an SD16 revision A.** Never write an image of it to another box: not to an SD8, which has [an image of its own](../../behringer-sd8/aoip/README.md), not to an S32 or DL32, not to an SD16 revision B. Their wiring is another one, and a wrong
 >    image can damage a box or put out 48 V.
@@ -62,7 +62,7 @@ later change of one or two outputs did in up to 11 of 20 runs with 6 channels, a
 | 0.3.1, the sources here | as 0.3.0, and the delay of each receive flow for the Latency tab of Dante Controller, and what the first run of 0.3.0 showed. On one SD16 since 2026-12-26: 12 outputs from both networks at 96 kHz, either cable pulled without a counted gap and without a click heard; an output on A alone gets the second network back by itself. The sender was our own software, not a genuine redundant device. What is open: [state](docs/state.md#version-031-the-latency-tab-and-what-030-showed-on-the-box) |
 | 0.3.0 | two networks. On one SD16 on 2026-12-26, for the first time. Before that simulated, gateware and program together, with either cable pulled at 48 and 96 kHz without a sample lost. The way to the first try: [test of two networks](docs/redundancy-test.md) |
 
-The image of 0.2.0 is not in the repository but beside its [release](https://github.com/riegergogi2001/atsb/releases/tag/behringer-sd16-aoip-0.2.0). Its manifest: [0.2.0.json](0.2.0.json). That of 0.3.1: [0.3.1.json](0.3.1.json), its image beside the [test release](https://github.com/riegergogi2001/atsb/releases/tag/behringer-sd16-aoip-0.3.1).
+The images of 0.2.0 and 0.3.1 are not in the repository but inside the released [ATSB Flasher](https://github.com/riegergogi2001/atsb/releases). Their manifests: [0.2.0.json](0.2.0.json), [0.3.1.json](0.3.1.json).
 
 ## Read next
 

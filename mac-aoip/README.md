@@ -13,6 +13,10 @@ A sound card for the Mac whose other side is the audio network, on two networks 
 
 ## Install
 
+**Without building anything:** it is inside the released [ATSB Flasher](https://github.com/riegergogi2001/atsb/releases) for the Mac. Click the name of the box at the top, choose **This Mac**, then the button that installs it.
+
+From the sources:
+
     rustup target add aarch64-apple-darwin x86_64-apple-darwin
     make -C package
 

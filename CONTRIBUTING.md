@@ -4,12 +4,30 @@ Firmware for any digital stagebox is welcome, and so are test reports and correc
 [docs/add-a-box-or-firmware.md](docs/add-a-box-or-firmware.md), with a template to copy. The rules in [AGENTS.md](AGENTS.md) apply to people too.
 Say what was tested on hardware and what was not. "Not tested" is a valid answer.
 
+**How it goes:** fork, change, pull request. Only the maintainer, Rieger Gergő, merges to `main` and makes releases.
+
 Before a pull request run `make check test-flasher`. It needs Python 3.11 or newer, and the network once, to download the packages of the program.
 If you change the SD16 firmware or its build scripts, run `make test`: it also builds that firmware and needs a RISC-V GCC 16, on a Mac
 `brew install riscv64-elf-gcc`. The one of Ubuntu 24.04 is too old: its program does not fit.
 
 You can help without writing code: a [test on your own box](https://github.com/riegergogi2001/atsb/issues/new/choose), a fact about a box that is not here yet, or a
 correction of the documents. Your name stays with your work: in the file, in the README of the firmware and in its manifest.
+
+## Proof from a real box
+
+The maintainer does not own every box. So a change of a firmware, or of how a box is written, is merged and released as proven only with proof that it ran on a real unit. Send with the pull request:
+
+1. **Which box**: model, revision and controller version, as ATSB Flasher shows them.
+2. **Which file**: version and SHA-256 of the exact image you tested. A new build needs a new test.
+3. **That it runs**: a photo or short video of the box with the firmware, and a screenshot of its web page, or of the box in LV1 or in the controller of the network.
+4. **What you tested**: sound at the inputs and outputs, sample rates, how long, and what you did **not** test.
+5. **48 V**, if the change touches it: the voltage you measured on that input and on the others, on and off. Only if you know how to do it safely.
+6. **The way back**: that the original firmware could be written again.
+
+Cover serial numbers, network addresses and faces. Do not open the box for a picture.
+
+Without a real box, open the pull request as a **draft** and say "simulated only". It can be merged at the level **Test** when the maintainer decides so, and stays there until somebody sends proof.
+Changes of documents, and of the program where they touch no box, need no proof.
 
 ## Licence of your contribution
 
