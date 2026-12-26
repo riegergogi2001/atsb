@@ -1,0 +1,4 @@
+# Copyright (c) 2026 xiaoyu and the S32Flex+ contributors
+read_verilog -sv -Irtl rtl/pll.v rtl/clock.v rtl/audio.v rtl/digital.v rtl/tx.v rtl/rx.v rtl/link.v rtl/top.v
+synth_ecp5 -top top -json build/top.json
+stat

@@ -1,0 +1,12 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# UDP and IGMP, with the headers of base/sd16/fw/net.c, which the packet builder makes.
+TESTS += test-udp
+## make test-udp        UDP and IGMP against frames of real hardware
+NET_SRC := fw/udp.c fw/igmp.c fw/side.c fw/device.c fw/rate.c fw/msg.c fw/stencil.c $(SD16)/fw/net.c $(SD16)/fw/util.c
+
+$(B)/net/test_udp: tests/test_udp.c $(NET_SRC) $(wildcard fw/*.h)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< $(NET_SRC)
+
+test-udp: $(B)/net/test_udp
+	$< tests/captures/dante_ptpv1.pcap

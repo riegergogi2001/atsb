@@ -1,0 +1,8 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# The follower of somebody else: Statime, branch for PTPv1, unchanged. Build context: its source folder.
+FROM rust:1-slim-bookworm
+RUN apt-get update && apt-get install -y --no-install-recommends git gcc libc6-dev ca-certificates && rm -rf /var/lib/apt/lists/*
+COPY . /src
+WORKDIR /src
+RUN cargo build --release --jobs 2 --package statime-linux --bin statime
+RUN apt-get update && apt-get install -y --no-install-recommends iproute2 && rm -rf /var/lib/apt/lists/*

@@ -1,0 +1,27 @@
+{
+  "note": "Drawn by us after looking at pictures of a unit. Plain letters, no logo and no lettering of the maker.",
+  "width": 566,
+  "height": 166,
+  "parts": [
+    {"kind": "case", "at": [2, 3, 562, 160], "round": 6},
+    {"kind": "panel", "at": [28, 10, 510, 146], "round": 2},
+    {"kind": "handle", "at": [14, 16, 134], "align": "left"},
+    {"kind": "handle", "at": [552, 16, 134], "align": "right"},
+    {"kind": "power", "at": [59.5, 21.5]},
+    {"kind": "lamp", "at": [59.5, 33], "lit": "power", "size": 5.2},
+    {"kind": "text", "at": [91, 25], "text": "AES50", "size": 7, "align": "center"},
+    {"kind": "lamp", "at": [84, 32], "size": 3.4, "repeat": {"count": 2, "step": [13, 0]}},
+    {"kind": "text", "at": [84, 41], "text": "A", "size": 5, "align": "center"},
+    {"kind": "text", "at": [97, 41], "text": "B", "size": 5, "align": "center"},
+    {"kind": "panel", "at": [50, 45, 51, 75], "round": 3, "tone": "light"},
+    {"kind": "network", "at": [74.5, 64.5], "turned": true, "repeat": {"count": 2, "step": [0, 36]}},
+    {"kind": "text", "at": [91.5, 82.5], "text": "ULTRANET", "size": 6.5, "align": "center", "turned": true, "tone": "black"},
+    {"kind": "usb", "at": [74.5, 136]},
+    {"kind": "text", "at": [91.5, 136], "text": "USB", "size": 6, "align": "center", "turned": true},
+    {"kind": "text", "at": [126, 32], "text": "SD8", "size": 17, "bold": true},
+    {"kind": "socket", "at": [144, 71], "channel": "in", "bare": true, "repeat": {"count": 8, "step": [48.5, 0], "first": 1}},
+    {"kind": "socket", "at": [144, 125], "channel": "out", "bare": true, "male": true, "pin_up": true, "repeat": {"count": 8, "step": [48.5, 0], "first": 1}},
+    {"kind": "text", "at": [435, 50.5], "text": "HI-Z", "size": 5, "align": "center"},
+    {"kind": "text", "at": [483.5, 50.5], "text": "HI-Z", "size": 5, "align": "center"}
+  ]
+}

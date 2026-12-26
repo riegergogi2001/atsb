@@ -1,0 +1,51 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-soundgrid-1.3.0",
+  "name": "ATSB for SoundGrid",
+  "version": "1.3.0",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "note": "Tested on a real SD16",
+  "facts": {
+    "Sample rate": "up to 96 kHz",
+    "Redundancy": "port A + B"
+  },
+  "fault": {
+    "text": "Rare loud click",
+    "fixed_in": "1.4.0"
+  },
+  "level": "proven",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-soundgrid-1.3.0.bit",
+  "size": 552159,
+  "sha256": "93217fb4239f7ff1bb266cb320b8dad88fadc7698d3b89ecc882c30397247f90",
+  "payload_sha256": "29b77b8a852ada1e0b5d402830abd82cba602ea46662f1ceb10ae3c32282d1b0",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "c371cb9",
+    "date": "2026-12-24"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
+  "source": "Commit a5c347b of this repository, in the folder of this file. It is the source state c371cb9 that the repository was imported from.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
+  "validation": "Built with every check of the build passed, 270 pages. The complete simulation suite passed. Written to one revision A SD16 on 2026-12-24: the first minutes with LV1 at 96 kHz, clock master, port A, had sound, and no network error was counted. The event log showed a few seconds of clipping: the owner was plugging jacks in and out at that moment. The unit then ran for nearly four hours without a restart and without a network error, LV1 connected for part of it. Its owner tested it and says that it works. Details: docs/validation.md.",
+  "limitations": [
+    "Seen on one SD16 only.",
+    "A packet that arrives almost too late can give one loud click on an output. Do not use it on a large system. Closed in 1.4.0, seen in the simulation only.",
+    "Going back to the original firmware was done once on an SD16 after a SoundGrid firmware; which version it was is not noted."
+  ]
+}

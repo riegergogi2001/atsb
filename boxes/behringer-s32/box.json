@@ -1,0 +1,17 @@
+{
+  "id": "behringer-s32",
+  "manufacturer": "Behringer",
+  "model": "S32",
+  "enabled": false,
+  "backend": null,
+  "usb_vid": null,
+  "product_pattern": null,
+  "revisions": [],
+  "controller_versions": [],
+  "limitations": [
+    "Disabled in ATSB Flasher. The program has no backend or manifest for this box.",
+    "S32Flex+ SoundGrid and AoIP sources are in s32flex-plus/ but there is no image and no manifest.",
+    "The S32 uses a USB update mode and a standard application slot, but this path is not integrated or tested in ATSB; use a tested local flash tool and keep a SoundGrid restore set.",
+    "Hardware identifiers and supported firmware revisions are not complete in this definition."
+  ]
+}

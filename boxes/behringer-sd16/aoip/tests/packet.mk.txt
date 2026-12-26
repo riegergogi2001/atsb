@@ -1,0 +1,22 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# What every part shares: names, packet builder, names in DNS messages.
+TESTS += test-packet test-rate test-side
+## make test-rate       the numbers of the four sample rates
+## make test-side       port B stays in use when the milliseconds begin anew
+## make test-packet     shared packet builder, DNS names, channel names, register values
+# For the tests of the other parts: the shared files, and the platform that notes what is sent and written.
+SHARED_SRC := fw/device.c fw/rate.c fw/msg.c fw/dns.c tests/platform.c $(SD16)/fw/util.c
+SHARED_DEP := $(SHARED_SRC) $(wildcard fw/*.h) tests/platform.h
+
+$(B)/packet/%: tests/%.c fw/stencil.c fw/side.c $(SHARED_DEP)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< fw/stencil.c fw/side.c $(SHARED_SRC) -lm
+
+test-rate: $(B)/packet/test_rate
+	$<
+
+test-packet: $(B)/packet/test_packet
+	$<
+
+test-side: $(B)/packet/test_side
+	$<

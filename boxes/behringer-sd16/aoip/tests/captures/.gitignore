@@ -1,0 +1,4 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Fetched by fetch.sh, never committed.
+*.pcap
+netaudio_*.txt

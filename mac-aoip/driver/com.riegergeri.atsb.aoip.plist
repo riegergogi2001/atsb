@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Copyright (c) 2026 Rieger Gergő and the ATSB contributors
+
+     The launch daemon of the service, for /Library/LaunchDaemons. launchd gives the service the
+     Mach service name that the driver looks for, and starts it again if it ends. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.riegergeri.atsb.aoip</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/Library/PrivilegedHelperTools/atsb-aoip</string>
+		<string>--service</string>
+	</array>
+	<key>MachServices</key>
+	<dict>
+		<key>com.riegergeri.atsb.aoip</key>
+		<true/>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+</dict>
+</plist>

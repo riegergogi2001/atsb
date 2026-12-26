@@ -1,0 +1,44 @@
+{
+  "kind": "firmware",
+  "id": "openstagebox-sd8-1.1.1",
+  "name": "SoundGrid for SD8",
+  "version": "1.1.1",
+  "short": "SoundGrid 48 kHz",
+  "purpose": "For Waves LV1",
+  "facts": {
+    "Sample rate": "44.1 and 48 kHz",
+    "Redundancy": "no, port A only"
+  },
+  "level": "proven",
+  "device": "behringer-sd8",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "openstagebox-sd8-1.1.1.bit",
+  "size": 592283,
+  "sha256": "544d1b02b1b34dca3624b7d6b54658ceae19ae9950d112960b583a93f72da51a",
+  "payload_sha256": "e9e81f84e9ba07b7f89f0c420788a5d44201fc7aba32feb0bb7fde06093dd4e2",
+  "minimum_manager_version": "0.9.0",
+  "build": {
+    "name": "main",
+    "commit": "73cb996",
+    "date": "2026-12-17"
+  },
+  "authors": [
+    "Norman Alié and the OpenStagebox contributors"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0",
+  "source": "https://github.com/normanalie/OpenStagebox/releases/tag/v1.1.1",
+  "redistribution": "Made by Norman Alié and the OpenStagebox contributors, PolyForm Noncommercial 1.0.0. The image is not in this repository: take it from release v1.1.1 of https://github.com/normanalie/OpenStagebox.",
+  "validation": "Test build of commit 73cb996, written and started on a revision A SD8 (290 pages) and used for the hardware tests of 2026-12-18 with LV1 16.5.267.371: clock master moved to the SD8 and back at 48 kHz, server buffer changes while audio plays at 44.1 and 48 kHz, as clock master and slave. Programmed from Windows 11 by Manager build 9a66e588 on 2026-12-18. Announces 1.1.1 to LV1, like the earlier 1.1.1 build id2 (5918c66), which the Manager programmed from Windows.",
+  "limitations": [
+    "44.1 and 48 kHz only. At 88.2 and 96 kHz, LV1 shows the stagebox without audio.",
+    "Network on port A only, 100 Mb/s.",
+    "Output selector: A1-8 for the LV1 driver, A17-24 for DiGiGrid IOX emulation without the driver. A9-16 is reserved and stops the stagebox with red flashes."
+  ]
+}

@@ -1,0 +1,27 @@
+# build outputs
+build/
+target/
+dist/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+.venv*/
+# local configuration: never committed
+local.env
+*.local
+# portable data folder of ATSB Flasher: private firmware packages and the official update
+ATSB-Data/
+*.official-update
+# compiled, captured or vendor files never belong here
+*.bit
+*.bin
+*.ncd
+*.dll
+*.exe
+*.pcap
+*.pcapng
+*.lic
+*.pem
+*.key
+.DS_Store

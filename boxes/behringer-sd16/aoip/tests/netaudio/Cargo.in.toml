@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Written to the build folder by tests/txctl.mk.txt, with the place of the netaudio sources.
+[package]
+name = "sd16-netaudio"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+netaudio-core = { path = "@NETAUDIO@/packages/netaudio-core" }
+
+[workspace]

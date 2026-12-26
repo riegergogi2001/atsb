@@ -1,0 +1,101 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Gateware, simulated with Icarus Verilog. Each bench plays a file that a Python script has written, and the script checks what came out.
+TESTS += test-queue
+## make test-queue      filter of the received frames, queue of the processor, time stamps
+IVERILOG := iverilog -g2005 -DSIM $(BOX_RTL) -Irtl/eth
+SD16RTL := $(SD16)/rtl
+GW := $(B)/gateware
+SIMPY := sim/frames.py
+RX_RTL := $(addprefix rtl/eth/,eth_rx.v rx_filter.v rx_front.v eth_rxq.v rx_memory.v rx_queues.v)
+
+# Scene, PACE, HOLD, LINKW, +odd or nothing (sim/tb_queue.v)
+QUEUE_RUNS ?= "table 0 0 26" "flood 0 2000000 26" "long 0 2000000 26" "orders 16000 0 26" "tables 0 0 26" "same 0 0 26" "same 0 0 26 odd" "floods 8000 0 26" \
+              "strange 16000 0 26" "limits 0 2000000 26" "link 3200 0 14" "change 0 0 8"
+test-queue: sim/test_queue.py $(SIMPY)
+	@set -e; for v in $(QUEUE_RUNS); do set -- $$v; d=$(GW)/queue_$$1$$5; mkdir -p $$d; \
+	  $(IVERILOG) -DPACE=$$2 -DHOLD=$$3 -DLINKW=$$4 -o $$d/tb.vvp sim/tb_queue.v sim/rmii.v $(RX_RTL) $(SD16RTL)/audio/sample_clock.v; \
+	  $(PYTHON) sim/test_queue.py prepare $$1 $$d; (cd $$d && vvp -n tb.vvp $${5:++$$5} > vvp.log); $(PYTHON) sim/test_queue.py check $$1 $$d; done
+
+# The S32 has an audio block, memories and a transmitter of its own.
+S32RTL := $(S32)/rtl
+AUDIO_RTL := rtl/eth/eth_rx.v rtl/eth/rx_filter.v rtl/eth/rx_front.v $(SD16RTL)/audio/level.v $(SD16RTL)/audio/meter.v \
+             $(if $(filter s32,$(BOX)),$(filter-out rtl/audio/audio.v rtl/audio/input_ring.v rtl/audio/output_ring.v,$(wildcard rtl/audio/*.v)) $(addprefix $(S32RTL)/,audio_s32.v input_ring.v output_ring.v), \
+               $(wildcard rtl/audio/*.v))
+TXQ_RTL := $(if $(filter s32,$(BOX)),$(S32RTL),$(SD16RTL)/eth)/eth_txq.v
+AUDIO_CAPTURE := tests/captures/dante_audio_multicast.pcap
+$(GW)/tb_audio.vvp: sim/tb_audio.v sim/rmii.v rtl/eth/crc2b_function.v $(AUDIO_RTL)
+	@mkdir -p $(@D)
+	$(IVERILOG) -o $@ sim/tb_audio.v sim/rmii.v $(AUDIO_RTL) $(TXQ_RTL) $(SD16RTL)/audio/sample_clock.v
+
+TX_SCENES ?= 48000 44100 96000eight 96000sixteen 96000mixed 96000many 88200mixed
+TESTS += test-audio-tx
+## make test-audio-tx   audio packets sent: every field and sample, a new second, the switch, the fullest tables. TX_SCENES="48000 ..."
+test-audio-tx: $(GW)/tb_audio.vvp
+	@set -e; for v in $(TX_SCENES); do d=$(GW)/tx_$$v; mkdir -p $$d; $(PYTHON) sim/test_audio_tx.py prepare $$v $$d $(AUDIO_CAPTURE); \
+	  (cd $$d && vvp -n ../tb_audio.vvp +rate=$$(echo $$v | tr -d a-z) > vvp.log); $(PYTHON) sim/test_audio_tx.py check $$v $$d $(AUDIO_CAPTURE); done
+
+TESTS += test-audio-tx-two
+## make test-audio-tx-two  the same packets through both ports, each port switched on and off, or given another receiver, while the other goes on. TX_SCENES as above
+test-audio-tx-two: $(GW)/tb_audio.vvp
+	@set -e; for v in $(TX_SCENES); do d=$(GW)/tx_two_$$v; mkdir -p $$d; $(PYTHON) sim/test_audio_tx_two.py prepare $$v $$d; \
+	  (cd $$d && vvp -n ../tb_audio.vvp +rate=$$(echo $$v | tr -d a-z) > vvp.log); $(PYTHON) sim/test_audio_tx_two.py check $$v $$d; done
+
+RX_SCENES ?= capture0 capture3 flows switch $(foreach r,44100 48000 88200 96000,rate$(r) chase$(r)) burst88200 burst96000 latency48000 latency96000 delays48000 delays96000 early88200 early96000 edge48000 edge96000 now48000 now96000 \
+             $(foreach r,48000 96000,short$(r) middle$(r) long$(r))
+TESTS += test-audio-rx
+## make test-audio-rx   audio packets received, those of a real unit too; the outputs. RX_SCENES="capture7 flows switch rate96000 chase44100 ..."
+test-audio-rx: $(GW)/tb_audio.vvp
+	@set -e; for v in $(RX_SCENES); do d=$(GW)/rx_$$v; mkdir -p $$d; $(PYTHON) sim/test_audio_rx.py prepare $$v $$d $(AUDIO_CAPTURE); \
+	  hz=$$(echo $$v | sed 's/^capture.*//; s/^[a-z]*//'); (cd $$d && vvp -n ../tb_audio.vvp $${hz:++rate=$$hz} > vvp.log); $(PYTHON) sim/test_audio_rx.py check $$v $$d $(AUDIO_CAPTURE); done
+
+RX_TWO_SCENES ?= $(foreach r,44100 48000 88200 96000,pull$(r)) slow48000 damaged same sameodd big past pastodd both48000 both96000 strange delays48000 delays96000 handover48000 handover96000 lost48000 lost96000
+TESTS += test-audio-rx-two
+## make test-audio-rx-two  the same audio from two networks: either one out, both at once, damaged, late, strange. RX_TWO_SCENES="pull48000 same ..."
+test-audio-rx-two: $(GW)/tb_audio.vvp
+	@set -e; for v in $(RX_TWO_SCENES); do d=$(GW)/two_$$v; mkdir -p $$d; n=$${v%odd}; $(PYTHON) sim/test_audio_rx_two.py prepare $$n $$d; \
+	  hz=$$(echo $$n | tr -d a-z); (cd $$d && vvp -n ../tb_audio.vvp +rings +rate=$${hz:-48000} $$(test $$n = $$v || echo +odd) > vvp.log); \
+	  $(PYTHON) sim/test_audio_rx_two.py check $$n $$d; done
+
+TESTS += test-mcu
+## make test-mcu        the bus of the original controller and the preamp chain: only a word of exactly the length of the box is latched, bit for bit
+test-mcu:
+	@mkdir -p $(GW)/mcu
+	$(IVERILOG) -o $(GW)/mcu/tb.vvp $(SD16)/sim/tb_mcu.v $(SD16RTL)/mcu/mcu_bus.v
+	cd $(GW)/mcu && vvp -n tb.vvp | tee tb.log && grep -q '^OK' tb.log
+
+# In the order of ise/top.prj, which is checked against it.
+TOP_RTL := rtl/top.v rtl/soc.v rtl/cpu/prog_rom.v rtl/cpu/zcmp_steps.v rtl/cpu/mul_steps.v $(RX_RTL) $(wildcard rtl/audio/*.v) rtl/diag/jtag_port.v \
+           $(addprefix $(SD16RTL)/,cpu/rv32i.v cpu/rvc_expand.v eth/rmii_in.v eth/eth_txq.v eth/mdio_poll.v mcu/mcu_bus.v mcu/uart_log.v dna.v \
+           audio/sample_clock.v audio/pll_mon.v audio/level.v audio/meter.v audio/adda.v audio/aes3_tx.v mcu/dac_speed.v)
+TESTS += test-top
+## make test-top        the whole gateware at its pins, with a program of its own: registers, time stamps, audio, release of the preamps,
+##                      changes of the sample rate with the digital outputs decoded, everything over port B while A has no link
+test-top:
+	@mkdir -p $(GW)/top
+	$(MAKE) -s -C fw B=../$(GW)/top START=../sim/start_top.S SRC=../sim/board.c REUSED=
+	$(IVERILOG) -o $(GW)/top/tb.vvp sim/tb_top.v sim/rmii.v $(SD16)/sim/converters.v $(SD16)/sim/phy_model.v $(TOP_RTL)
+	$(PYTHON) sim/test_top.py prepare $(GW)/top
+	cd $(GW)/top && vvp -n tb.vvp > vvp.log
+	$(PYTHON) sim/test_top.py check $(GW)/top
+	@mkdir -p $(GW)/top/restart && cp $(GW)/top/*.hex $(GW)/top/restart
+	cd $(GW)/top/restart && vvp -n ../tb.vvp +restart > vvp.log
+	$(PYTHON) sim/test_top.py restart $(GW)/top/restart
+	@mkdir -p $(GW)/top/rates && cp $(GW)/top/*.hex $(GW)/top/rates
+	$(PYTHON) sim/test_top.py prepare_rates $(GW)/top/rates
+	cd $(GW)/top/rates && vvp -n ../tb.vvp +rates > vvp.log
+	$(PYTHON) sim/test_top.py rates $(GW)/top/rates
+	@mkdir -p $(GW)/top/two && cp $(GW)/top/*.hex $(GW)/top/two
+	$(PYTHON) sim/test_top.py prepare_two $(GW)/top/two
+	cd $(GW)/top/two && vvp -n ../tb.vvp +two > vvp.log
+	$(PYTHON) sim/test_top.py check_two $(GW)/top/two
+
+TESTS += test-stage
+## make test-stage      the folder for ISE is complete: compiled as ISE sees it, without the definitions of the simulation
+test-stage:
+	@mkdir -p $(GW)/stage/fw
+	$(MAKE) -s -C fw B=../$(GW)/stage/fw
+	$(PYTHON) ise/stage.py $(GW)/stage/fw $(GW)/stage/ise
+	sh -n $(GW)/stage/ise/check_reports.sh
+	$(PYTHON) tests/test_stage.py $(GW)/stage/ise
+	cd $(GW)/stage/ise && iverilog -g2005 -Wall -Wno-timescale -i -t null -s top $$(sed -n 's/.*"\(.*\)"/\1/p' top.prj)
+	@echo "OK folder for ISE"

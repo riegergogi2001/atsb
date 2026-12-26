@@ -1,0 +1,26 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# The processor alone: its extensions beyond RV32IC are changes in the processor that everything runs on, so they have tests of their own.
+TESTS += test-rvc
+## make test-rvc        every compressed code through the expander of the processor, against the disassembler of the compiler
+## make test-cpu-model  the processor with each set of its extensions against QEMU, on random programs (needs qemu-system-riscv32; not part
+##                      of `make test`). MODEL_PROGRAMS=1000 for the long run
+CPU := $(SD16)/rtl/cpu
+CROSS_OF_FW = $$($(MAKE) -s --no-print-directory -C fw cross)
+
+RVC_SETS := none zcb zcb_zmmul
+test-rvc:
+	@set -e; cross=$(CROSS_OF_FW); for set in $(RVC_SETS); do d=$(B)/rvc/$$set; mkdir -p $$d; ext=$$(echo $$set | sed 's/^none$$//'); \
+	  iverilog -g2005 $$(for e in $$(echo $$ext | tr _ ' '); do echo -Ptb_rvc_expand.$$(echo $$e | tr a-z A-Z)=1; done) -o $$d/expand.vvp sim/tb_rvc_expand.v $(CPU)/rvc_expand.v; \
+	  (cd $$d && vvp -n expand.vvp); $(PYTHON) tests/cpu/test_rvc_expand.py $$d/expanded.txt $$cross rv32ic$${ext:+_$$ext}; done
+
+# Each set is the parameters of rv32i.v that are 1; rtl/soc.v builds the last one. Every instruction that fw/check_instructions.py lets
+# through for a set is met.
+MODEL_SETS := none zcb zcb+zcmp zmmul zcb+zcmp+zmmul
+MODEL_PROGRAMS ?= 100
+test-cpu-model:
+	@set -e; cross=$(CROSS_OF_FW); for set in $(MODEL_SETS); do \
+	  ext=$$(echo $$set | tr + ' ' | sed 's/^none$$//'); d=$(B)/model/$$set; mkdir -p $$d; \
+	  iverilog -g2005 $$(for e in $$ext; do echo -Ptb_cpu_model.$$(echo $$e | tr a-z A-Z)=1; done) -o $$d/tb.vvp sim/tb_cpu_model.v $(CPU)/rv32i.v $(CPU)/rvc_expand.v $(wildcard rtl/cpu/*_steps.v); \
+	  $(PYTHON) tests/cpu/test_model.py $$d $$cross $(MODEL_PROGRAMS) $$ext 2>$$d/model.log; done
+
+.PHONY: test-cpu-model

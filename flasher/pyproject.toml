@@ -1,0 +1,26 @@
+[project]
+name = "atsb-flasher"
+description = "Writes a firmware, or the original one, to a supported digital stagebox. Noncommercial use only."
+license = "PolyForm-Noncommercial-1.0.0"
+requires-python = ">=3.11"
+dynamic = ["version"]
+dependencies = ["PySide6-Essentials", "hidapi"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-xdist", "pyinstaller", "pillow"]
+
+[project.gui-scripts]
+atsb = "atsb.app:main"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "atsb.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

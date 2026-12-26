@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Rieger Gergő and the ATSB contributors
+[package]
+name = "atsb-aoip"
+version = "0.2.0"
+edition = "2021"
+description = "ATSB AoIP for the Mac: a sound card on two audio networks"
+license-file = "../LICENSE"
+publish = false
+
+[dependencies]
+libc = "0.2"
+serde_json = "1"
+
+[build-dependencies]
+cc = "1"
+
+[profile.release]
+# A thread that fails must not leave a service that answers and sends nothing: launchd starts it anew.
+panic = "abort"
+debug = 1
+
+[profile.dev]
+# Without any the audio threads do not keep up with 64 channels, and the tests run them in real time.
+opt-level = 1

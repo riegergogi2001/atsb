@@ -1,0 +1,48 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-aoip-0.2.0",
+  "name": "ATSB for AoIP",
+  "version": "0.2.0",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "note": "In development. No redundancy",
+  "facts": {
+    "Sample rate": "96 kHz tested",
+    "Redundancy": "no, port A only",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-aoip-0.2.0.bit",
+  "size": 592927,
+  "sha256": "d1b67296dd787fd63d99c5bf59b6647796a09c58c32236c3aa3b1f1867dae645",
+  "payload_sha256": "dac8442122ddcc213447f17f3d7bf92ffaebd0ee89f153fc2fa0ad7c9ebf2216",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "20f67d5",
+    "date": "2026-12-25"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "The folder of this file. The image was built from 20f67d5, the same program and gateware before they came into this repository; only paths, names and comments differ.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "Built with every check of the build passed, 290 pages, 0.521 ns to spare at 100 MHz. All 29 tests passed on e7fa7c8; after that came documents, comments and one build setting, and the program and the gateware stayed the same. Written to one revision A SD16 on 2026-12-25, 291 blocks, 0 retries. The first hours, according to its owner and the counters of the unit: clock leader at 96 kHz, all 12 outputs play, 16 inputs sent, multicast both ways. Known: short gaps in bursts, 2,268 over the 12 outputs in the first hour, none in the 45 minutes recorded after that. Cause according to its owner: high load on the Mac that sent the audio; no burst has been recorded yet. Not tried on it: sound at the inputs, gain, 48 V, the OUT switch on 9-16 and 17-24, another clock leader, a long run.",
+  "limitations": [
+    "No redundancy: one network on port A, no secondary.",
+    "Only the first minutes on one real SD16. Inputs, gain and 48 V were not tried there.",
+    "Not for live use. Without a password: whoever is on the network can switch on 48 V with a browser."
+  ]
+}

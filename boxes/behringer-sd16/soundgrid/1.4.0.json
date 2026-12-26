@@ -1,0 +1,48 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-soundgrid-1.4.0",
+  "name": "ATSB for SoundGrid",
+  "version": "1.4.0",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "note": "Tested on a real SD16",
+  "facts": {
+    "Sample rate": "up to 96 kHz",
+    "Redundancy": "port A + B",
+    "Live use": "not recommended yet"
+  },
+  "level": "proven",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-soundgrid-1.4.0.bit",
+  "size": 554991,
+  "sha256": "1349ba75f82c269c23759bdc27569bc8a4349e344fcdd752982626ef28268e10",
+  "payload_sha256": "0db9bcb0a6bf03557d146b992d2d8fd5f3fc449966268b1b70d87bed322d5ba3",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "4a9fbb0",
+    "date": "2026-12-25"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
+  "source": "The folder of this file. The image was built from 4a9fbb0, the same program and gateware before they came into this repository; only paths and names in comments differ.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
+  "validation": "Built with every check of the build passed, 271 pages, 0.717 ns to spare at 100 MHz. The complete simulation suite of 70 tests passed on a62e069, which differs only in the 48 V button of the web page; after that change the host tests and three scenarios of the complete system passed again. Written to one revision A SD16 on 2026-12-25, 272 blocks, 0 errors: with LV1 at 96 kHz, clock master, it ran, and changed between ports A and B in both directions. Its owner says that it works. That was a first run of minutes, not a long one: docs/validation.md.",
+  "limitations": [
+    "Seen on one SD16 only, at 96 kHz as clock master.",
+    "Not for live use. The fault of the versions before, a rare loud click on an output, is closed; that was seen in the simulation only.",
+    "Going back to the original firmware was done on an SD16 after an earlier SoundGrid firmware, not yet from this one."
+  ]
+}

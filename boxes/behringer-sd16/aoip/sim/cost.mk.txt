@@ -1,0 +1,17 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# What single calls cost the processor: sim/cost.c on the simulated processor alone. Read before gateware.mk.txt, whose variables are
+# therefore used in the commands only, or in a variable that is read late (=).
+TESTS += test-cost
+## make test-cost       the time of the calls that set the longest turns of the main loop: our largest discovery packet, questions and
+##                      responses of other units. Fails when one takes longer than its limit
+# us for each step of sim/cost.c: what was measured (8,720, 1,186, 1,178, 579, 3,370) plus a half. Before a name was judged by its
+# first label, steps 2 to 4 took 53,154, 54,350 and 2,978. Step 5 is as it was: one reading for each sender that is waited for.
+COST_LIMITS := 13100 1800 1800 900 5000
+COST_FW := mdns.c names.c dns.c msg.c device.c rate.c rx.c rx_find.c rx_flow.c side.c stencil.c txflow.c
+COST_RTL = rtl/soc.v rtl/cpu/prog_rom.v rtl/cpu/zcmp_steps.v rtl/cpu/mul_steps.v $(addprefix $(SD16RTL)/,cpu/rv32i.v cpu/rvc_expand.v audio/sample_clock.v)
+
+test-cost:
+	@mkdir -p $(GW)/cost
+	$(MAKE) -s -C fw B=../$(GW)/cost SRC="../sim/cost.c $(COST_FW) ../$(SD16)/fw/util.c"
+	$(IVERILOG) $(foreach n,1 2 3 4 5,-DLIMIT_$(n)=$(word $(n),$(COST_LIMITS))) -o $(GW)/cost/tb.vvp sim/tb_cost.v $(COST_RTL)
+	cd $(GW)/cost && vvp -n tb.vvp | tee cost.txt && grep -q "^OK cost" cost.txt

@@ -1,0 +1,27 @@
+# Tests only. Nothing is released, deployed or uploaded.
+name: tests
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: make check && python3 scripts/check_publication.py --history
+  flasher:
+    strategy:
+      matrix: {os: [windows-latest, macos-latest]}
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      # Not on Ubuntu: the program that its GCC 13.2 makes does not fit into the memory of the SD16.
+      - if: runner.os == 'macOS'
+        run: brew install riscv64-elf-gcc && make test-build
+      - run: python -m pip install -r flasher/scripts/requirements-build.txt
+      - run: python -m pytest -q --numprocesses auto
+        working-directory: flasher
+        env: {QT_QPA_PLATFORM: offscreen}

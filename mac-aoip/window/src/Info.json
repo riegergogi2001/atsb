@@ -1,0 +1,14 @@
+{
+  "CFBundleExecutable": "ATSB VSC",
+  "CFBundleIconFile": "icon",
+  "CFBundleIdentifier": "com.riegergeri.atsb.vsc",
+  "CFBundleName": "ATSB VSC",
+  "CFBundlePackageType": "APPL",
+  "CFBundleShortVersionString": "0.2.0",
+  "CFBundleVersion": "2",
+  "CFBundleInfoDictionaryVersion": "6.0",
+  "LSMinimumSystemVersion": "14.0",
+  "LSMultipleInstancesProhibited": true,
+  "NSHighResolutionCapable": true,
+  "NSHumanReadableCopyright": "Copyright (c) 2026 Rieger Gergő and the ATSB contributors"
+}

@@ -1,0 +1,31 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Pads whose delay the Ethernet PHY or the converters rely on, compared with every build by check_reports.sh.
+# Values of the ISE 14.7 build of commit 43cc5f4: slow corner, trce -a. Change one only with a hardware test.
+# Those of port B, except its clock, are the ones of port A: no build with a full port B exists yet. If the first one is refused
+# for a phy1 pad, compare its value with that of the same phy0 pad before it is written here.
+# pin        register  IBUF/IFD delay  then "out" clock-to-pad (ns), or "in" set-up and hold (ns)
+phy0_rclk    OFF1      0/0  out  10.848
+phy1_rclk    OFF1      0/0  out  10.801
+phy0_txen    OFF1      0/0  out  10.804
+phy0_txd<0>  OFF1      0/0  out  10.797
+phy0_txd<1>  OFF1      0/0  out  10.796
+phy1_txen    OFF1      0/0  out  10.804
+phy1_txd<0>  OFF1      0/0  out  10.797
+phy1_txd<1>  OFF1      0/0  out  10.796
+bclk         OFF1      0/0  out   9.333
+dac_d0       OFF1      0/0  out   9.345
+fsync        ODDR2     0/0  out   9.333
+mclk         ODDR2     0/0  out   9.388
+phy0_rxd<0>  IDDR2     0/5  in    0.900   0.762
+phy0_rxd<1>  IDDR2     0/5  in    0.887   0.778
+phy0_dv      IDDR2     0/5  in    0.891   0.772
+phy1_rxd<0>  IDDR2     0/5  in    0.900   0.762
+phy1_rxd<1>  IDDR2     0/5  in    0.887   0.778
+phy1_dv      IDDR2     0/5  in    0.891   0.772
+adc_d0       IDDR2     0/5  in    2.073  -0.704
+adc_d1       IDDR2     0/5  in    2.073  -0.704
+# Digital outputs: in the pad flip-flops, so that the two wires of a pair change together. No figure: nothing times them.
+aes_a_p      OFF1      0/0
+aes_a_n      OFF1      0/0
+aes_b_p      OFF1      0/0
+aes_b_n      OFF1      0/0

@@ -1,0 +1,16 @@
+Notice for the files adapted from Inferno-FPGA
+https://github.com/Nickster90s/Inferno-FPGA, commit a9b541bff05f802849f7aae5e9ef30adb2dcc6df
+
+Copyright 2025-2026 Nick
+
+Licensed under the Apache License, Version 2.0: Apache-2.0.txt beside this file.
+
+Adapted and changed here, in boxes/behringer-sd16/aoip/fw/:
+
+  arc.c     from firmware/dante_arc.c and firmware/dante_cmc.c
+  info.c    from firmware/dante_info.c
+  mdns.c    from firmware/mdns.c
+
+The NOTICE of that project, under the name "avb-aes3 - Standalone AVB endpoint on Colorlight i9plus", also lists components of others: a ULPI wrapper (GPL),
+a USB subsystem, LiteX and its libraries, openXC7, header values of jdksavdecc. Nothing of these is used here. It says of the rest: "All other source
+code in this repository is original work and is licensed under the Apache License, Version 2.0".

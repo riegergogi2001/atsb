@@ -1,0 +1,99 @@
+# Copyright (c) 2026 Norman Alié and the OpenStagebox contributors
+# SD16 port: Rieger Gergő
+# SD16 revision A (XC3S1400A-4FT256), the same main board as the SD8. Pinout: see docs/hardware/behringer/sd8/fpga-pinout.md.
+# Outputs as in the official image: LVCMOS33, 6 mA, slow slew. Inputs without pull resistors (straps of the PHYs).
+
+NET "fpgaclk" LOC = T8 | IOSTANDARD = LVCMOS33;
+NET "phy0_rclk" LOC = C16 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy0_txen" LOC = F16 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy0_txd<0>" LOC = F15 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy0_txd<1>" LOC = F14 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy0_rxd<0>" LOC = D16 | IOSTANDARD = LVCMOS33;
+NET "phy0_rxd<1>" LOC = C15 | IOSTANDARD = LVCMOS33;
+NET "phy0_dv" LOC = D14 | IOSTANDARD = LVCMOS33;
+NET "phy0_err" LOC = D15 | IOSTANDARD = LVCMOS33;
+NET "phy1_rclk" LOC = K14 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy1_txen" LOC = N16 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy1_txd<0>" LOC = N14 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy1_txd<1>" LOC = P16 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phy1_rxd<0>" LOC = L14 | IOSTANDARD = LVCMOS33;
+NET "phy1_rxd<1>" LOC = L16 | IOSTANDARD = LVCMOS33;
+NET "phy1_dv" LOC = M15 | IOSTANDARD = LVCMOS33;
+NET "phy1_err" LOC = M16 | IOSTANDARD = LVCMOS33;
+NET "n_phyrst" LOC = C11 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phymdc" LOC = E14 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "phymdio" LOC = E16 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+
+NET "fpgaclk" TNM_NET = "fpgaclk";
+TIMESPEC "TS_fpgaclk" = PERIOD "fpgaclk" 62.5 ns HIGH 50 %;
+
+# Register bus of the MCU (shared with the configuration flash IC8): everything is sampled at 16 MHz, there is
+# no clock on an ordinary ball any more.
+NET "spi_clk"  LOC = R14 | IOSTANDARD = LVCMOS33;
+NET "spi_mosi" LOC = P10 | IOSTANDARD = LVCMOS33;
+NET "sel0_n"   LOC = R5  | IOSTANDARD = LVCMOS33;
+NET "sel1_n"   LOC = T4  | IOSTANDARD = LVCMOS33;
+NET "spi_miso" LOC = T14 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+# Audio PLL CS2000 (IC9): word clock supplied, configuration port, recovered clock.
+NET "pll_in"   LOC = P8  | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "pll_cs_n" LOC = P9  | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "pll_din"  LOC = T7  | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "pll_sck"  LOC = T10 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "pll_out"  LOC = R9  | IOSTANDARD = LVCMOS33;
+# The PLL output clocks the measurement divider and the whole TDM link (rtl/audio/adda.v).
+NET "pll_out" CLOCK_DEDICATED_ROUTE = FALSE;
+NET "pll_clk" TNM_NET = "gpll";
+# 49.152 MHz at 96 kHz: 20.3 ns. The pads of the TDM link (ODDR2, IDDR2) also use the falling edge, and the PLL only
+# promises a duty cycle of 45 to 55 %: half a period can be 9.16 ns. 18.3 ns asks for that on both halves.
+TIMESPEC "TS_pll" = PERIOD "gpll" 18.3 ns HIGH 50 %;
+TIMESPEC "TS_c" = FROM "gpll" TO "g16" TIG;
+# Serial lines to the MCU (listening only)
+NET "u1tx" LOC = T11 | IOSTANDARD = LVCMOS33;
+NET "u1rx" LOC = R11 | IOSTANDARD = LVCMOS33;
+
+# The 16 MHz (MCU bus) and 100 MHz (Ethernet) domains only exchange slow, resynchronised signals.
+NET "clk16" TNM_NET = "g16";
+NET "clk" TNM_NET = "g100";
+TIMESPEC "TS_a" = FROM "g16" TO "g100" TIG;
+TIMESPEC "TS_b" = FROM "g100" TO "g16" TIG;
+
+
+# ADDA board (connector X5): converters CS5368 / CS4385 in TDM, control ports and preamp chain (74HCT595).
+# See docs/hardware/behringer/sd8/audio-converters-and-preamps.md.
+NET "mclk"       LOC = C4 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "bclk"       LOC = A5 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "fsync"      LOC = C5 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "adc_d0"     LOC = A6 | IOSTANDARD = LVCMOS33;
+# Inputs 9 to 16: inferred from the official image, common to the SD8 and the SD16.
+NET "adc_d1"     LOC = B6 | IOSTANDARD = LVCMOS33 | PULLDOWN;
+NET "dac_d0"     LOC = M3 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "ada_sclk"   LOC = K1 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "ada_sdout"  LOC = K3 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "ada_slat"   LOC = L1 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+# SAFETY: output enable of the gain relays and the 48 V switches, active low. Their shift registers hold random bits at power-up, so this ball must be
+# driven high from the configuration on. Never remove this line: an undeclared ball is pulled down, which would switch them on.
+NET "ada_soen_n" LOC = L2 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "cs_da_n"    LOC = L3 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "cs_ad_n"    LOC = M1 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "adda_rst_n" LOC = N3 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+# Digital outputs 9 to 12, two AES3 pairs. The official image drives these four balls too, with this standard, drive and slew; that
+# they lead to the ULTRANET sockets is inferred. AES_PINS=0 of the build script takes out these four lines, and only them.
+NET "aes_a_p"    LOC = T13 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "aes_a_n"    LOC = R13 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "aes_b_p"    LOC = P12 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+NET "aes_b_n"    LOC = P13 | IOSTANDARD = LVCMOS33 | DRIVE = 6 | SLEW = SLOW;
+# PLL domain (converters) to and from 16 MHz: resynchronised toggles, nearly static buses. The ADC data is taken
+# in an input flip-flop (IOB).
+TIMESPEC "TS_d" = FROM "g16" TO "gpll" TIG;
+# JTAG writes (USER2): clocks of the test chain, resynchronised.
+NET "drck2" TNM_NET = "gjtag";
+NET "upd" TNM_NET = "gjtag";
+TIMESPEC "TS_j" = FROM "gjtag" TO "g16" TIG;
+
+# The 14 block RAMs of the program in one column. Their content does not compress; the other column then only holds
+# memories that start at zero, which do, and the image stays under the largest size proven to write (290 pages). Only a
+# column is asked for: the program is in the 16 MHz domain, with more than 30 ns to spare. If a build matches other than
+# 14 instances here (the gate map of ise/check_reports.sh says so), or loses the timing at 100 MHz, take these two
+# lines out: image_size.py still refuses a larger image.
+INST "cpu/rom/r?/Mrom*" AREA_GROUP = "program";
+AREA_GROUP "program" RANGE = RAMB16_X1Y0:RAMB16_X1Y15;

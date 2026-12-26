@@ -1,0 +1,42 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Our outputs, fed by others: subscriptions, search, flows. RXSEEDS=1000 for the long run.
+TESTS += test-rx test-rx-two test-rx-try test-rx-arc fuzz-rx
+## make test-rx         subscriptions and receive flows, with simulated senders that lose, delay, repeat, refuse and restart
+## make test-rx-two     the same with two networks: cables that go and come back, senders that do not understand two targets
+## make test-rx-try     from network A alone to both: the second flow beside the one that plays, whatever its sender makes of it
+## make test-rx-arc     the lists of outputs and receive flows that a controller reads
+## make fuzz-rx         the same with damaged messages of every kind
+## make test-inferno INFERNO=<source tree>   the same against the sender Inferno, which does the job in real networks, on a virtual cable
+##                      inside of one container (needs docker, and the net to build it; not part of `make test`)
+RXSEEDS ?= 20
+RX_FW := fw/rx.c fw/rx_arc.c fw/rx_find.c fw/rx_flow.c fw/arc.c fw/arc_set.c fw/names.c fw/mdns.c fw/stencil.c fw/txflow.c fw/side.c
+RX_SRC := $(RX_FW) tests/rx_world.c tests/rx_sender.c
+RX_DEP := $(RX_SRC) tests/rx_world.h tests/rx_world_parts.h $(SHARED_DEP)
+
+$(B)/rx/%: tests/%.c $(RX_DEP)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< $(RX_SRC) $(SHARED_SRC)
+
+test-rx: $(B)/rx/test_rx
+	$< $(RXSEEDS)
+
+## make known-fault-refused   the known fault of 0.3.1 (README, "Known faults"): with BOX=s32 random scene 276 ends with flows that end each other. Not part of `make test`; fails once the fault is mended, and goes then
+known-fault-refused: $(B)/rx/test_rx
+	@! $< 1 276 > $(B)/rx/known.txt 2>&1 && grep 'seed 276' $(B)/rx/known.txt
+.PHONY: known-fault-refused
+
+test-rx-two: $(B)/rx/test_rx_two
+	$< $(RXSEEDS)
+
+test-rx-try: $(B)/rx/test_rx_try
+	$<
+
+test-rx-arc: $(B)/rx/test_rx_arc
+	$<
+
+fuzz-rx: $(B)/rx/fuzz_rx
+	$<
+
+test-inferno:
+	@test -n "$(INFERNO)" || { echo "INFERNO=<source tree of Inferno, with its submodules> is missing"; exit 1; }
+	sh tests/inferno/run.sh "$(INFERNO)"

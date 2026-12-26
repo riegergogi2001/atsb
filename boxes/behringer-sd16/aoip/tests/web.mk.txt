@@ -1,0 +1,64 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# What people see and touch: web page, gain, 48 V and its silence, message to the preamps, LEDs. Most of it is reused from the sd16 target, and so are the tests.
+TESTS += test-page test-web test-gain test-settle test-led
+## make test-page       one web page for both firmwares of the SD16: a common line changed is changed in both
+## make test-web        page, state, 48 V only with the whole request, TCP and addresses
+## make test-gain       input gain, relays and trims in order; the message to the preamps
+## make test-settle     when the outputs open: settle.c alone, then with the long turns of our main loop
+## make test-led        LEDs of the ports
+WEB_SRC := fw/web_state.c fw/preamp.c fw/device.c fw/rate.c fw/address.c fw/side.c fw/msg.c fw/stencil.c $(addprefix $(SD16)/fw/,util.c crc32.c peaks.c sg_gain.c sg_mute.c net.c net_arp.c net_dhcp.c \
+           net_linklocal.c net_tcp.c web.c web_api.c web_number.c)
+
+PAGE := base/web
+SD8_PAGE := ../../behringer-sd8/aoip/web.txt
+PAGE_BESIDE := $(shell awk '/^.define PAGE_BESIDE/ { print $$3 }' $(SHADOW))
+PAGE_OF_BOX := $(if $(filter sd8,$(BOX)),--box SD8 --also $(SD8_PAGE))$(if $(filter s32,$(BOX)),--box S32 --also $(S32)/fw/web.txt)
+$(B)/web/web_page.h: $(PAGE)/pack_page.py ../web/deflate.py fw/web/aoip.txt $(PAGE)/page.txt $(PAGE)/style.txt $(PAGE)/script.txt $(SD8_PAGE) $(S32)/fw/web.txt $(SHADOW)
+	@mkdir -p $(@D)
+	$(PYTHON) $< $(PAGE_OF_BOX) fw/web/aoip.txt $@ $(B)/web/web_page.bin $(PAGE_BESIDE)
+
+# Which sources this is (fw/version.h), as in the program of the unit.
+$(B)/web/build.h: fw/stamp.sh FORCE
+	@sh fw/stamp.sh $@
+FORCE:
+
+$(B)/web/webbench: tests/webbench.c $(WEB_SRC) $(wildcard fw/*.h) $(B)/web/web_page.h $(B)/web/build.h
+	$(HOSTCC) -DFW_STAMPED -I$(B)/web -o $@ $< $(WEB_SRC)
+
+test-page:
+	$(PYTHON) $(PAGE)/test_pack_page.py
+	$(PYTHON) tests/test_page.py $(PAGE) $(SD16)/fw/web/soundgrid.txt fw/web/aoip.txt $(SD8_PAGE)
+
+test-web: $(B)/web/webbench
+	$(PYTHON) tests/test_web.py $< $(SD16)/tests/host
+
+$(B)/web/gaintest: $(SD16)/tests/host/gaintest.c $(addprefix $(SD16)/fw/,sg_gain.c sg_mute.c)
+	@mkdir -p $(@D)
+	$(HOSTCC) -Wno-sign-compare -o $@ $^ -lm
+
+$(B)/web/test_preamp: tests/test_preamp.c fw/preamp.c $(addprefix $(SD16)/fw/,sg_gain.c sg_mute.c util.c)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $^
+
+test-gain: $(B)/web/gaintest $(B)/web/test_preamp
+	$(B)/web/gaintest
+	$(B)/web/test_preamp
+
+$(B)/web/settletest: $(SD16)/tests/host/settletest.c $(SD16)/fw/settle.c
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $^
+
+$(B)/web/test_settle: tests/test_settle.c $(SD16)/fw/settle.c
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $^
+
+test-settle: $(B)/web/settletest $(B)/web/test_settle
+	$(B)/web/settletest
+	$(B)/web/test_settle
+
+$(B)/web/test_led: tests/test_led.c fw/led.c fw/side.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< fw/led.c
+
+test-led: $(B)/web/test_led
+	$<

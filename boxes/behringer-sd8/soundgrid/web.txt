@@ -1,0 +1,6 @@
+/* Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors */
+/* What only the SD8 has of the web page of the SoundGrid firmware (--also of boxes/behringer-sd16/web/pack_page.py). */
+
+/* It has no inputs 9 to 16: their group is made, because the script counts channels as the gateware does, but never shown. */
+{{inputs}}
+n>7&&n<16||

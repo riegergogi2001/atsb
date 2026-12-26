@@ -1,0 +1,11 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# What the build of the program checks in its machine code: the instructions of the processor, and the stack.
+TESTS += test-instructions test-stack
+## make test-instructions   the check that keeps instructions out of the program which the processor of rtl/soc.v does not have
+## make test-stack      the check that works out the deepest stack of the program and stops the build when it does not fit
+
+test-instructions:
+	$(PYTHON) tests/test_check_instructions.py rtl/soc.v $$($(MAKE) -s --no-print-directory -C fw cross) $(B)/instructions
+
+test-stack:
+	$(PYTHON) tests/test_check_stack.py $$($(MAKE) -s --no-print-directory -C fw cross) $(B)/stack

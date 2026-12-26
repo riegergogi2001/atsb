@@ -1,0 +1,33 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# The finished program on a model of the processor and its registers (same/unit.c): with a network on each port; and beside that of an earlier commit, for changes that must change nothing.
+TESTS += test-two-ports
+## make test-two-ports  the finished program with two networks: every cable out and back while audio runs and 48 V is on, both cables in one network, anything at all
+##                      on both ports. SEEDS_PORTS=20 for more of that
+## make test-same OLD=<commit>   two programs in the same scenes: every register written and every frame must be the same byte for byte (not part of
+##                      `make test`, which has no older program). SAME_SCENES="browser damaged" SEEDS_SAME=20 for more, SAME_FLAGS=--unseen: code never run,
+##                      SAME_FLAGS=--page: the page may have become more, SAME_FLAGS=--delays: against a program before 0.3.1
+OLD ?= HEAD
+SEEDS_SAME ?= 5
+SAME := $(B)/same
+ROOT_TOP := ../../..
+test-same:
+	@rm -rf $(SAME)/old && mkdir -p $(SAME)/old $(SAME)/new
+	git -C $(ROOT_TOP) archive $(OLD) boxes/behringer-sd16/aoip boxes/behringer-sd16/web tools/firmware \
+	    $$(git -C $(ROOT_TOP) ls-tree --name-only $(OLD) boxes/behringer-sd8/aoip) | tar -x -C $(SAME)/old
+	$(MAKE) -s -C $(SAME)/old/boxes/behringer-sd16/aoip/fw B=../build/fw
+	$(MAKE) -s -C fw B=../$(SAME)/new
+	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $(SAME)/unit.lib tests/same/unit.c
+	$(PYTHON) tests/same/compare.py $(SAME)/unit.lib $(SAME)/old/boxes/behringer-sd16/aoip/build/fw $(SAME)/new $(SAME_SCENES) --seeds $(SEEDS_SAME) $(SAME_FLAGS)
+
+SEEDS_PORTS ?= 2
+test-two-ports:
+	@mkdir -p $(SAME)/ports
+ifeq ($(BOX),s32)
+	$(MAKE) -s -C $(S32)/fw unit B=$(abspath $(SAME)/ports) HB=$(abspath $(SAME)/ports)
+else
+	$(MAKE) -s -C fw B=../$(SAME)/ports
+	$(CC) -O2 -Wall -Wextra -shared -fPIC -o $(SAME)/ports/unit.lib tests/same/unit.c
+endif
+	$(PYTHON) tests/test_two_ports.py $(SAME)/ports/unit.lib $(SAME)/ports $(SEEDS_PORTS)
+
+.PHONY: test-same

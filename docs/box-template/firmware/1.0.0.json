@@ -1,0 +1,38 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-my-firmware-1.0.0",
+  "name": "My firmware",
+  "version": "1.0.0",
+  "purpose": "For my mixer",
+  "note": "Not tried on a real box yet",
+  "level": "simulated",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-my-firmware-1.0.0.bit",
+  "size": 1,
+  "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "payload_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "0000000",
+    "date": "2026-01-01"
+  },
+  "authors": [
+    "Your Name"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0",
+  "source": "The folder of this file.",
+  "redistribution": "What somebody who passes the image on must add.",
+  "validation": "Not tried on a real box.",
+  "limitations": [
+    "Not tried on a real box yet."
+  ]
+}

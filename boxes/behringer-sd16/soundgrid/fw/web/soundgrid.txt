@@ -1,0 +1,124 @@
+/* Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors */
+/* What only the SoundGrid firmware has of the web page of the SD16 (boxes/behringer-sd16/web, put in by its pack_page.py): each part
+   stands where the page says {{its name}}. Here: the digital outputs 9 to 12, the event log (fw/events.h), what LV1 last sent, and
+   the fields of fw/web_state.h that belong to them. Everything else of the page is common to all firmwares of the SD16. */
+
+/* Style. The sockets of the digital outputs are smaller and have a chain of 7 LEDs. */
+{{aes_name}}
+.a b:before{content:"AES "}
+{{aes_style}}
+.g .a{grid-template-rows:14px 37px 21px}
+.a:before{scale:.72;transform-origin:0 0}
+.a i{grid-area:2/1;justify-self:end;width:9px;--k:14.3%;mask:radial-gradient(circle closest-side,#000 80%,#0000 90%) 0 0/100% var(--k)}
+.g .a span{justify-self:stretch}
+.a a,.g .a span+span,.a button>small{display:none}
+
+/* The line with the IP address, below the status block: the panel is packed closer for it, so that all of it stays on one screen. The line does not
+   go dim without an answer: it says where the unit is. */
+{{side_style}}
+#m{gap:1px}
+.x #u{opacity:1}
+#u{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:11px var(--m);color:var(--a)}
+#u>:not(span){height:25px;padding:0 8px;border:1px solid #d92;border-radius:3px;background:#000;font:inherit;color:inherit}
+
+/* Script. The levels of the digital outputs, behind those of the others. */
+{{aes_levels}}
+,...S.aes
+
+/* The event log. I_: time since the start, for the status line. */
+{{event_tags}}
+/* tag of each event kind, for the eye */
+k_=',System,Port,Clock,Clock,Error,Error,Error,Source,Clip,48 V,Error,Source,Port'.split(',');
+I_='';
+{{event_texts}}
+/* event kinds of fw/events.h, x: detail */
+K=[,
+x=>'Start, '+(x>2?'safe':'normal')+' mode',
+x=>(x>>1?'B':'A')+' link '+(x&1?'up':'down'),
+x=>O[x],
+x=>x+' kHz',
+x=>'Packets damaged',
+x=>'Output gap',
+x=>'Packets lost, stream '+(x+1),
+x=>'Silent, output '+[...Array(12).keys()].flatMap(i=>x>>i&1?i+1:[]),
+C,
+x=>C(x&15)+(x>>7?' on':' off'),
+x=>'Control frames lost',
+x=>K[8](x<<8),
+x=>(x?'B':'A')+' in use'
+];
+/* How many sockets there are */
+
+/* The sockets: 16 inputs, 8 outputs, 4 digital outputs. */
+{{channels}}
+28
+/* The heading of the fourth group. */
+{{aes_heading}}
+n>23&&(G.innerHTML='<h2>AES 9-12 / Ultranet ports<small>digital audio, not for network</small></h2>');
+
+/* What LV1 last sent, where it differs from what is set: a note under the socket. */
+{{host_gain}}
+g=i&&S.lv1gain[n],
+{{host_48v}}
+w=i&&S.lv1p48[n],
+{{host_note}}
+c[6].textContent=i&&g>-4&&g!=S.gain[n]?'LV1 '+g+' dB':i&&w>=0&&w!=v?'LV1 48 V '+(w?'on':'off'):''
+
+/* While a host uses the unit, S.locked is 2: gain and 48 V are its own (fw/web_state.h), because LV1 does not follow what is changed here.
+   48 V off stays possible, and LV1 goes on showing it as on. With OUT on 9-16 it is not locked: then LV1 does not follow either. */
+{{host_hold}}
+S.locked>1?'Controlled by LV1':
+{{host_off}}
+p.disabled=v?X:L;
+{{host_warning}}
++(i&&S.lv1?S.locked>1?v?'. LV1 will not show 48 V off':', controlled by LV1':'. LV1 does not follow':'')
+{{host_label}}
+S.locked>1?'Controlled by LV1':
+{{host_preamps}}
+S.locked>1?'released':
+
+/* The status line: the lamp that says what runs while nothing is locked, and the lamps behind the common ones. */
+{{label}}
+'Normal mode'
+{{status}}
+,'LV1 '+(S.lv1?'attached':'not attached'),I_
+
+/* The side panel: the event log, newest first. */
+{{events}}
+let d=new DataView(await(await G('/e')).arrayBuffer()),U=x=>d.getUint8(x),W=x=>d.getUint32(x,1),o=W(0)/6e4|0,z='';
+for(n=4;n<196;n+=8)if(x=U(n+4))z=`<tr><th>${new Date(Date.now()-W(0)+W(n)).toTimeString().slice(0,8)}<td><span class=${/E|Cl.p|4/.test(k_[x])?'c':'d'}>${k_[x]}</span><td>${K[x](U(n+5))+(U(n+6)>1?', '+U(n+6)+' times':'')+(U(n+7)?', '+U(n+7)+' s':'')}`+z;
+$('e').innerHTML='<caption>Events'+z;
+I_='Up '+(o/60|0)+' h '+o%60+' min';
+
+/* Rows of the tables of the status block. Who gave the address: with OUT on 9-16 it is fixed, unless another device has it. */
+{{given}}
+m.lease?'DHCP':m.ip[0]!=169?'Fixed address':m.switch==1?'itself, the fixed one is taken':'itself'
+
+/* Time to spare of the four received streams: the least now, and since the last clear. */
+{{reserve}}
+'Reserve, ms',r(Math.min(...S.reserve))+', least '+r(m.worst),
+{{silence}}
+,'Source silent',(S.silence*16e3/S.rate|0)+' ms'
+{{aes_row}}
+,'Outputs 9-12',m.aes?'on':'pins off'
+
+/* The IP address, until power-off (fw/net_choice.h). L_: the address asked for, '' from a server, else null. The mask goes as its length, so one
+   with gaps has none that the unit takes; it checks everything. While it changes over it does not answer here any more: then the text says where
+   it is. Until then L_ counts only as long as the unit says that it tries the address, so nothing gets into the link that it has not accepted. */
+{{ip_form}}
+<div id=u><select><option>IP by DHCP<option>Fixed IP</select><input size=15 placeholder=Address><input size=15 value=255.255.255.0><button>Apply</button><span></span></div>
+{{ip_script}}
+L_=null;
+[i_,a_,m_,g_,t_]=$('u').children;
+(i_.onchange=_=>a_.hidden=m_.hidden=!i_.selectedIndex)();
+g_.onclick=_=>{
+let f=i_.selectedIndex;
+L_=f?a_.value:'';
+y=0;
+E('/ip/',f?L_+'/'+(32-Math.log2(2**32-m_.value.split('.').reduce((r,b)=>r*256+ +b,0))):'auto')
+};
+{{ip_lost}}
+if(L_!=null)t_.innerHTML=L_?`Open <a href=//${L_}>${L_}</a> within 60 s, else the SD16 goes back`:'The address now comes from your router. OUT on 9-16 always gives 192.168.10.100';
+{{ip_result}}
+;t_.textContent=M&&L_!=null?'No such address or mask':['Until power-off','Trying','Until power-off','Another device has it','Nobody opened it, went back'][m.ipset];
+m.ipset!=1&&(L_=null);

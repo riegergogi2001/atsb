@@ -1,0 +1,77 @@
+{
+  "id": "behringer-sd8",
+  "manufacturer": "Behringer",
+  "model": "SD8",
+  "enabled": true,
+  "backend": "sdx-usb-hid",
+  "usb_vid": "0x1397",
+  "product_pattern": "SD8 +(?P<major>[0-9A-F]{2})\\.(?P<minor>[0-9A-F]{2})",
+  "controller_versions": [
+    "03.00"
+  ],
+  "revisions": [
+    {
+      "id": "A",
+      "name": "Revision A (Xilinx FPGA)",
+      "supported": true,
+      "usb_pid": "0x00D5",
+      "fpga": "XC3S1400A",
+      "fpga_idcode": "0x02230093",
+      "max_pages": 290,
+      "original": {
+        "update": "behringer-sdx-3.1",
+        "level": "proven",
+        "validation": "FPGA part written several times and controller part once on a revision A SD8 (2026-12-14).",
+        "startup_checks": [
+          "With nothing on the AES50 ports, their LEDs flash red. Connect your console to AES50 port A: the LED turns green."
+        ]
+      }
+    },
+    {
+      "id": "B",
+      "name": "Revision B (Lattice FPGA)",
+      "supported": false,
+      "usb_pid": "0x00F5",
+      "fpga": "LFE5U-25F",
+      "fpga_idcode": "0x41111043",
+      "note": "No firmware exists for this revision, and no unit has been tested."
+    }
+  ],
+  "firmware_choices": [
+    {
+      "name": "ATSB for SoundGrid",
+      "purpose": "For Waves LV1"
+    },
+    {
+      "name": "ATSB for AoIP",
+      "purpose": "Dante compatible"
+    },
+    {
+      "name": "SoundGrid for SD8",
+      "purpose": "For Waves LV1"
+    }
+  ],
+  "update_mode": [
+    "Switch the stagebox off.",
+    "Connect its USB port to this computer.",
+    "Switch it on with the cable connected. The LED of port A lights red."
+  ],
+  "after_write": [
+    "Switch the stagebox off.",
+    "Unplug the USB cable. With USB connected, the stagebox starts in update mode.",
+    "Switch it on again."
+  ],
+  "connect_line": "Connect USB, then power on",
+  "done_line": "Disconnect USB, then restart",
+  "recovery": "The USB update mode always remains available.",
+  "startup_checks": [
+    "Set the rear output selector to A1-8 (SD8 mode), or to A17-24 without the LV1 driver (IOX mode). A9-16 is reserved.",
+    "Connect AES50 port A to the SoundGrid network switch.",
+    "The LED of port A must turn green within 15 seconds. It flashes red briefly until LV1 takes the stagebox."
+  ],
+  "limitations": [
+    "Audio at 44.1 and 48 kHz only.",
+    "The network connection uses AES50 port A.",
+    "Controller firmware 3.0 and 3.1 report the same version over USB; only 3.1 has been tested."
+  ]
+}

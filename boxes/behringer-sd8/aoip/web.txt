@@ -1,0 +1,12 @@
+/* Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors */
+/* What only the SD8 has of the web page of the AoIP firmware (--also of boxes/behringer-sd16/aoip/base/web/pack_page.py). The script counts channels as the
+   gateware does: inputs from 0, outputs from 16, digital outputs from 24. The SD8 has 8 inputs and 8 outputs; digital ones are not offered. */
+
+/* Level of channel n. */
+{{levels}}
+U=n=>n<8?S.in[n]:S.out[n-16];
+
+/* No sockets for channels that are not there: a hole in the list of the sockets, which forEach() passes over. */
+{{channels}}
+if(n>23)break;
+if(n>7&&n<16){B.length++;continue}

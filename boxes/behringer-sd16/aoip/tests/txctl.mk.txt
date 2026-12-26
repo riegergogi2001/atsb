@@ -1,0 +1,70 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Discovery, requests of a controller, transmit flows.
+TESTS += test-txflow test-txflow-two test-txgroup test-requests test-control test-mdns
+## make test-txflow     requests for flows, and what they write into the gateware
+## make test-txflow-two   the same for receivers with two networks: which cable is out, and what cannot be read
+## make test-txgroup    multicast flows made by a controller: header, records, how they live and end; damaged requests. FUZZ too
+## make test-mdns       when the unit announces itself
+## make test-requests   every parser of discovery, transmit control and settings against damaged and random datagrams; 48 V stays as it is.
+##                      FUZZ=10000000 for the long run
+## make test-control    discovery, answers and records against those of real units; every setting of a controller (needs python3)
+## make test-netaudio NETAUDIO=<source tree>   the same through the parsers of netaudio (needs cargo; not part of `make test`)
+## make test-avahi      the discovery records through the resolver Avahi, on a Docker network without a way out (needs docker; not part of
+##                      `make test`)
+FUZZ ?= 300000
+TXCTL_SRC := fw/arc.c fw/arc_set.c fw/info.c fw/info_set.c fw/names.c fw/address.c fw/mdns.c fw/txflow.c fw/stencil.c fw/side.c tests/others.c $(SD16)/fw/peaks.c
+
+$(B)/txctl/%: tests/%.c $(TXCTL_SRC) $(SHARED_DEP)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< $(TXCTL_SRC) $(SHARED_SRC)
+
+$(B)/txctl/test_txflow $(B)/txctl/test_txflow_two: tests/txflow_bench.h
+
+# With the 48 V as the unit has it: nothing that a controller sends may touch it.
+$(B)/txctl/test_requests: tests/test_requests.c fw/preamp.c $(TXCTL_SRC) $(SHARED_DEP)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< fw/preamp.c $(SD16)/fw/sg_gain.c $(SD16)/fw/sg_mute.c $(TXCTL_SRC) $(SHARED_SRC)
+
+# Our records through our own receiver.
+$(B)/txctl/test_txgroup: tests/test_txgroup.c fw/rx_find.c $(TXCTL_SRC) $(SHARED_DEP)
+	@mkdir -p $(@D)
+	$(HOSTCC) -o $@ $< fw/rx_find.c $(TXCTL_SRC) $(SHARED_SRC)
+
+test-txgroup: $(B)/txctl/test_txgroup
+	$< $(FUZZ)
+
+test-txflow: $(B)/txctl/test_txflow
+	$<
+
+test-txflow-two: $(B)/txctl/test_txflow_two
+	$<
+
+test-mdns: $(B)/txctl/test_mdns
+	$<
+
+test-requests: $(B)/txctl/test_requests
+	$< $(FUZZ)
+
+test-control: $(B)/txctl/control_server
+	$(PYTHON) tests/test_control.py $<
+	$(PYTHON) tests/test_settings.py $<
+	$(PYTHON) tests/test_two_networks.py $<
+
+test-netaudio: $(B)/txctl/control_server
+	@test -n "$(NETAUDIO)" || { echo "NETAUDIO=<source tree of netaudio> is missing"; exit 1; }
+	@mkdir -p $(B)/netaudio/src
+	sed 's|@NETAUDIO@|$(NETAUDIO)|' tests/netaudio/Cargo.in.toml > $(B)/netaudio/Cargo.toml
+	cp tests/netaudio/main.rs.txt $(B)/netaudio/src/main.rs
+	FW_VERSION=$$($(PYTHON) -B tests/version.py) cargo run -q -j 2 --manifest-path $(B)/netaudio/Cargo.toml -- $<
+
+AVAHI := sd16-avahi
+AVAHI_RUN = docker run --rm -v "$(abspath ../../..)":/repo:ro -w /repo/boxes/behringer-sd16/aoip
+test-avahi:
+	docker build -q -t $(AVAHI) -f tests/avahi/Dockerfile.txt tests/avahi
+	docker network inspect $(AVAHI) > /dev/null 2>&1 || docker network create --internal --subnet 169.254.7.0/24 $(AVAHI) > /dev/null
+	$(AVAHI_RUN) -d --name $(AVAHI)-unit --network $(AVAHI) --ip 169.254.7.9 $(AVAHI) sh -c 'gcc -std=c11 -D_DEFAULT_SOURCE $(FWINC) -include fw/shadow.h \
+	    -o /tmp/unit tests/control_server.c $(TXCTL_SRC) $(SHARED_SRC) && exec python3 tests/avahi/unit.py /tmp/unit' > /dev/null
+	$(AVAHI_RUN) --network container:$(AVAHI)-unit $(AVAHI) sh tests/avahi/browse.sh; r=$$?; \
+	    [ $$r = 0 ] || docker logs $(AVAHI)-unit; docker rm -f $(AVAHI)-unit > /dev/null; docker network rm $(AVAHI) > /dev/null; exit $$r
+
+.PHONY: test-netaudio test-avahi

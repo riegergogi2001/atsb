@@ -1,0 +1,12 @@
+ATSB VSC is a virtual sound card whose other side is the audio network, on two networks at once.
+Copyright (c) 2026 Rieger Gergő and the ATSB contributors
+
+ALL SOUND OF THIS MAC STOPS FOR A MOMENT at the end of the installation, because Core Audio is restarted. Programs that play or record may have to be started again. Stop what must not be interrupted first.
+
+Settings of an earlier version are kept.
+
+Installed are:
+- the driver, in /Library/Audio/Plug-Ins/HAL
+- a service that runs in the background, in /Library/PrivilegedHelperTools and /Library/LaunchDaemons
+- the program ATSB VSC, in /Applications
+- the licences, and "Remove ATSB VSC", which takes all of it away again, in /Library/Application Support/ATSB AoIP

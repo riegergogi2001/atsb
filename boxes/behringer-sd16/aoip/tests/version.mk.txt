@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# One source for label, maker, model, version and build: fw/version.h. Read after txctl.mk.txt and packet.mk.txt, whose lists it uses.
+TESTS += test-version
+## make test-version    label, maker, model, version and build: every place that shows one, against fw/version.h and git
+
+# The program of test-control, with the stamp of the build as the unit has it.
+$(B)/version/control_server: tests/control_server.c $(TXCTL_SRC) $(SHARED_DEP) $(B)/web/build.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -DFW_STAMPED -I$(B)/web -o $@ $< $(TXCTL_SRC) $(SHARED_SRC)
+
+test-version: $(B)/version/control_server $(B)/web/webbench
+	$(MAKE) -s -C fw B=../$(B)/version/fw
+	$(PYTHON) tests/test_version.py $^ $(B)/version/fw

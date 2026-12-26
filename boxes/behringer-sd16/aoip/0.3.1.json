@@ -1,0 +1,50 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-aoip-0.3.1",
+  "name": "ATSB for AoIP",
+  "version": "0.3.1",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "note": "In development. Two networks: port B is the secondary",
+  "facts": {
+    "Sample rate": "96 kHz tested",
+    "Redundancy": "yes, ports A and B",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-aoip-0.3.1.bit",
+  "size": 592927,
+  "sha256": "77213f386d173af35a3efe195b6123dcaaf1217b5830a33a78aeab032b6494df",
+  "payload_sha256": "8f6f2e81e0d46f5c818ab8e889bf7f1acb6ba42986d3a8ca5bb4f1b3a9461093",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "33a5d0e",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "The folder of this file, commit 33a5d0e. Later commits of 0.3.1 also make the firmware of the SD8 from these sources; for the SD16 the program is the same byte for byte and the gateware the same logic.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "Built with every check of the build passed, 290 pages, 0.494 ns to spare at 100 MHz. 29 quick tests passed on 33a5d0e; no simulation of program and gateware together was run on it. Written to one revision A SD16 on 2026-12-26, 291 blocks; it started with both networks in use at 96 kHz. All 12 outputs played from both networks; cable A was pulled four times and B twice, no gap counted and no click heard by the owner. Outputs that had fallen back to network A alone got the second one by themselves, after 10 s when the sender had started late and after 60 s when it had refused, no gap counted. An earlier build of 0.3.1 (b8421d4) ran on the same unit for an hour and a half before: 12 outputs from both networks, single cables pulled several times without a counted gap, 16 inputs sent over both networks, 48 and 96 kHz, multicast both ways, clock leader and following a computer. The sender on two networks was our own software, not a genuine redundant device. Known: gaps when a computer that sends is under high load. Not tried: sound at the inputs, gain, 48 V, a genuine device with two networks or as the clock leader, a long run.",
+  "limitations": [
+    "Redundancy was tested with our own software only, not with a genuine redundant device.",
+    "Inputs with sound, gain and 48 V were not tried on a real unit.",
+    "It may not lock to a clock leader whose timing is unsteady, such as a computer behind a USB network adapter; the outputs then stay silent.",
+    "Port B needs 100 Mbit/s. After a cable is back, wait until the outputs say A and B before pulling the other one.",
+    "Not for live use. Without a password: whoever is on the network can switch on 48 V with a browser."
+  ]
+}

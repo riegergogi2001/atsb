@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# A second opinion on our discovery records: the mDNS resolver Avahi. Both ends of test-avahi (tests/txctl.mk.txt) run from this image, on a
+# Docker network without a way out.
+FROM alpine:3.22
+RUN apk add --no-cache avahi avahi-tools dbus gcc musl-dev python3

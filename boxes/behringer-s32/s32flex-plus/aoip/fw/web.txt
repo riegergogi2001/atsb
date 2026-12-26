@@ -1,0 +1,7 @@
+/* Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors */
+/* Copyright (c) 2026 S32 AoIP port contributors */
+/* What only the S32 has of the web page of the AoIP firmware (--also of boxes/behringer-sd16/aoip/base/web/pack_page.py). */
+
+/* The status line: the button on the front. In brackets: a red lamp. */
+{{status}}
+,S.muteall&&['MUTE ALL held, outputs silent']

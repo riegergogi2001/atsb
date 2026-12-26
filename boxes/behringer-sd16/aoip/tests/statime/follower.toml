@@ -1,0 +1,15 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+loglevel = "debug"
+sdo-id = 0
+domain = 0
+# Its own clock ranks last in the election of Statime, which does not know how to lead in PTPv1.
+priority1 = 251
+virtual-system-clock = true
+virtual-system-clock-base = "monotonic_raw"
+usrvclock-export = false
+
+[[port]]
+interface = "eth0"
+network-mode = "ipv4"
+hardware-clock = "none"
+protocol-version = "PTPv1"

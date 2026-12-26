@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Copyright (c) 2026 Rieger Gergő and the ATSB contributors
+
+     What Core Audio reads of the driver bundle: the factory of the plug-in, and the one Mach
+     service that the driver may talk to from Apple's sandbox. -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>en</string>
+	<key>CFBundleExecutable</key>
+	<string>ATSB VSC</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.riegergeri.atsb.aoip.driver</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>ATSB VSC</string>
+	<key>CFBundlePackageType</key>
+	<string>BNDL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>0.2.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>12.0</string>
+	<key>NSHumanReadableCopyright</key>
+	<string>Copyright (c) 2026 Rieger Gergő and the ATSB contributors</string>
+	<key>CFPlugInFactories</key>
+	<dict>
+		<key>AE2D9204-147E-4BCF-B6E3-1B05AF847A18</key>
+		<string>atsb_driver_create</string>
+	</dict>
+	<key>CFPlugInTypes</key>
+	<dict>
+		<key>443ABAB8-E7B3-491A-B985-BEB9187030DB</key>
+		<array>
+			<string>AE2D9204-147E-4BCF-B6E3-1B05AF847A18</string>
+		</array>
+	</dict>
+	<key>AudioServerPlugIn_MachServices</key>
+	<array>
+		<string>com.riegergeri.atsb.aoip</string>
+	</array>
+</dict>
+</plist>

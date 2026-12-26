@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# For test-inferno: the sound card plugin of Inferno as its own Dockerfile builds it (GPL, run as it is), a player for it, and a compiler for its
+# stand-in clock and for our side.
+FROM sd16-inferno-plugin
+RUN apk add --no-cache alsa-utils gcc iproute2 linux-headers musl-dev

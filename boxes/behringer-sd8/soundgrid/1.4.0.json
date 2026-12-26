@@ -1,0 +1,48 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd8-soundgrid-1.4.0",
+  "name": "ATSB for SoundGrid",
+  "version": "1.4.0",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "note": "Never run on a real SD8",
+  "facts": {
+    "Sample rate": "up to 96 kHz",
+    "Redundancy": "port A + B",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd8",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd8-soundgrid-1.4.0.bit",
+  "size": 555047,
+  "sha256": "e8b9972658772c9a0f0bbcfd8df745bea08d23c8736b40aa9968aa3a86b7e52e",
+  "payload_sha256": "554186b4db154e980428749e3052047ba30855699bdd64041a24609c3eecad5e",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "4105659",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
+  "source": "boxes/behringer-sd16/soundgrid of this repository, built for the SD8: the README beside this file.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
+  "validation": "Never written to an SD8. Built with every check of the build passed, 271 pages, 0.513 ns to spare at 100 MHz. Simulated with 8 inputs and a preamp chain of 72 bits: nine scenarios of the complete system, among them gain, 48 V, safe mode, a restart with 48 V on, every sample rate and the digital outputs. The same sources run on a real SD16 as 1.4.0.",
+  "limitations": [
+    "Never run on a real SD8. That each gain and each 48 V reaches its own input is not proven: measure it before anything is connected.",
+    "Not for live use.",
+    "LV1 shows 16 inputs; 9 to 16 are silent."
+  ]
+}

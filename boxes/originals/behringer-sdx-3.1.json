@@ -1,0 +1,31 @@
+{
+  "note": "SHA-256 of the payloads inside the official Behringer updaters. No manufacturer content is stored here.",
+  "name": "Original Behringer",
+  "purpose": "For X32, M32",
+  "manufacturer": "Behringer",
+  "title": "SD8/SD16 Firmware 3.1",
+  "files": [
+    ".zip",
+    ".exe"
+  ],
+  "payloads": {
+    "fpga": {
+      "symbol": "_fpgabin",
+      "size": 510716
+    },
+    "controller": {
+      "symbol": "_mcubin",
+      "size": 12288
+    }
+  },
+  "releases": [
+    {
+      "version": "3.1",
+      "controller_version": "03.00",
+      "sha256": {
+        "fpga": "7db157e44ab7baaa48e92b3e3bef1f9c9dcad5fe09ded2da59966411504b1e91",
+        "controller": "97469902e386762f6c50731cfe65b5e270470cce71198097f4f02d9275efb303"
+      }
+    }
+  ]
+}

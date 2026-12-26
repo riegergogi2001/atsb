@@ -1,0 +1,15 @@
+{
+  "id": "midas-dl32",
+  "manufacturer": "Midas",
+  "model": "DL32",
+  "enabled": false,
+  "backend": null,
+  "usb_vid": null,
+  "product_pattern": null,
+  "revisions": [],
+  "controller_versions": [],
+  "limitations": [
+    "Planned: no firmware, and ATSB Flasher cannot write a DL32.",
+    "Two revisions with different FPGAs. The programming method is known for the old one only, from the notes in docs, and not tried here."
+  ]
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Copyright (c) 2026 Rieger Gergő and the ATSB contributors
+     What the Installer shows and asks for. @VERSION@ is put in by the Makefile. -->
+<installer-gui-script minSpecVersion="2">
+    <title>ATSB VSC @VERSION@</title>
+    <welcome file="welcome.txt"/>
+    <options customize="never" require-scripts="false" hostArchitectures="arm64,x86_64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <allowed-os-versions><os-version min="14.0"/></allowed-os-versions>
+    <choices-outline><line choice="all"/></choices-outline>
+    <choice id="all" title="ATSB VSC"><pkg-ref id="com.riegergeri.atsb.vsc.package"/></choice>
+    <pkg-ref id="com.riegergeri.atsb.vsc.package" version="@VERSION@">parts.pkg<must-close><app id="com.riegergeri.atsb.vsc"/></must-close></pkg-ref>
+</installer-gui-script>

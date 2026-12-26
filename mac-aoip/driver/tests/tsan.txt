@@ -1,0 +1,9 @@
+# Copyright (c) 2026 Rieger Gergő and the ATSB contributors
+#
+# What the thread sanitizer is told to leave out, by the name of the variable. XPC runs the
+# handlers of a connection on the serial queue that the connection was given, one at a time
+# with everything else on that queue; the sanitizer does not know that and reports each variable
+# that a handler and another block of the same queue both touch. Nothing of the IO thread is here.
+race:^connection$
+race:^asked$
+race:^test_peers$

@@ -1,0 +1,60 @@
+# Copyright (c) 2026 S32 AoIP port contributors
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Tests and simulations. Those of the network come from the SD16 and run with the numbers of the S32 (BOX=s32).
+IVERILOG := iverilog -g2005 -DSIM -I$(AOIP)/rtl/eth -Isim
+BENCH := $(AOIP)/sim/rmii.v $(AOIP)/base/sd16/sim/phy_model.v
+SHARED := $(MAKE) -C $(AOIP) BOX=s32
+
+## make sim-top            the whole gateware at its pins: safe states, registers, clocks, frames, aborted transfers; without port B, then with it
+sim-top: $(RTL) $(BENCH) sim/tb_s32.v sim/spi_tasks.v sim/s32_top_test.py
+	@set -e; for b in 0 1; do d=$(B)/top$$b; mkdir -p $$d; \
+	  $(IVERILOG) -DPORT_B=$$b -s tb_s32 -o $$d/tb.vvp sim/tb_s32.v $(BENCH) $(RTL); $(PYTHON) sim/s32_top_test.py prepare $$d; \
+	  (cd $$d && vvp -n tb.vvp > vvp.log 2>&1); $(PYTHON) sim/s32_top_test.py check $$d $$b; done
+
+## make sim-audio          the audio of the whole gateware at its pins on two networks, one of them out for a while: 32 inputs, 16 outputs. RATES="48000 ..."
+RATES ?= 44100 48000 88200 96000
+sim-audio: $(RTL) $(BENCH) sim/tb_s32_audio.v sim/spi_tasks.v sim/s32_audio_test.py
+	@set -e; mkdir -p $(B); $(IVERILOG) -s tb_s32_audio -o $(B)/audio.vvp sim/tb_s32_audio.v $(BENCH) $(RTL); \
+	for r in $(RATES); do d=$(B)/audio$$r; $(PYTHON) sim/s32_audio_test.py prepare $$d $$r; (cd $$d && vvp -n ../audio.vvp > vvp.log 2>&1); $(PYTHON) sim/s32_audio_test.py check $$d $$r; done
+
+# The network program with the numbers of the S32. Those that need the packets of real units: `make captures` first (tests/captures/fetch.sh of the SD16). SHARED_TESTS="..." for single ones.
+PROGRAM_TESTS := test-packet test-rate test-side test-rx test-rx-two test-rx-try test-rx-arc fuzz-rx test-txflow test-txflow-two test-txgroup test-mdns test-requests test-gain test-settle \
+                 test-web test-page test-follow test-clock test-clock-two test-two-ports
+CAPTURE_TESTS := test-control test-udp test-ptp1
+SHARED_TESTS ?= $(PROGRAM_TESTS)
+## make test-fw            the program on the computer: start and rate change of the whole, SPI, LEDs, converters, and the network program with all that can go wrong
+test-fw:
+	$(MAKE) -C fw test
+	$(SHARED) $(SHARED_TESTS)
+
+## make test-two-networks  the finished program with two networks and the time that SPI takes: cables pulled, a sender that refuses or is late, both cables in one network
+test-two-networks:
+	$(SHARED) test-two-ports
+
+## make captures           fetches the packets of real units that some tests read, then `make test-captures`
+captures:
+	sh $(AOIP)/tests/captures/fetch.sh
+test-captures:
+	$(SHARED) $(CAPTURE_TESTS)
+
+## make sim-network        the audio block of the S32 with every packet that can come, one and two networks, all four rates. Hours. Needs `make captures`
+SIM_NETWORK ?= test-queue test-audio-tx test-audio-tx-two test-audio-rx test-audio-rx-two
+sim-network:
+	$(SHARED) $(SIM_NETWORK)
+
+## make test               all of these, hours one after the other
+test: test-fw captures test-captures sim-top sim-audio sim-network
+
+.PHONY: sim-top sim-audio test-fw test-two-networks captures test-captures sim-network test
+
+## make test-fault         a crash of the program on an emulated Cortex-M3: silence, 48 V off, reset. Needs qemu-system-arm
+test-fault:
+	$(MAKE) -C fw test-fault
+.PHONY: test-fault
+
+## make test-record        tools/s32_record.py against the page of the finished program on the computer
+test-record:
+	@mkdir -p $(B)/record
+	$(MAKE) -s -C fw unit B=$(abspath $(B)/record) HB=$(abspath $(B)/record)
+	BOX=s32 $(PYTHON) tools/test_s32_record.py $(B)/record/unit.lib $(B)/record
+.PHONY: test-record

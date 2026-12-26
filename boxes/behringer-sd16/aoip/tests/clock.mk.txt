@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+# Clock: the messages against a capture of real hardware, the follower on a simulated network. SEEDS=100 for the long run.
+TESTS += test-ptp1 test-follow test-clock test-clock-two
+## make test-ptp1       PTPv1 messages against a capture of real hardware
+## make test-follow     clock follower, 11 scenes of a simulated network, at each sample rate
+## make test-clock      who leads: several units on a simulated network, and what a cable that was out costs
+## make test-clock-two  the same units on two networks: cables that go and come back, a leader on one side only, two with different times, one that dies
+SEEDS ?= 10
+CLOCK_SRC := fw/ptp1.c fw/follow.c fw/rate.c fw/msg.c fw/stencil.c
+
+$(B)/clock/test_%: tests/test_%.c $(CLOCK_SRC) fw/ptp1.h fw/follow.h fw/rate.h fw/device.h $(SD16)/fw/net.h
+	@mkdir -p $(@D)
+	$(HOSTCC) -O2 -o $@ $< $(CLOCK_SRC) $(CLOCK_MORE) -lm
+
+$(B)/clock/test_clock $(B)/clock/test_clock_two: tests/clock_world.h fw/clock.c fw/lead.c fw/clock.h fw/lead.h fw/side.c fw/side.h
+$(B)/clock/test_clock $(B)/clock/test_clock_two: CLOCK_MORE := fw/side.c
+
+test-ptp1: $(B)/clock/test_ptp1
+	$< tests/captures/dante_ptpv1.pcap
+
+test-follow: $(B)/clock/test_follow
+	@for hz in 44100 48000 88200 96000; do seq 0 10 | sed "s/$$/ $$hz/"; done | xargs -P 3 -L 1 sh -c 'o=$(B)/clock/scene$$0_$$1.txt; $< $(SEEDS) $$0 $$1 > $$o; r=$$?; cat $$o; exit $$r'
+
+test-clock: $(B)/clock/test_clock
+	@printf '%s\n' '1 48000' '2 48000' '3 48000' '1 44100' '1 88200' '1 96000' | xargs -P 3 -L 1 sh -c 'o=$(B)/clock/clock$$0_$$1.txt; $< $$0 $$1 > $$o; r=$$?; cat $$o; exit $$r'
+
+test-clock-two: $(B)/clock/test_clock_two
+	@printf '%s\n' '1 48000' '2 48000' '3 44100' '4 88200' '5 96000' '6 96000' | xargs -P 3 -L 1 sh -c 'o=$(B)/clock/two$$0_$$1.txt; $< $$0 $$1 > $$o; r=$$?; cat $$o; exit $$r'
+
+# Not part of `make test`: needs Docker, the internet for the first build, and the sources with their submodules.
+## make test-statime STATIME=<sources>   the follower of Statime, unchanged, locks to our leader
+test-statime:
+	sh tests/statime/run.sh "$(STATIME)" $(B)/statime
+
+.PHONY: test-statime

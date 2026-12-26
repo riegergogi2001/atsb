@@ -1,0 +1,373 @@
+// Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
+//! The firmware through the eyes of netaudio (public domain), which works with real units: its requests go to control_server
+//! (argument), its strict parsers read the answers. No network: everything goes through a pipe.
+use netaudio_core::native_audio::bootstrap::{Request, Stage, Value};
+use netaudio_core::native_audio::domain::NamedDomain;
+use netaudio_core::native_audio::eligibility::qualify_with_profile;
+use netaudio_core::native_audio::endpoint_control::Profile;
+use netaudio_core::native_audio::flow_inventory::Inventory;
+use netaudio_core::native_audio::properties::AudioProperties;
+use netaudio_core::native_audio::source_control::{self, Allocation, ReplyProfile};
+use netaudio_core::native_audio::source_discovery::{Routing, Source};
+use netaudio_core::network::{NetworkInterface, StaticInterfaceConfiguration};
+use netaudio_core::{commands, heartbeat_clock, heartbeat_connection_health, parser, responses, signal_presence};
+use std::io::{BufRead, BufReader, Write};
+use std::process::{Child, ChildStdin, ChildStdout, Command, Stdio};
+
+const MAC: [u8; 6] = [2, 0x53, 0x3d, 0xa0, 0x0b, 0xff];
+const RECEIVER: &str = "169.254.60.249";
+
+/// The firmware behind a pipe.
+struct Unit {
+    _process: Child,
+    input: ChildStdin,
+    output: BufReader<ChildStdout>,
+    ms: u32,
+}
+
+struct Sent {
+    port: u16,
+    from: u16,
+    data: Vec<u8>,
+}
+
+impl Unit {
+    fn new(program: &str) -> Self {
+        let mut process = Command::new(program).stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().unwrap();
+        let input = process.stdin.take().unwrap();
+        let output = BufReader::new(process.stdout.take().unwrap());
+        Self { _process: process, input, output, ms: 10 }
+    }
+
+    fn line(&mut self, text: &str) -> Vec<Sent> {
+        writeln!(self.input, "{text}").unwrap();
+        let mut sent = Vec::new();
+        loop {
+            let mut line = String::new();
+            assert!(self.output.read_line(&mut line).unwrap() > 0, "the program has ended");
+            let words: Vec<_> = line.split_whitespace().collect();
+            if words == ["."] {
+                return sent;
+            }
+            let data = (0..words[3].len()).step_by(2).map(|at| u8::from_str_radix(&words[3][at..at + 2], 16).unwrap()).collect();
+            sent.push(Sent { port: words[1].parse().unwrap(), from: words[2].parse().unwrap(), data });
+        }
+    }
+
+    fn datagram(&mut self, port: u16, data: &[u8]) -> Vec<Sent> {
+        let text: String = data.iter().map(|byte| format!("{byte:02x}")).collect();
+        self.line(&format!("{} {port} {RECEIVER} 50000 {}", self.ms, if text.is_empty() { "-" } else { &text }))
+    }
+
+    /// The one answer to a request.
+    fn ask(&mut self, port: u16, request: &[u8]) -> Vec<u8> {
+        let mut answers: Vec<_> = self.datagram(port, request).into_iter().filter(|sent| sent.port == 50000 && sent.from == port).collect();
+        assert_eq!(answers.len(), 1);
+        answers.pop().unwrap().data
+    }
+
+    /// The record of type `kind` that comes after a request for it.
+    fn record(&mut self, request: &[u8], kind: u16) -> Vec<u8> {
+        self.ms += 5;
+        self.datagram(8700, request).into_iter().find(|sent| sent.port == 8702 && sent.data[26..28] == kind.to_be_bytes()).expect("a record").data
+    }
+}
+
+/// The TXT records of a DNS message, by the first label of their name. Only what our own messages need: no other reader is at hand.
+fn texts(message: &[u8]) -> Vec<(String, Vec<u8>)> {
+    fn skip(message: &[u8], mut at: usize) -> usize {
+        while message[at] != 0 {
+            if message[at] >= 0xc0 {
+                return at + 2;
+            }
+            at += 1 + usize::from(message[at]);
+        }
+        at + 1
+    }
+    let count = usize::from(message[7]) + usize::from(message[11]);
+    let (mut at, mut found) = (12, Vec::new());
+    for _ in 0..count {
+        let start = if message[at] >= 0xc0 { usize::from(message[at] & 63) << 8 | usize::from(message[at + 1]) } else { at };
+        let label = String::from_utf8(message[start + 1..start + 1 + usize::from(message[start])].to_vec()).unwrap();
+        at = skip(message, at);
+        let length = usize::from(u16::from_be_bytes([message[at + 8], message[at + 9]]));
+        if message[at + 1] == 16 {
+            found.push((label, message[at + 10..at + 10 + length].to_vec()));
+        }
+        at += 10 + length;
+    }
+    assert_eq!(at, message.len());
+    found
+}
+
+fn main() {
+    let mut unit = Unit::new(&std::env::args().nth(1).expect("control_server"));
+
+    // Discovery: the announcement after the start has every record.
+    let announced: Vec<_> = unit.datagram(5353, &[]).iter().filter(|sent| sent.port == 5353).flat_map(|sent| texts(&sent.data)).collect();
+    let mut record = announced.iter().find(|(_, text)| text.starts_with(b"\x0farcp_vers=2.8.9")).expect("a routing record").1.clone();
+    // Its own receiver speaks only 2.7 and refuses 2.8, that of the real units in tests/captures too. Read as 2.7 for the rest; its
+    // commands speak both.
+    assert!(Routing::decode(&record).is_err());
+    record[13] = b'7';
+    let routing = Routing::decode(&record).unwrap();
+    let sources: Vec<_> = announced.iter().filter(|(name, _)| name.contains('@')).map(|(name, text)| (name.clone(), Source::decode(text).unwrap())).collect();
+    assert_eq!(sources.len(), 16);
+    for (index, (name, source)) in sources.iter().enumerate() {
+        assert_eq!((name.as_str(), usize::from(source.channel_identifier)), (format!("{:02}@SD16-a00bff", index + 1).as_str(), index + 1));
+        assert_eq!((source.sample_rate, source.slot_capacity, source.latency_nanoseconds, source.interface_count), (48000, 8, Some(1_000_000), 1));
+        // What receivers ask for whose own habit is 4, 8, 16 or 60 samples: all of it is what we take.
+        assert_eq!([4, 8, 16, 60].map(|habit| source.packetization.request(habit).unwrap()), [8, 8, 16, 60]);
+    }
+    println!("netaudio: discovery records right, control revision {:#x}", routing.current_revision);
+
+    // All that its receiver acquires before it asks for a flow, and its verdict.
+    let mut transaction = 100;
+    let mut acquire = |unit: &mut Unit, stage| {
+        transaction += 1;
+        let request = Request { protocol_revision: routing.current_revision, stage, transaction };
+        request.decode_reply(&unit.ask(4440, &request.encode().unwrap())).unwrap().expect("a reply").value
+    };
+    let Value::Capabilities(capabilities) = acquire(&mut unit, Stage::Capabilities) else { panic!() };
+    let Value::Name(name) = acquire(&mut unit, Stage::Name) else { panic!() };
+    let Value::PropertyDirectory(directory) = acquire(&mut unit, Stage::PropertyDirectory) else { panic!() };
+    let Value::AudioProperties(settings) = acquire(&mut unit, Stage::AudioProperties) else { panic!() };
+    let Value::TransmitChannels(page) = acquire(&mut unit, Stage::TransmitChannels { first: 1, last: 16 }) else { panic!() };
+    assert_eq!((name.name_bytes.as_slice(), name.trailing_bytes.len()), (b"SD16-a00bff".as_slice(), 0));
+    assert_eq!((capabilities.tx_count, capabilities.rx_count, capabilities.maximum_transmit_flows), (16, 12, Some(8)));
+    assert_eq!((directory.properties.len(), directory.aes67_configured_property_advertised), (27, false));
+    assert_eq!((settings.sample_rate, settings.active_latency_ns, settings.min_latency_ns, settings.max_latency_ns), (Some(48000), Some(1_000_000), Some(1_000_000), Some(5_000_000)));
+    let profile = Profile { flow_slots: 4, frames_per_packet: 16, ..Profile::default() };
+    let channels: Vec<_> = page.channels.iter().collect();
+    let selected: Vec<_> = sources[4..8].iter().map(|(name, source)| (&name[..2], source)).collect();
+    let format = qualify_with_profile(&capabilities, &AudioProperties::from_settings(&settings), &channels, &selected, 16, NamedDomain::DEFAULT, profile).unwrap();
+    assert_eq!(format.channels.iter().map(|channel| channel.source_identifier).collect::<Vec<_>>(), [5, 6, 7, 8]);
+    println!("netaudio: takes the unit as a source");
+
+    // A flow: asked for, confirmed in the list of flows, ended.
+    let destination = format!("{RECEIVER}:14337").parse().unwrap();
+    let format = profile.format(4).unwrap();
+    let request = source_control::allocate(&Allocation { receiver_hostname: "amp", receiver_flow_name: "7", destination, format, source_channel_identifiers: &[5, 6, 7, 8], requested_frames_per_packet: 16 }, 9).unwrap();
+    let answer = unit.ask(4455, &request);
+    let outcome = source_control::allocation_reply(&answer, ReplyProfile::DetailedInterfaceOutcomes).unwrap();
+    let handle = outcome.handle.expect("a handle");
+    assert_eq!((outcome.header.result, outcome.interface_outcomes), (1, Some(vec![1])));
+    assert_eq!(source_control::allocation_reply(&answer, ReplyProfile::ReferenceHandle).unwrap().handle, Some(handle));
+    let mut inventory = Inventory::new(routing.current_revision, 8).unwrap();
+    assert!(inventory.accept(&unit.ask(4440, &inventory.request(10).unwrap())).unwrap());
+    inventory.confirm(handle, destination, &[5, 6, 7, 8], 16, format).unwrap();
+    assert_eq!(source_control::stop_reply(&unit.ask(4455, &source_control::stop(handle, 11).unwrap())).unwrap().result, 1);
+    println!("netaudio: flow started, found in the list, stopped");
+
+    // The commands of its user interface.
+    for ms in [5.0, 2.0] {
+        let answer = unit.ask(4440, &commands::build_set_latency_for_protocol(0x2809, ms, 12).unwrap());
+        assert_eq!(responses::parse_result_code(&answer), Some(1));
+        let settings = responses::parse_device_settings(&unit.ask(4440, &commands::build_query_latency_config(13).unwrap())).unwrap();
+        assert_eq!(settings.configured_latency_ns, Some((ms * 1e6) as u32));
+    }
+    let names = parser::parse_tx_friendly_page(&unit.ask(4440, &commands::build_transmitter_names(16, 14).unwrap()), 1).unwrap();
+    assert_eq!((names.len(), &names[15]), (16, &(16, "16".to_string())));
+    assert_eq!(responses::parse_device_info(&unit.ask(4440, &commands::build_device_info(15).unwrap())).unwrap().model_code, "SD16");
+    let who = responses::parse_cmc_registration_response(&unit.ask(8800, &commands::build_cmc_register(16, MAC).unwrap())).unwrap();
+    assert!(who.accepted && who.control_addresses.unwrap()[0].port == 8700);
+    println!("netaudio: names, identity and latency right");
+
+    // Records, each asked for the way it does.
+    unit.line("clock 1 1");
+    let id = [2, 0x53, 0x3d, 0xff, 0xfe, 0xa0, 0x0b, 0xff];
+    let board = responses::parse_dante_model(&unit.record(&commands::build_dante_model(id).unwrap(), 0x60)).unwrap();
+    assert_eq!((board.platform_model_name.as_deref(), board.identify_supported, board.supported_clock_protocol_flags), (Some("SD16"), true, 1));
+    let product = responses::parse_make_model(&unit.record(&commands::build_make_model(id).unwrap(), 0xc0)).unwrap();
+    let version = std::env::var("FW_VERSION").unwrap();      // of fw/version.h
+    assert_eq!((product.manufacturer.as_deref(), product.product_name.as_deref(), product.product_version.as_deref()), (Some("ATSB"), Some("SD16"), Some(version.as_str())));
+    let network = responses::parse_interface_status(&unit.record(&commands::build_probe_interface_status(MAC, 1).unwrap(), 0x11)).unwrap();
+    assert_eq!((network.link_speed_mbps, network.interfaces[0].ip_address.as_str(), network.interfaces[0].netmask.as_str()), (100, "169.254.7.9", "255.255.255.0"));
+    assert_eq!((network.interfaces[0].mode.as_str(), network.interfaces[0].gateway.as_deref()), ("dynamic", Some("198.51.100.1")));
+    let rate = responses::parse_sample_rate_status(&unit.record(&commands::build_probe_sample_rate(MAC, 1).unwrap(), 0x80));
+    let encoding = responses::parse_encoding_status(&unit.record(&commands::build_probe_encoding(MAC, 1).unwrap(), 0x82));
+    let pull_up = responses::parse_sample_rate_pullup_status(&unit.record(&commands::build_probe_sample_rate_pullup(MAC, 1).unwrap(), 0x84));
+    assert!(rate.is_some() && encoding.is_some() && pull_up.is_some());
+    let refresh = commands::build_refresh_clock_status(commands::default_clock_control_profile(), MAC, 1).unwrap();
+    for (line, role, state, muted) in [("clock 1 1", "Follower", "synchronized", "unmuted"), ("clock 2 1", "Leader", "synchronized", "unmuted"), ("clock 1 0", "Follower", "synchronizing", "muted")] {
+        unit.line(line);
+        let clock = responses::parse_ptp_clock_status(&unit.record(&refresh, 0x20)).unwrap();
+        assert_eq!((clock.clock_role.as_deref(), clock.mute_state), (Some(role), Some(muted)));
+        assert_eq!(clock.synchronization, state, "{line}");
+        assert_eq!((clock.ptpv1_device_uuid, clock.follower_only), (Some(MAC), Some(false)));
+    }
+    unit.line("clock 0 0");
+    assert_eq!(responses::parse_ptp_clock_status(&unit.record(&refresh, 0x20)).unwrap().synchronization, "lost");
+    println!("netaudio: board, product, network, formats and clock right");
+
+    // The heartbeat.
+    unit.line("clock 1 1");
+    unit.ms += 2000;
+    let beat = unit.datagram(5353, &[]).into_iter().find(|sent| sent.port == 8708).unwrap().data;
+    let clock = heartbeat_clock::parse_heartbeat_clock_frequency_offset_packet(&beat).unwrap();
+    assert_eq!(clock[0].clock_frequency_offset_parts_per_billion, -999);
+    let levels = signal_presence::parse_signal_presence_packet(&beat).unwrap();
+    assert_eq!((levels.len(), levels[0].tx_levels.len(), levels[0].rx_levels.len()), (1, 16, 12));
+    let health = heartbeat_connection_health::parse_heartbeat_connection_health_packet(&beat).unwrap();
+    assert!(health.diagnostics.is_empty() && health.latency_records[0].entries.len() == 8 && health.late_packet_records[0].entries.len() == 8);
+    println!("netaudio: heartbeat right");
+    multicast_flow(&mut unit);
+    set_everything(&mut unit, id);
+    two_networks(&mut unit);
+
+    // The answer to 0x3200 of tests/test_rx_arc.c, byte by byte what the unit sends. This reader does not look at the alignment.
+    let flows = bytes("2801005c7487320000010801001c0000000000000000000000000000000100010000bb8000000018000100040001003c004400460048004a004c000008023800a9fefc9600010002000400080009000108000000001e848000000000");
+    let page = responses::parse_receiver_flow_page(&flows).expect("a list of receive flows");
+    let flow = &page.flows[0];
+    assert_eq!((page.maximum_flow_slots, page.flows.len(), flow.flow_number, flow.sample_rate, flow.latency_nanoseconds), (8, 1, 1, 48000, 2_000_000));
+    assert_eq!(flow.receiver_channel_numbers_by_flow_channel, [[1], [2], [3], [4]]);
+    println!("netaudio: list of receive flows right");
+}
+
+fn bytes(text: &str) -> Vec<u8> {
+    (0..text.len()).step_by(2).map(|at| u8::from_str_radix(&text[at..at + 2], 16).unwrap()).collect()
+}
+
+/// A multicast flow made and ended by its orders, in both versions that it knows for them, and found in our list by its reader.
+fn multicast_flow(unit: &mut Unit) {
+    let list = |unit: &mut Unit| responses::parse_tx_flow_page(&unit.ask(4440, &commands::build_query_tx_flows_from(0x2729, 1, 40).unwrap())).expect("a list of flows").flows;
+    assert!(list(unit).is_empty());
+    for (version, number) in [(0x2729, 8), (0x2801, 1)] {
+        let channels: Vec<u16> = (9..=16).collect();
+        let answer = unit.ask(4440, &commands::build_create_tx_flow(version, number, &channels, 41).unwrap());
+        assert_eq!((responses::parse_result_code(&answer), &answer[10..]), (Some(1), &[0, 1, 0, 0, 0, number as u8][..]));
+        let flows = list(unit);
+        let flow = &flows[0];
+        assert_eq!((flows.len(), flow.flow_number, flow.configuration_flags, &flow.channels, flow.frames_per_packet), (1, number, 2, &channels, Some(16)));
+        assert_eq!((flow.flow_type.as_str(), flow.sample_rate, flow.encoding, flow.destinations.len()), ("multicast", 48000, 24, 1));
+        assert!(flow.primary_destination.as_ref().unwrap().to_string().contains("239.255."), "{:?}", flow.primary_destination);
+        // Taken: refused, and nothing changes. Its order for the end comes in the versions 0x2729 and 0x2809.
+        assert_ne!(responses::parse_result_code(&unit.ask(4440, &commands::build_create_tx_flow(version, number, &[1], 42).unwrap())), Some(1));
+        assert_eq!(list(unit), flows);
+        let end = commands::TxFlowDeleteSelection::Fixed { global_flow_id: number };
+        let answer = unit.ask(4440, &commands::build_delete_tx_flow(if version == 0x2729 { version } else { 0x2809 }, end, 43).unwrap());
+        assert_eq!(answer[8..], [0, 1]);         // its reader of results does not know this order in the version 0x2809
+        assert!(list(unit).is_empty());
+    }
+    println!("netaudio: multicast flow made, found in the list, ended");
+}
+
+/// Every order of its user interface that we take, built by it, and what our records then say, read by it.
+fn set_everything(unit: &mut Unit, id: [u8; 8]) {
+    use commands::ChannelType::{Rx, Tx};
+    let done = |unit: &mut Unit, request: Vec<u8>| assert_eq!(responses::parse_result_code(&unit.ask(4440, &request)), Some(1));
+    let inputs = |unit: &mut Unit| parser::parse_tx_friendly_page(&unit.ask(4440, &commands::build_transmitter_names(16, 14).unwrap()), 1).unwrap();
+    let name = |unit: &mut Unit| responses::parse_device_name(&unit.ask(4440, &commands::build_device_name(15).unwrap())).unwrap();
+
+    let board = responses::parse_dante_model(&unit.record(&commands::build_dante_model(id).unwrap(), 0x60)).unwrap();
+    assert!(board.sample_rate_configuration_supported && board.static_ipv4_configuration_supported && !board.encoding_configuration_supported);
+    let capabilities = parser::parse_channel_count(&unit.ask(4440, &commands::build_channel_count(16).unwrap())).unwrap();
+    assert!(!capabilities.uses_modern_transmit_flow_authoring && capabilities.transmit_flow_authoring_capability_word == 0x0030);
+
+    for protocol in [0x2729, 0x2809] {
+        done(unit, commands::build_set_channel_name_for_protocol(protocol, Tx, 3, "Vox-1", 20).unwrap());
+        assert_eq!(inputs(unit)[2], (3, "Vox-1".to_string()));
+        done(unit, commands::build_reset_channel_name(Tx, 3, 21).unwrap());
+        assert_eq!(inputs(unit)[2], (3, "03".to_string()));
+        done(unit, commands::build_set_channel_name_for_protocol(protocol, Rx, 12, "Hall", 22).unwrap());
+        done(unit, commands::build_reset_channel_name(Rx, 12, 23).unwrap());
+    }
+    let mut request = vec![0x28, 0x09, 0, 16, 0, 24, 0x10, 0x01, 0, 0];
+    request.extend_from_slice(b"Box-1\0");
+    done(unit, request);
+    assert_eq!(name(unit), "Box-1");
+    done(unit, commands::build_reset_name(25).unwrap());
+    assert_eq!(name(unit), "SD16-a00bff");
+    println!("netaudio: names set and taken back");
+
+    let probe = commands::build_probe_sample_rate(MAC, 1).unwrap();
+    for hz in [96000, 44100, 88200, 48000] {
+        unit.datagram(8700, &commands::build_set_sample_rate(hz, 26).unwrap());
+        let rate = responses::parse_sample_rate_status(&unit.record(&probe, 0x80)).unwrap();
+        assert_eq!((rate.current_value, rate.requested_value, rate.update_mode, rate.available_values), (hz, hz, 2, vec![44100, 48000, 88200, 96000]));
+    }
+
+    let interface = commands::build_probe_interface_status(MAC, 1).unwrap();
+    let fixed = StaticInterfaceConfiguration { ip_address: [198, 18, 2, 3], netmask: [255, 255, 0, 0], dns_server: [0; 4], gateway: [198, 18, 0, 1] };
+    unit.datagram(8700, &commands::build_set_interface_static(fixed, NetworkInterface::Primary, MAC, 27).unwrap());
+    let network = responses::parse_interface_status(&unit.record(&interface, 0x11)).unwrap();
+    let port = &network.interfaces[0];
+    assert_eq!((port.mode.as_str(), port.ip_address.as_str(), port.netmask.as_str(), port.gateway.as_deref(), port.reboot_required), ("static", "198.18.2.3", "255.255.0.0", Some("198.18.0.1"), false));
+    unit.datagram(8700, &commands::build_set_interface_dhcp(NetworkInterface::Primary, MAC, 28).unwrap());
+    let network = responses::parse_interface_status(&unit.record(&interface, 0x11)).unwrap();
+    assert_eq!((network.interfaces[0].mode.as_str(), network.interfaces[0].ip_address.as_str()), ("dynamic", "169.254.7.9"));
+
+    let refresh = commands::build_refresh_clock_status(commands::default_clock_control_profile(), MAC, 1).unwrap();
+    for preferred in [true, false] {
+        let clock = responses::parse_ptp_clock_status(&unit.record(&refresh, 0x20)).unwrap();
+        assert_eq!((clock.preferred_leader, clock.preferred_leader_locked.unwrap_or(false)), (Some(!preferred), false));
+        let control = commands::ClockControl { preferred_leader: Some(preferred), advanced: true, ..Default::default() };
+        let clock = responses::parse_ptp_clock_status(&unit.record(&commands::build_clock_control(&control, MAC, 29).unwrap(), 0x20)).unwrap();
+        assert_eq!(clock.preferred_leader, Some(preferred));
+    }
+    println!("netaudio: rate, address and preferred leader set");
+
+    let away = |unit: &mut Unit| {
+        unit.ms += 400;
+        unit.datagram(5353, &[]);
+        assert!(unit.datagram(4440, &commands::build_device_name(30).unwrap()).is_empty());
+        unit.ms += 2500;
+        unit.datagram(5353, &[]);
+        assert_eq!(name(unit), "SD16-a00bff");
+    };
+    let clear = responses::parse_clear_configuration_status(&unit.record(&commands::build_probe_clear_configuration_status(MAC, 31).unwrap(), 0x78)).unwrap();
+    assert_eq!((clear.supported_modes_mask, clear.executed_action), (3, None));
+    for (request, action) in [(commands::build_clear_all_configuration(MAC, 32), "clear_all_configuration"),
+        (commands::build_clear_all_configuration_preserving_internet_protocol_settings(MAC, 33), "clear_all_configuration_preserving_internet_protocol_settings")] {
+        let clear = responses::parse_clear_configuration_status(&unit.record(&request.unwrap(), 0x78)).unwrap();
+        assert_eq!(clear.executed_action, Some(action));
+        away(unit);
+    }
+    for request in [commands::build_reboot(MAC, 34), commands::build_factory_reset(MAC, 35)] {
+        unit.datagram(8700, &request.unwrap());
+        away(unit);
+    }
+    println!("netaudio: clear, restart and factory settings taken");
+}
+
+/// Once port B has been used: every channel is offered on one network more, the unit has two interfaces that carry the same, and its clock a port on each.
+fn two_networks(unit: &mut Unit) {
+    let refresh = commands::build_refresh_clock_status(commands::default_clock_control_profile(), MAC, 1).unwrap();
+    let probe = commands::build_probe_interface_status(MAC, 1).unwrap();
+    unit.line("clock 1 1");
+    unit.line("cable 1 1");
+    unit.ms += 5000;
+    let question = |channel: u8| {
+        let label = format!("{channel:02}@SD16-a00bff");
+        let mut message = vec![0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, label.len() as u8];
+        message.extend(label.as_bytes());
+        for part in ["_netaudio-chan", "_udp", "local"] {
+            message.push(part.len() as u8);
+            message.extend(part.as_bytes());
+        }
+        message.extend([0, 0, 16, 0, 1]);
+        message
+    };
+    let answers = unit.datagram(5353, &question(7));
+    let text = answers.iter().filter(|sent| sent.port == 5353).flat_map(|sent| texts(&sent.data)).find(|(name, _)| name.starts_with("07@")).expect("a channel").1;
+    assert_eq!(Source::decode(&text).unwrap().interface_count, 2);
+    let network = responses::parse_interface_status(&unit.record(&probe, 0x11)).unwrap();
+    let found: Vec<_> = network.interfaces.iter().map(|entry| (entry.interface, entry.mode.as_str(), entry.mac_address.as_str(), entry.ip_address.as_str(), entry.netmask.as_str())).collect();
+    let second = format!("172.31.{}.{}", 7, 9);
+    assert_eq!(found, [
+        (Some(NetworkInterface::Primary), "dynamic", "02:53:3D:A0:0B:FF", "169.254.7.9", "255.255.255.0"),
+        (Some(NetworkInterface::Secondary), "dynamic", "02:53:3E:A0:0B:FF", second.as_str(), "255.255.0.0"),
+    ]);
+    assert!(!network.reboot_required && network.redundancy_flags == Some(3) && network.redundancy.is_some());
+    println!("netaudio: redundancy {:?}", network.redundancy.unwrap());
+    let ports = |unit: &mut Unit| {
+        let clock = responses::parse_ptp_clock_status(&unit.record(&refresh, 0x20)).unwrap();
+        assert_eq!((clock.clock_role.as_deref(), clock.synchronization.as_str(), clock.ptpv1_device_uuid), (Some("Follower"), "synchronized", Some(MAC)));
+        clock.clock_port_records.unwrap().iter().map(|port| (port.record_number, port.network_interface_index, port.state_code, port.link_down, port.ptp_version)).collect::<Vec<_>>()
+    };
+    assert_eq!(ports(unit), [(1, Some(2), 9, Some(false), 1), (2, Some(3), 9, Some(false), 1)]);
+    unit.line("cable 1 0");
+    assert_eq!(ports(unit), [(1, Some(2), 9, Some(false), 1), (2, Some(3), 3, Some(true), 1)]);
+    assert_eq!(responses::parse_interface_status(&unit.record(&probe, 0x11)).unwrap().interfaces.len(), 2);
+    println!("netaudio: two networks right");
+}
