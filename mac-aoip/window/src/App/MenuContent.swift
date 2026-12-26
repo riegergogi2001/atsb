@@ -16,7 +16,6 @@ struct MenuContent: View {
             NSApp.activate()
         }
         Divider()
-        Text(ATSBVSCApp.credit)
         Button("Quit \(ATSBVSCApp.name)") { NSApp.terminate(nil) }
             .keyboardShortcut("q")
             .help("The service keeps running.")

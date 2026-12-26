@@ -6,9 +6,6 @@ import VSCControl
 @main
 struct ATSBVSCApp: App {
     static let name = "ATSB VSC"
-    /// Who made it, as the window and the menu say it.
-    static let credit = "Developed by Rieger Gergő"
-    static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
 
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @State private var model: ServiceModel

@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Rieger Gergő and the ATSB contributors
 [package]
 name = "atsb-aoip"
-version = "0.2.1"
+version = "0.2.0"
 edition = "2021"
 description = "ATSB AoIP for the Mac: a sound card on two audio networks"
 license-file = "../LICENSE"

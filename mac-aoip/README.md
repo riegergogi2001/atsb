@@ -91,7 +91,6 @@ Addresses that cannot be, or lie in the network of another interface of the Mac,
 | The same from Dante Controller itself | Pending |
 | The window of 0.1.0 against the running service | Hardware, 2026-12-26 |
 | Version 0.2.0: separate counts of inputs and outputs, up to 64 x 64, every sample the same, also with all cores busy; silence without a leader; the new window | Software |
-| Version 0.2.1: the window and the menu say who developed it, nothing else is new; not installed on a Mac yet | Software |
 | The package of 0.2.0 installed over 0.1.0 with `installer`, settings kept; Core Audio loads the driver, which is only signed ad hoc | Hardware, 2026-12-26 |
 | Version 0.2.0 with an SD16 (0.3.1), 16 x 16 at 96 kHz over both networks: no gap in 20 s, 12,000 packets a second from it on each network in place of 24,000; 28 % of a core, 30 % with 0.1.0 just before, most of it the system's work for each packet | Hardware, 2026-12-26 |
 | More than 16 channels, or other counts in than out, with real units; the package opened in the Finder; its removal | Pending |
