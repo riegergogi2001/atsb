@@ -6,14 +6,17 @@ is accepted when every payload matches, so a modified or unknown update is refus
 from __future__ import annotations
 
 import io
+import lzma
 import struct
 import zipfile
+import zlib
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
 from ..core.errors import ManagerError
 from ..core.fsutil import sha256_bytes
+from .backends.s32_image import contents
 from .base import Image
 
 MAX_FILE = 64 << 20
@@ -117,7 +120,11 @@ def _candidates(data: bytes):
     with zipfile.ZipFile(io.BytesIO(data)) as z:
         for i in z.infolist():
             if not i.is_dir() and not i.filename.startswith("__MACOSX") and i.file_size <= MAX_FILE:
-                yield z.read(i)
+                try:
+                    inner = z.read(i)
+                except (zlib.error, lzma.LZMAError, EOFError) as e:         # damaged in a way that zipfile does not name itself
+                    raise zipfile.BadZipFile(f"damaged archive: {type(e).__name__}") from e
+                yield inner
 
 
 def holds_manufacturer_content(data: bytes, updates: Iterable[OfficialUpdate]) -> bool:
@@ -128,7 +135,7 @@ def holds_manufacturer_content(data: bytes, updates: Iterable[OfficialUpdate]) -
     if sha256_bytes(data) in known:
         return True
     try:
-        for inner in _candidates(data):
+        for inner in (x for file in _candidates(data) for x in (file, *contents(file))):       # also what an S32 image holds
             for update in updates:
                 try:
                     if any(sha256_bytes(x) in known for x in (inner, *update.cut(inner).values())):

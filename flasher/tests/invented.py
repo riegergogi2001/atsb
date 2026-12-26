@@ -75,7 +75,7 @@ class Unit:
 
 class LanternBackend:
     """The invented protocol: blocks of 512 bytes, then everything is read back."""
-    id, image_format, image_suffix = "lantern-bulk", "lantern-image", ".lan"
+    id, image_format, image_suffix, needs_official = "lantern-bulk", "lantern-image", ".lan", False
     bus: list[Unit] = []                # what is connected
 
     def __init__(self, usb_ids):

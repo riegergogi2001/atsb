@@ -20,6 +20,7 @@ from typing import NamedTuple
 from PySide6.QtCore import QObject, QTimer, Signal
 
 from ..core.errors import NOTHING_CHANGED, ManagerError
+from ..core.state import NO_SERIAL
 from ..operations.base import Event, Job, failure
 from ..operations.choices import Choice
 
@@ -104,7 +105,8 @@ class OneClick(QObject):
     def retry(self) -> None:
         """A click of its own, for the same firmware and the same stagebox."""
         if self.state is State.ENDED and self.can_retry:
-            self.click(self.choice, self._accepted, self._only)
+            named = self._only and not self._only.startswith(NO_SERIAL)     # else it has another key when it is back
+            self.click(self.choice, self._accepted, self._only if named else None)
 
     def withdraw_retry(self) -> None:
         """The very file of the failed click is gone or was changed: what happened stays on the page, without a retry."""
@@ -224,7 +226,7 @@ class OneClick(QObject):
         self.wrote = True
         known = error.code != "INTERNAL"
         self._end("blocked", f"Interrupted: {self.choice.label} is incomplete" if known else
-                  f"It is not known whether {self.choice.label} is complete", [" ".join(x for x in (error.what, self._box.recovery) if x)],
+                  f"It is not known whether {self.choice.label} is complete", [" ".join(x for x in (error.what, self._box.interrupted or self._box.recovery) if x)],
                   f"Incomplete: {self.choice.version}" if known else f"Possibly incomplete: {self.choice.version}")
 
     def _refuse_other(self, device) -> None:

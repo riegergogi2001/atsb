@@ -1,9 +1,9 @@
 # ATSB Flasher: user guide
 
 ATSB Flasher installs firmware on supported digital stageboxes over USB and restores the original firmware. It is part
-of ATSB, All The Stage Boxes. Supported today: the Behringer SD16 and SD8, hardware revision A.
+of ATSB, All The Stage Boxes. Supported today: the Behringer SD16 and SD8, hardware revision A. New, and simulated only: the [Behringer S32](#behringer-s32).
 
-> This is version 0.12.1, in development. See [validation](validation.md) for what has been tested on real hardware. Test your own system thoroughly
+> This is version 0.13.0, in development. See [validation](validation.md) for what has been tested on real hardware. Test your own system thoroughly
 > before relying on it.
 
 ATSB is an independent project for noncommercial use. It is not affiliated with Behringer, Music Tribe or Waves Audio.
@@ -11,11 +11,11 @@ Installing alternative firmware may void the warranty of the stagebox. ATSB is b
 
 ## What you need
 
-- A Behringer SD16 or SD8, hardware revision A. ATSB Flasher verifies this and rejects anything else.
+- A Behringer SD16 or SD8, hardware revision A, or an S32 with the Lattice FPGA. ATSB Flasher verifies this and rejects anything else.
 - A USB cable between the stagebox and the computer.
 - No firmware files: every ATSB version is included in the release. Builds without images ask for the file.
 - An isolated network for SoundGrid, with a switch that accepts 100 Mb/s devices.
-- To restore the original firmware: the official Behringer SD8/SD16 update, version 3.1. Download it from Behringer
+- To restore the original firmware: the official Behringer update for your model, SD8/SD16 or S32, version 3.1. Download it from Behringer
   **before** you start. It is the property of Behringer and therefore not included.
 
 No installation is required: copy the program to any location and open it. It works without the internet: only
@@ -128,12 +128,25 @@ arrow keys choose another one. **Return** never writes. **Esc** closes an (i), c
 
 ### Going back, and other models
 
-- **Going back**: the official 3.1 file is the same for both models. On a real SD16 its owner did this after a
+- **Going back**: the official 3.1 file is the same for the SD8 and the SD16, and another one for the S32. On a real SD16 its owner did this after a
   SoundGrid firmware, and it works.
 - An image for one model is never offered or accepted for the other.
 
 **Tools > Details and log** shows the blocks of the last write in the order they were sent, the whole log, the identification, the known firmware and the data
 folder.
+
+## Behringer S32
+
+> **ATSB Flasher has never written a real S32.** Everything about it was tested with a simulated one.
+
+- Only **revision B** (Lattice FPGA). The page shows the revision; revision A (Xilinx FPGA) is named and refused. A Midas DL32 is another box and is not detected.
+- Three firmwares: SoundGrid, AoIP, and **SoundGrid and AoIP** in one box. In the last one, holding **MUTE ALL** at power-on starts AoIP; otherwise SoundGrid starts. Do not switch off while it changes from
+  one to the other. The **original** one is written from the official S32 update 3.1.
+- **Our firmware needs that official file too.** The button says **Select file…** until you have chosen it once: `Behringer_S32_Firmware_3_1.zip`, as downloaded from Behringer. [Why](../../boxes/behringer-s32/docs/usb-image.md#no-key-and-no-program-of-the-manufacturer-in-our-files).
+- **Before the first ATSB firmware, write the official update once and check that the box works.** It shows that ATSB Flasher can write this unit and that the unit works after a complete write of the original. It does not show the return from our firmware.
+- **Unplug everything before a write**, and check that 48 V is off at every input before you connect sources again.
+- It does not restart by itself. When **written** is shown, **disconnect USB, then switch it off and on**. After a write that broke off, **write it again before you use the box**: without USB it may start with a part of the firmware. ATSB Flasher does not write to the update mode, so this can be repeated.
+- If your S32 reports no serial number on USB, the program remembers what it wrote only until you unplug it: it could not tell the next S32 from this one.
 
 ## After writing
 
@@ -199,7 +212,7 @@ sees the network address of the connection.
 ## If something goes wrong
 
 - **The stagebox is not found.** Switch it off, connect USB, then switch it on. Try another cable and a direct USB port.
-- **Programming was interrupted.** The stagebox does not start, but its update mode is intact. Switch it off, then on with
+- **Programming was interrupted.** The stagebox does not start, or an S32 perhaps with a part of the firmware: do not use it. Switch it off, then on with
   USB connected, and run the operation again.
 - **It does not start after the update.** Check that the USB cable is unplugged. Then write the firmware again, or restore
   the original firmware.

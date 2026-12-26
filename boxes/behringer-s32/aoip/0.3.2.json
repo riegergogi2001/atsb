@@ -1,0 +1,48 @@
+{
+  "kind": "firmware",
+  "id": "behringer-s32-aoip-0.3.2",
+  "name": "ATSB for AoIP",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "facts": {
+    "Sample rate": "up to 96 kHz",
+    "Redundancy": "yes, ports A and B",
+    "Live use": "not recommended yet"
+  },
+  "version": "0.3.2",
+  "note": "First write the original once and check that the box works",
+  "level": "simulated",
+  "device": "behringer-s32",
+  "revisions": [
+    "B"
+  ],
+  "format": "atsb-s32-image",
+  "backend": "s32-usb-hid",
+  "path": "behringer-s32-aoip-0.3.2.s32image",
+  "size": 366652,
+  "sha256": "2631fc3bb9fee3ba23975f6c28aafa719a18be9695b008401de9ada9a75d01e6",
+  "payload_sha256": "2631fc3bb9fee3ba23975f6c28aafa719a18be9695b008401de9ada9a75d01e6",
+  "minimum_manager_version": "0.13.0",
+  "build": {
+    "name": "aoip",
+    "commit": "2d15f24df0dfad0c234b743e2f0e501aa7013505",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "S32 AoIP port contributors",
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)",
+    "The RadioFoundry Authors"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0 AND MIT",
+  "source": "boxes/behringer-s32/s32flex-plus and boxes/behringer-sd16 of https://github.com/riegergogi2001/atsb at the tag flasher-0.13.0. The build was made from the same files before they were published there, state 2d15f24df0dfad0c234b743e2f0e501aa7013505.",
+  "redistribution": "The image is not in this repository. AoIP program and gateware: PolyForm Noncommercial 1.0.0, not for commercial use. Whoever passes the image on adds that licence with its Required Notice lines, the Apache 2.0 licence, the notice for Inferno-FPGA and the MIT text of RadioFoundry.",
+  "validation": "Not written to any S32 with ATSB Flasher, also not to a simulated one.",
+  "limitations": [
+    "ATSB Flasher has never written a real S32.",
+    "First write the official update once with ATSB Flasher and check that the S32 works. It shows that the program can write this unit, not yet the return from this firmware.",
+    "Unplug every source before the write, then check that 48 V is off at every input. Outputs disconnected at the first start.",
+    "Not for live use. Without a password: whoever is on the network can switch on 48 V."
+  ]
+}

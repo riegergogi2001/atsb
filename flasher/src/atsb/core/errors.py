@@ -117,6 +117,11 @@ CATALOG: dict[str, _Entry] = {
         "The selected file is not a recognised official update.",
         "Download the official update from the website of the manufacturer and select it unchanged.",
     ),
+    "ORIGINAL_NEEDED": _Entry(
+        "The official update is needed first",
+        "This stagebox takes a firmware only together with the official update of its manufacturer, which is not on this computer yet.",
+        "Download the official update from the website of the manufacturer and select it unchanged.",
+    ),
     "FACTORY_UNAVAILABLE": _Entry(
         "Factory firmware not available for this stagebox",
         "No official update is known for this model and hardware revision.",

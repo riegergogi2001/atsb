@@ -76,9 +76,10 @@ def main() -> None:
     result = self_test(program)
     names = content(program)
     # What has to go with the images: the licence with its Required Notice lines, the texts of WavesProtocol and
-    # Inferno-FPGA, the notices of the SD8 firmware.
+    # Inferno-FPGA, the notices of the SD8 firmware, the licences of the S32 firmwares.
     for wanted in ("LICENSE", "DISCLAIMER.md", "THIRD_PARTY_NOTICES.md", "resource-index.json", "WavesProtocol-MIT.txt",
-                   "Apache-2.0.txt", "Inferno-FPGA-NOTICE.txt", "OpenStagebox-THIRD_PARTY_NOTICES.md"):
+                   "Apache-2.0.txt", "Inferno-FPGA-NOTICE.txt", "user-guide.md", "original-firmware.md", "OpenStagebox-THIRD_PARTY_NOTICES.md", "GPL-3.0.txt", "s32-aoip/LICENSE.txt",
+                   "MIT-RadioFoundry.txt"):
         if not any(n.endswith(wanted) for n in names):
             sys.exit(f"ERROR: {wanted} is not in the package")
     checked = no_manufacturer_content(program)

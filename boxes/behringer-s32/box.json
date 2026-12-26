@@ -2,16 +2,75 @@
   "id": "behringer-s32",
   "manufacturer": "Behringer",
   "model": "S32",
-  "enabled": false,
-  "backend": null,
-  "usb_vid": null,
+  "enabled": true,
+  "backend": "s32-usb-hid",
+  "usb_vid": "0x1397",
   "product_pattern": null,
-  "revisions": [],
-  "controller_versions": [],
+  "controller_versions": null,
+  "revisions": [
+    {
+      "id": "B",
+      "name": "Revision B (Lattice FPGA)",
+      "supported": true,
+      "usb_pid": "0x00F7",
+      "fpga": "LFE5U-25F",
+      "fpga_idcode": "0x41111043",
+      "original": {
+        "update": "behringer-s32-3.1",
+        "level": "simulated",
+        "validation": "Simulated only. The official update was read and recognised; ATSB Flasher has not written it to a real S32.",
+        "note": "Not tried on a real S32 with ATSB Flasher",
+        "caution": "ATSB Flasher has never written a real S32. The official updater of Behringer, for Windows, does the same job.",
+        "startup_checks": [
+          "Connect your console to AES50 port A, with the outputs still disconnected, and check that it finds the stagebox."
+        ]
+      }
+    },
+    {
+      "id": "A",
+      "name": "Revision A (Xilinx FPGA)",
+      "supported": false,
+      "usb_pid": "0x00D6",
+      "fpga": "XC3S1400A",
+      "fpga_idcode": "0x02230093",
+      "note": "No firmware exists for this type, and no unit has been tested."
+    }
+  ],
+  "firmware_choices": [
+    {
+      "name": "SoundGrid and AoIP",
+      "purpose": "LV1 or Dante compatible"
+    },
+    {
+      "name": "ATSB for SoundGrid",
+      "purpose": "For Waves LV1"
+    },
+    {
+      "name": "ATSB for AoIP",
+      "purpose": "Dante compatible"
+    }
+  ],
+  "update_mode": [
+    "Switch the stagebox off.",
+    "Connect its USB port to this computer.",
+    "Switch it on with the cable connected."
+  ],
+  "after_write": [
+    "Disconnect USB, then switch the stagebox off and on again. It does not restart by itself.",
+    "With USB connected, it starts in update mode again."
+  ],
+  "connect_line": "Connect USB, then power on",
+  "done_line": "Disconnect USB, then switch off and on",
+  "recovery": "ATSB Flasher does not write to the USB update mode, so a write can be repeated.",
+  "interrupted": "Write it again before you use the stagebox. If you switch it on without USB, it may stay dead or start with a part of the firmware. ATSB Flasher does not write to the USB update mode, so the write can be repeated.",
+  "startup_checks": [
+    "Keep all outputs disconnected until the stagebox has started and its levels are right.",
+    "Check that 48 V is off at every input before you connect sources."
+  ],
   "limitations": [
-    "Disabled in ATSB Flasher. The program has no backend or manifest for this box.",
-    "S32Flex+ SoundGrid and AoIP sources are in s32flex-plus/ but there is no image and no manifest.",
-    "The S32 uses a USB update mode and a standard application slot, but this path is not integrated or tested in ATSB; use a tested local flash tool and keep a SoundGrid restore set.",
-    "Hardware identifiers and supported firmware revisions are not complete in this definition."
+    "ATSB Flasher has never written a real S32: everything here was tested with a simulated one only.",
+    "Before the first ATSB firmware, write the official update once with ATSB Flasher and check that the stagebox works. It shows that the program can write this unit, not yet the return from an ATSB firmware.",
+    "48 V can damage equipment. Unplug all sources before every write, and check 48 V at every input afterwards.",
+    "Only the S32 with the Lattice FPGA. Not for a Midas DL32, which has the same FPGA image but another controller program."
   ]
 }

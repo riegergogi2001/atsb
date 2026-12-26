@@ -11,7 +11,7 @@ other hardware results were made with the Manager or with the development tool o
 | **Simulated** | test against a simulated stagebox, network or host |
 | **Pending** | not done |
 
-## ATSB Flasher 0.12.1
+## ATSB Flasher 0.13.0
 
 The two lines about the packaged macOS program and its signature are about the release 0.11.0. 0.12.0 and 0.12.1 have no signature of an Apple developer.
 
@@ -39,6 +39,27 @@ The two lines about the packaged macOS program and its signature are about the r
 | Windows | **Pending** | not run there under this name |
 | Write and restore on a real box | **Pending** | |
 | Windows signature | **Pending** | |
+
+## The S32, new in 0.13.0
+
+**We know of no real S32 that was written with ATSB Flasher.** What was seen on a real one, with other tools: [the S32 over USB](../../boxes/behringer-s32/docs/usb-image.md).
+
+| Item | Status | Detail |
+|---|---|---|
+| Recognition by the USB identifiers with any text, the Xilinx type refused, a DL32 not looked for | **Simulated** | what a real unit says is not known |
+| Blocks of a single and of the combined firmware, of a long bitstream, and of the original; no restart command | **Simulated** | placeholder images; the exact list of the blocks |
+| Image files of the builds of 2026-12-26, SoundGrid, AoIP, AoIP without port B, combined | **Software** | made with `pack_s32.py`, with build records written by hand, because these builds are older than `BUILD`. The check sums that the real loader names are those that the script works out. All but the third were also written to the simulated S32, once, by hand, in an earlier form of the script |
+| `make images` and `make pack` with their records | **Software** | with false tools in place of synthesis, compiler and packer; with the real ones **Pending** |
+| S32 programs in the form of the update mode, made from the official update of the user | **Software** | with the real official update 3.1 and the three real builds: every byte for the box is the same as from the packer of the port. Our files hold no part of that pattern. Not written to a real S32 |
+| Units without a serial number: no record of another one, an exchanged unit refused before the write | **Simulated** | |
+| The official S32 update 3.1 recognised, that of the DL32 refused | **Software** | the files from the website, on one computer. In the automated tests: made-up ones |
+| The original firmware written | **Simulated** | with made-up content; once by hand with the real file, to the simulated S32 |
+| Wrong image files, 45 cases: each refused when read, and wrong parts also when the file is made | **Simulated** | |
+| An S32 image to an SD16, an SD8 image to an S32, both ways with the original firmware | **Simulated** | each refused, in the checks and in the backend |
+| Cable out, a block without answer, a second S32, an SD16 and a DL32 beside it | **Simulated** | an interrupted write is recorded and can be repeated. What a real box does after one is only [read from the sources](../../boxes/behringer-s32/docs/usb-image.md#when-a-write-breaks-off) |
+| The SD8 and SD16 after the common USB part was moved | **Simulated** | their tests are unchanged, among them the comparison with the reports of the flasher that wrote a real SD8 |
+| Any write to a real S32, its start afterwards, the way back | **Pending** | [open questions](../../boxes/behringer-s32/docs/usb-image.md#open-questions-for-somebody-with-a-real-s32) |
+| A packaged program with S32 images | **Pending** | |
 
 ## On the SD8, as OpenStagebox Manager 0.9.0
 

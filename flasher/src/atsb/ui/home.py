@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 
 from ..core.errors import ManagerError
 from ..operations.choices import versions_for
-from ..packages.levels import KNOWN, SHORT
+from ..packages.levels import KNOWN, PROVEN, SHORT, SIMULATED
 from . import theme
 from .firmware_panel import FirmwarePanel
 from .front_view import FrontView
@@ -38,6 +38,7 @@ class HomePage(QWidget):
         self._state = one_click.state       # shown on the page
         self._shown = None                  # what the page is about
         self._model: str | None = None      # id of the model to show while no stagebox is connected
+        self._revisions: dict[str, str] = {}        # revision to look at, by model, while no stagebox is connected
         self._looked_at: str | None = None  # id of a model that was chosen although other stageboxes are connected
         self.device = None                  # the connected stagebox on the page, for the page with the details
         self.setFocusPolicy(Qt.ClickFocus)
@@ -73,6 +74,7 @@ class HomePage(QWidget):
         self.stack.addWidget(self.live)
         self.header.switch.changed.connect(self._switched)
         self.live.changed.connect(self._live_heading)
+        self.header.revisions.picked.connect(self._pick_revision)
         self.header.box.pressed.connect(self._live_heading)     # the list as it is now
         one_click.changed.connect(lambda: self.show_devices(*self._scan))
         self.show_devices(None, None)
@@ -105,6 +107,19 @@ class HomePage(QWidget):
         self.show_model(device_id)
         self._looked_at = device_id if self._scan[0] else None
         self.show_devices(*self._scan)
+
+    def _pick_revision(self, revision_id: str) -> None:
+        """Another revision of the model on the page, which is not connected."""
+        self._leave_click()
+        self._revisions[self.choices.model.id] = revision_id
+        self.show_devices(*self._scan)
+
+    def _revision(self, definition, device):
+        """The revision that the page is about: that of the stagebox, else the one picked, else the first that can be written."""
+        if device or not definition:
+            return device and device.revision
+        wanted = self._revisions.get(definition.id)
+        return next((r for r in definition.revisions if r.id == wanted), None) or next(iter((*definition.supported_revisions, *definition.revisions)), None)
 
     def _leave_click(self) -> None:
         if self.click.state is not State.IDLE:
@@ -143,7 +158,8 @@ class HomePage(QWidget):
             return None
         enabled = [d for d in boxes if d.enabled]       # the first one of which a file is there: it can be written
         return next((d for d in boxes if d.id == self._model), None) or next((d for d in enabled if any(
-            c.ready for versions in versions_for(self.s, d) for c in versions)), None) or next(iter(enabled), None)
+            c.ready for versions in versions_for(self.s, d) for c in versions)), None) or min(        # else the best proven one
+                enabled, key=lambda d: (PROVEN, SIMULATED, KNOWN).index(self.s.registry.level(d)), default=None)
 
     # -- state -----------------------------------------------------------------------------------
 
@@ -180,7 +196,8 @@ class HomePage(QWidget):
             self._model = one.definition.id if one.definition and one.definition.enabled else self._model   # stays when it is unplugged
         # What was written belongs to the box it was written to. Another one of the same model must not stand beside it.
         foreign = bool(one) and self.click.state is State.ENDED and self.click.wrote and one.key != self.click.box_key
-        if foreign and self.click.outcome.status == "ok":
+        # Without a serial number nobody knows whether it is the same one again: the page says nothing about it, and it can be written.
+        if foreign and (self.click.outcome.status == "ok" or not one.raw.serial):
             return self.click.leave()               # read or not: the user goes on with the next box. Draws the page again
         definition = self._definition(one, devices)
         self.device = device = one if one and one.definition is definition and not foreign else None
@@ -196,8 +213,11 @@ class HomePage(QWidget):
             self.connected.show_faces(self._faces(devices or ()))
         self.fronts.setCurrentIndex(0 if definition or device else 1)
         # An unknown device has no definition: only the bar speaks, and nothing can be written.
-        self.choices.show_model(definition, device if definition else None, self._problem(devices, error, one, device, definition))
-        if self.header.switch.current == FIRMWARE:
+        revision = self._revision(definition, device)
+        self.choices.show_model(definition, device if definition else None, self._problem(devices, error, one, device, definition), revision)
+        firmware_side = self.header.switch.current == FIRMWARE
+        self.header.revisions.show_revisions(definition.revisions if definition and firmware_side and not self.click.writing else (), revision, bool(device))
+        if firmware_side:
             self.header.show_heading(self._heading(devices, error, definition, device))
         else:
             self._live_heading()

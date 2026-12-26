@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT / "src"), str(ROOT / "tests")]
 
 from atsb.core.fsutil import sha256_bytes, sha256_file, tree_hashes, write_json  # noqa: E402
-from atsb.flashing.backends import sdx_hid, sdx_protocol  # noqa: E402
+from atsb.flashing.backends import hid_blocks, sdx_hid, sdx_protocol  # noqa: E402
 from atsb.operations.services import Services  # noqa: E402
 from atsb.packages.local import LocalPackages  # noqa: E402
 from atsb.packages.registry import INDEX, Registry  # noqa: E402
@@ -167,3 +167,4 @@ def no_real_usb(monkeypatch):
     def refuse(*_):
         raise AssertionError("a test tried to use the real USB")
     monkeypatch.setattr(sdx_hid, "HidApi", refuse)
+    monkeypatch.setattr(hid_blocks, "HidApi", refuse)

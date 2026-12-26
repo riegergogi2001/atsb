@@ -16,7 +16,7 @@ def shown_purpose(choice: Choice) -> str:
 
 def missing(choice: Choice) -> str:
     """What to do about a file that is not here, empty if it is. The original firmware belongs to its maker and is never part of the program."""
-    return "" if choice.ready else "Download from official site" if choice.is_original else "Not included"
+    return "" if choice.ready else "Needs the official file" if choice.needs else "Download from official site" if choice.is_original else "Not included"
 
 
 def firmware_info(choice: Choice, versions: tuple[Choice, ...], level: str, model: str, record: dict | None) -> Info:

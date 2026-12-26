@@ -1,0 +1,46 @@
+{
+  "kind": "firmware",
+  "id": "behringer-s32-soundgrid-0.2.0",
+  "name": "ATSB for SoundGrid",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "facts": {
+    "Sample rate": "48 and 96 kHz",
+    "Redundancy": "port A + B",
+    "Live use": "not recommended yet"
+  },
+  "version": "0.2.0",
+  "note": "First write the original once and check that the box works",
+  "level": "simulated",
+  "device": "behringer-s32",
+  "revisions": [
+    "B"
+  ],
+  "format": "atsb-s32-image",
+  "backend": "s32-usb-hid",
+  "path": "behringer-s32-soundgrid-0.2.0.s32image",
+  "size": 436284,
+  "sha256": "fff237822f26e7c25bdd887b27b86112f90fe5ba8f071bac7050f6ecd439024c",
+  "payload_sha256": "fff237822f26e7c25bdd887b27b86112f90fe5ba8f071bac7050f6ecd439024c",
+  "minimum_manager_version": "0.13.0",
+  "build": {
+    "name": "soundgrid",
+    "commit": "2d15f24df0dfad0c234b743e2f0e501aa7013505",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "xiaoyu and the S32Flex+ contributors",
+    "SoundFlex (S32flex)",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "GPL-3.0-only AND MIT",
+  "source": "boxes/behringer-s32/s32flex-plus and boxes/behringer-sd16 of https://github.com/riegergogi2001/atsb at the tag flasher-0.13.0. The build was made from the same files before they were published there, state 2d15f24df0dfad0c234b743e2f0e501aa7013505.",
+  "redistribution": "The image is not in this repository. SoundGrid program, gateware and loader: GPL-3.0-only. Whoever passes the image on adds the text of that licence, the complete source of exactly this build and the MIT text of WavesProtocol. The README of the sources also names work of SoundFlex under MPL-2.0; no file there is marked with that licence, so the licence field does not list it.",
+  "validation": "Not written to any S32 with ATSB Flasher, also not to a simulated one.",
+  "limitations": [
+    "ATSB Flasher has never written a real S32.",
+    "First write the official update once with ATSB Flasher and check that the S32 works. It shows that the program can write this unit, not yet the return from this firmware.",
+    "Unplug every source before the write, then check that 48 V is off at every input. Outputs disconnected at the first start.",
+    "Not for live use. Without a password: whoever is on the network can switch on 48 V."
+  ]
+}

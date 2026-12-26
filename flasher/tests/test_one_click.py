@@ -267,7 +267,7 @@ def test_nothing_else_starts_during_the_write(gui, box):
 
 def test_unsupported_revision_has_no_button(gui):
     gui.connect(SimulatedStagebox("SD16 03.00", 0x00F5))
-    assert not any(map(gui.can, cards(gui))) and "not supported" in gui.text()
+    assert not gui.rows() and not gui.bar.write.isEnabled() and "not supported" in gui.text()
 
 
 def test_without_any_file_the_page_explains_how_to_connect(make_services, resource_copy, open_window, box, usb):  # noqa: F811

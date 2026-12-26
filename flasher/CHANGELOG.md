@@ -1,5 +1,19 @@
 # Changelog of ATSB Flasher
 
+## 0.13.0, 2026-12-26
+
+- **New: the Behringer S32 with the Lattice FPGA, simulated only.** The program recognises it in update mode and writes the original firmware from the official S32 update 3.1, level Test. **It has never written a real S32.** The type with the
+  Xilinx FPGA is named and refused, the Midas DL32 is not touched.
+- **Three firmwares for the S32, level Test**: SoundGrid and AoIP in one box 0.3.2, SoundGrid 0.2.0, AoIP 0.3.2. The (i) of the first says how to change between the two. Each is [one image file](../boxes/behringer-s32/docs/usb-image.md) that is checked strictly before anything is sent.
+- A damaged official update is refused with a message. Before, some kinds of damage were only noted in the log.
+- **Every Test version says before the write what is not known**: not proven on this model, whether the way back to the original was ever tried, and that flashing is at your own risk.
+- **Our S32 files hold no key and no program of Behringer.** The box takes a program only in a form that needs something out of the official update, so the program asks once for that file, the same one that brings the original back, and makes that form on the computer of the user: [how](../boxes/behringer-s32/docs/usb-image.md#no-key-and-no-program-of-the-manufacturer-in-our-files).
+- After a write that broke off, the S32 page says to write again before the box is used, because it may start with a part of the firmware.
+- A box that reports no serial number is remembered only until it is unplugged, so it never shows what happened to another one.
+- A box can be known by its USB identifiers alone, if what it calls itself is not known.
+- **Help > Original firmware**: which revision a box is, where to download the original firmware, and how to write it back.
+- **Rev A and Rev B stand at the top right.** That of the connected box is on, the other one is grey. Without a box, each can be looked at. Only the firmwares for that revision are listed.
+
 ## 0.12.1, 2026-12-26
 
 - **Updates over the network.** At its start the program looks for a newer version and for new firmware in the project on GitHub, and downloads both when asked. On a Mac one click, **Update and restart**, puts the new program in the place of the old one and opens it; it is tried first, and if it does not work the old one stays. Started from the downloads, it offers to move to Applications, where this works. Only files that are signed with the

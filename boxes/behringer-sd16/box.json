@@ -22,6 +22,7 @@
         "update": "behringer-sdx-3.1",
         "level": "proven",
         "validation": "Complete update written once from macOS on a revision A SD16: 256 blocks, 0 retries, controller 01.02 to 03.00. Written back after a SoundGrid firmware by the owner of the unit, and confirmed by the owner.",
+        "after_atsb": true,
         "startup_checks": [
           "With nothing on the AES50 ports, their LEDs flash red. Connect your console to AES50 port A: the LED turns green."
         ]

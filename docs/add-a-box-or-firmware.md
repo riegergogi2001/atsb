@@ -46,7 +46,7 @@ tried.
 | `purpose`, `note` | optional, for its row: one line on what it is for, one short limit |
 | `level` | `proven` if exactly this payload ran on a real unit of every revision and controller version named here, else `simulated`: [levels](../boxes/README.md) |
 | `device`, `revisions`, `controller_versions` | the box it was made for, for example `behringer-sd16`, `["A"]`, `["03.00"]`. This keeps the image away from other boxes: check it twice |
-| `format`, `backend` | as in `box.json` of the box: `xilinx-bit`, `sdx-usb-hid` |
+| `format`, `backend` | as in `box.json` of the box: `xilinx-bit`, `sdx-usb-hid`. For the S32 `atsb-s32-image`, `s32-usb-hid`: [a script](../boxes/behringer-s32/docs/usb-image.md#bringing-a-firmware-into-the-program) makes the file and a draft of its manifest |
 | `path` | file name of the image |
 | `size`, `sha256` | of the exact file that was tested |
 | `payload_sha256` | of what is sent, for a `.bit` without its header. ISE writes the build time into the header, so this lets somebody's own identical build count as this firmware |
@@ -129,14 +129,15 @@ identifiers and its FPGA with the SD8.
 |---|---|
 | `id`, `manufacturer`, `model` | the name of the folder, and the display names |
 | `enabled` | `false` until the box is validated |
-| `backend`, `usb_vid`, `product_pattern` | programming interface and exact match; `null` when unknown. The pattern has the groups `major` and `minor` if the product name contains the version of the original controller firmware |
+| `backend`, `usb_vid`, `product_pattern` | programming interface and exact match; `null` when unknown. In an enabled box, `null` as pattern means that its USB identifiers alone tell the model, as for the S32. The pattern has the groups `major` and `minor` if the product name contains the version of the original controller firmware |
 | `controller_versions` | original controller versions known to work; `null` when the box does not tell its version |
 | `revisions[]` | per revision: `id`, `name`, `supported`, `usb_pid`; optional `fpga`, `fpga_idcode`, `max_pages` (largest proven image), `note` |
-| `revisions[].original` | only if the way back was tried: `update` (file in `boxes/originals/`), `level`, `validation`; optional `caution`, `note`, `startup_checks` |
+| `revisions[].original` | only if the way back was tried: `update` (file in `boxes/originals/`), `level`, `validation`; optional `caution`, `note`, `startup_checks`, and `after_atsb`: `true` only if somebody has put it back on a real unit after a firmware of ours, else the program warns before every Test version |
 | `firmware_choices` | optional: firmwares with a row of their own even without a package, `[{"name", "purpose"}]`, main one first |
 | `update_mode` | the steps into the USB update mode, at most four |
 | `after_write` | what to do or to know when everything is written |
 | `recovery` | optional: one sentence on why an interrupted write can be repeated |
+| `interrupted` | optional: said after an interrupted write in place of `recovery` and “will not start normally”, for a box of which that is not certain |
 | `startup_checks` | what the user checks after an installation |
 | `limitations` | short sentences |
 | `live_status` | `true` only if its firmware has the [web interface](../boxes/behringer-sd16/soundgrid/docs/http-api.md) that the live side reads |
@@ -183,7 +184,8 @@ Set `supported` and `enabled` only when all of the following were done on a real
 
 Then add what a unit calls itself on USB to `PRODUCTS` in [`test_boxes.py`](../flasher/tests/test_boxes.py). The test checks that no
 other definition matches it: a unit that two definitions claim is refused. The backend of the SD8 and SD16 writes only the boards whose
-memory was measured: `MEASURED` in [`sdx_hid.py`](../flasher/src/atsb/flashing/backends/sdx_hid.py).
+memory was measured: `MEASURED` in [`sdx_hid.py`](../flasher/src/atsb/flashing/backends/sdx_hid.py), that of the S32 only the type that was seen. A protocol with the same blocks shares
+their transport, [`hid_blocks.py`](../flasher/src/atsb/flashing/backends/hid_blocks.py).
 
 A box may be enabled earlier so that its original firmware can be written, as long as no manifest offers an untested image as
 tested.

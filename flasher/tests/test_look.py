@@ -193,7 +193,9 @@ def test_nothing_is_cut(gui, box, size):  # noqa: F811
         assert abs(switch - gui.w.width() / 2) <= 1, "in the middle"
         table = gui.w.home.choices.table
         right = table.mapTo(gui.w, table.rect().topRight()).x()
-        assert header.state.mapTo(gui.w, header.state.rect().topRight()).x() == right == gui.w.width() - 25
+        last = header.revisions if header.revisions.isVisible() else header.state
+        assert last.mapTo(gui.w, last.rect().topRight()).x() == right == gui.w.width() - 25
+        assert "…" not in header.state.text(), "the state has room beside the revisions"
         assert gui.bar.mapTo(gui.w, gui.bar.rect().bottomRight()).y() == gui.w.height() - 1
 
 

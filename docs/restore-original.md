@@ -1,6 +1,6 @@
 # Restoring the original firmware
 
-For the Behringer SD8 and SD16. The USB update mode is stored in the original controller, and no firmware of this
+For the Behringer SD8 and SD16; the [S32](#s32) has a section of its own. The USB update mode is stored in the original controller, and no firmware of this
 repository writes to it, so you can always try to go back.
 
 ## What you need
@@ -79,5 +79,17 @@ On one revision A SD16, the complete official 3.1 update was written from macOS,
 (**Verified**); it was not seen running with a console. Several SoundGrid images were then written one over the other, also over one that did not answer on the
 network (**Verified**). **The owner of that unit then went back to the original firmware from a SoundGrid image, and it works**
 (**Verified**, his word; the version he came from is not noted).
+
+### S32
+
+**Simulated only: ATSB Flasher has never written a real S32.** The updater of Behringer for Windows does the same and is the safer choice until somebody has tried it.
+
+1. You need an S32 with the **Lattice** FPGA; the program shows the type and refuses the other one. And the official **S32 Firmware 3.1** from Behringer, not that of the SD8/SD16 and not that of the Midas DL32: both are refused.
+2. Unplug every XLR and switch 48 V off. Switch the box off, connect USB, switch it on.
+3. Choose **Original Behringer**, select the file, click **Check 3.1…**, read, then **Write**. The controller is always written too.
+4. **Disconnect USB, then switch the box off and on.** Unlike the SD8 and SD16, it does not restart by itself.
+
+**Do this once before the first ATSB firmware**, and check that the box works with your console. It shows that ATSB Flasher can write this unit and that the unit works after a complete write of the original. It does not show the return from our firmware.
+After a write that broke off, do not use the box: it may start with a part of the firmware. Bring it into the update mode again and repeat. What is not known yet: [open questions](../boxes/behringer-s32/docs/usb-image.md#open-questions-for-somebody-with-a-real-s32).
 
 Developers can find the memory layout in [flash memory](../boxes/behringer-sd8/docs/flash-memory.md).

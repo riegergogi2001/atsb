@@ -11,7 +11,7 @@ from pathlib import Path
 
 from ..core.errors import ManagerError
 from ..core.fsutil import sha256_bytes
-from ..devices.base import DetectedDevice, DeviceDefinition
+from ..devices.base import DetectedDevice, DeviceDefinition, HardwareRevision
 from ..flashing.factory import OfficialUpdate
 from ..packages.levels import PROVEN, SIMULATED
 from ..packages.manifest import version_key
@@ -37,6 +37,7 @@ class Choice:
     package: Package | None = None
     payload: str = ""                   # SHA-256 of what would be sent, as far as it is known
     update: OfficialUpdate | None = None    # the original firmware
+    needs: OfficialUpdate | None = None     # the official update that has to be on this computer first: its box takes our firmware only with it
     original: Path | None = None        # where the copy of the official update is or will be
     short: str = ""                     # its name in the table, if the program knows a shorter one
     facts: tuple[tuple[str, str], ...] = ()     # what the user asks first
@@ -46,6 +47,11 @@ class Choice:
     @property
     def is_original(self) -> bool:
         return self.update is not None
+
+    @property
+    def wanted(self) -> OfficialUpdate | None:
+        """The official update that the user has to select for this firmware, if it is one that he selects."""
+        return self.update or self.needs
 
     @property
     def short_hash(self) -> str:
@@ -125,11 +131,24 @@ def versions_for(services, definition: DeviceDefinition) -> list[tuple[Choice, .
     announced = {c["name"]: c["purpose"] for c in definition.firmware_choices}
     family = {id(p): registry.family(definition.id, p.name) for p in packages}
     names = [*announced, *sorted(set(family.values()) - announced.keys())]
-    out = [_package_choices(services, name, announced.get(name, ""), definition, [p for p in packages if family[id(p)] == name])
-           for name in names]
-    out = _without_doubles(out)
     known = {r.original.update: r.original for r in reversed(definition.revisions) if r.original}
-    return out + [(_original_choice(services, definition, registry.originals[u], known[u]),) for u in sorted(known)]
+    originals = [_original_choice(services, definition, registry.originals[u], known[u]) for u in sorted(known)]
+    absent = {c.update.id: c.update for c in originals if not c.ready}
+    out = [_package_choices(services, name, announced.get(name, ""), definition, [p for p in packages if family[id(p)] == name], absent)
+           for name in names]
+    return _without_doubles(out) + [(c,) for c in originals]
+
+
+def for_revision(firmwares: list[tuple[Choice, ...]], revision: HardwareRevision | None) -> list[tuple[Choice, ...]]:
+    """Of the list of `versions_for`, what is made for one revision of the model. None: all of it."""
+    if not revision:
+        return firmwares
+
+    def made_for_it(c: Choice) -> bool:
+        if c.is_original:
+            return bool(revision.original) and revision.original.update == c.update.id
+        return revision.id in c.package.revisions if c.package else revision.supported
+    return [kept for versions in firmwares if (kept := tuple(c for c in versions if made_for_it(c)))]
 
 
 def first_version(versions: tuple[Choice, ...], registry: Registry, definition: DeviceDefinition, device: DetectedDevice | None) -> Choice:
@@ -142,7 +161,7 @@ def first_version(versions: tuple[Choice, ...], registry: Registry, definition: 
 
 def _without_doubles(firmwares: list[tuple[Choice, ...]]) -> list[tuple[Choice, ...]]:
     """A file added on this computer is left out when the program holds the same firmware, whatever the local one is called."""
-    inside = {c.payload for versions in firmwares for c in versions if c.ready and not c.local}
+    inside = {c.payload for versions in firmwares for c in versions if (c.ready or c.needs) and not c.local}
     kept = [tuple(c for c in versions if not (c.local and c.payload and c.payload in inside)) for versions in firmwares]
     return [versions for versions in kept if versions]
 
@@ -151,14 +170,18 @@ def _made_for(definition: DeviceDefinition, fits) -> str:
     return ", ".join(f"revision {r.id}{f' ({r.fpga})' if r.fpga else ''}" for r in definition.revisions if fits(r))
 
 
-def _package_choices(services, name: str, purpose: str, definition: DeviceDefinition, packages: list[Package]) -> tuple[Choice, ...]:
+def _package_choices(services, name: str, purpose: str, definition: DeviceDefinition, packages: list[Package],
+                     absent: dict[str, OfficialUpdate]) -> tuple[Choice, ...]:
+    """`absent`: the official updates that are not on this computer, by id."""
     if not packages:
         return (Choice(name, purpose, definition.id),)
     found, short = [], next((p.data["short"] for p in packages if not p.local and "short" in p.data), "")
     for p in packages:
         payload, problem = _look_at(services, p)
+        needs = next((absent[r.original.update] for r in definition.revisions if r.id in p.revisions and r.original and r.original.update in absent), None) \
+            if problem is None and services.backends[p.backend].needs_official else None
         found.append(Choice(name, p.data.get("purpose") or purpose, definition.id, p.version, p.data.get("note") or
-                            next(iter(p.limitations), ""), tuple(p.limitations), problem is None, problem=problem or "",
+                            next(iter(p.limitations), ""), tuple(p.limitations), problem is None and not needs, problem=problem or "", needs=needs,
                             package=p, payload=payload, short=short,
                             facts=tuple(p.data.get("facts", {}).items()), made_for=_made_for(definition, lambda r: r.id in p.revisions),
                             fault="{text}, fixed in {fixed_in}".format(**p.data["fault"]) if "fault" in p.data else ""))
@@ -193,7 +216,7 @@ def _original_choice(services, definition: DeviceDefinition, update: OfficialUpd
 
 def add_file(services, choice: Choice, file: Path) -> None:
     """Take the file the user selected for a firmware. It is checked and copied; nothing is written to a stagebox."""
-    if choice.is_original:
-        services.original.add(file, choice.update.id)
+    if choice.wanted:
+        services.original.add(file, choice.wanted.id)
     elif not recognise(services, file, choice):
         raise ManagerError("PACKAGE_INVALID", f"no manifest for {file.suffix}")

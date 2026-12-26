@@ -14,7 +14,7 @@ With the original one, a port without a console flashes red.
 | "The original firmware must be updated first" | Write the official 3.1 file, then install the firmware |
 | The button says **Check** instead of **Write** | The firmware is not proven on this model, revision and controller version: [levels](user-guide.md#write-a-firmware) |
 | "duplicate serial number" in the menu | Two connected stageboxes have the same serial number: disconnect one |
-| "This stagebox is not supported" | Revision B or another model: see [boxes](../../boxes/README.md) |
+| "This stagebox is not supported" | Revision B, an S32 with the Xilinx FPGA, or another model: see [boxes](../../boxes/README.md) |
 | Live finds no running box | The computer needs a cable to the network of the box and an address in it. Try the [web page](../../boxes/behringer-sd16/soundgrid/docs/web-page.md) of the box in a browser: if it opens, add its address in the menu at the top. macOS: System Settings > Privacy & Security > Local Network |
 | "The stagebox is in use by another program" | Close the Behringer updater, OpenStagebox Manager or a second window |
 | "The update server cannot be reached" | Check the internet connection, then try again later. Everything except updates works without it |

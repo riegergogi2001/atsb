@@ -73,7 +73,7 @@ QT_SCALE_FACTOR=2 ATSB_SHOTS=../docs/images .venv/bin/python -m pytest -q tests/
 | Folder of `src/atsb` | Role |
 |---|---|
 | `devices/` | box definitions (`boxes/<box>/box.json`): `schema.py` checks them, `base.py` identifies a connected box; `front.py`: the drawing of its front (`front.json`) |
-| `flashing/` | `base.py`: the interface of a USB protocol; `backends/`: the protocols, listed in `BACKENDS`; `factory.py`: reader of the official updates |
+| `flashing/` | `base.py`: the interface of a USB protocol; `backends/`: the protocols, listed in `BACKENDS`: `sdx_hid.py` (SD8, SD16) and `s32_hid.py` over their common `hid_blocks.py`, `s32_image.py` the [image file of the S32](../boxes/behringer-s32/docs/usb-image.md); `factory.py`: reader of the official updates |
 | `packages/` | `manifest.py`: schema; `package.py`: files and SHA-256; `registry.py`: choice, compatibility, and what is proven; `levels.py`: the words; `local.py`: packages added on this computer |
 | `operations/` | install and restore: `prepare()` changes nothing, `run()` executes. `choices.py`: the firmwares of a box; `package_maker.py`: takes a file into the local packages |
 | `core/`, `platform/`, `diagnostics/` | errors, state, paths, logs, report; `platform/networks.py`: the networks of this computer; `core/terms.py`: the liability text, read from `DISCLAIMER.md` |

@@ -88,6 +88,7 @@ QPushButton[role="primary"]:pressed { background: {ACCENT_PRESSED}; }
 QPushButton[role="primary"]:disabled { background: {CONTROL_OFF}; color: {TEXT_OFF}; }
 QPushButton[role="segment"] { background: transparent; border-radius: 5px; padding: 0; min-height: 26px; min-width: 96px; font-weight: 500;
     color: {TEXT_TERTIARY}; }
+QPushButton[role="segment"][narrow="true"] { min-width: 50px; max-width: 50px; }
 QPushButton[role="segment"]:hover { color: {TEXT}; }
 QPushButton[role="segment"]:checked { color: {TEXT}; }
 QPushButton[role="segment"]:disabled { color: {TEXT_OFF}; }

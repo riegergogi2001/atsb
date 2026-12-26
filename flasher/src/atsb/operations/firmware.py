@@ -26,21 +26,30 @@ POWER = Acknowledgement(
 UNPROVEN, DOWNGRADE = "unproven", "downgrade"
 
 
-def unproven(device) -> Acknowledgement:
-    """The extra confirmation of a firmware that is not proven on this model, revision and controller."""
-    return Acknowledgement(UNPROVEN, f"This firmware is not proven on a {device.name} of this type. It may not start, and "
-                                     "outputs may jump to full level.")
+def unproven(device, original: bool = False) -> Acknowledgement:
+    """The extra confirmation of a firmware that is not proven on this model, revision and controller. That the way back is not tried either
+    is said for every box of which the opposite is not known. `original`: it is the firmware of the manufacturer, and only the way it gets into the
+    box is not proven."""
+    risk = "Flashing is always a risk: in the worst case the stagebox no longer works. No warranty, at your own risk."
+    if original:
+        return Acknowledgement(UNPROVEN, f"Writing the original firmware is not proven on a {device.name} of this type. It may not start. {risk}")
+    known = device.revision.original
+    back = "" if known and known.after_atsb else "Nobody has reported yet that the original firmware came back after an ATSB firmware on this model. "
+    return Acknowledgement(UNPROVEN, f"This firmware is not proven on a {device.name} of this type: it is a test version. It may not start, and "
+                                     f"outputs may jump to full level. {back}{risk}")
 
 
 def retry_steps(error: ManagerError, definition) -> list[str]:
     """What to do after a failed write. The way back into the update mode is a matter of the model."""
     if error.modified == NOTHING_CHANGED:
         return [error.next_steps]
+    if definition.interrupted:
+        return [definition.interrupted, *definition.update_mode]
     return [f"{definition.recovery} {error.next_steps}".strip(), *definition.update_mode]
 
 
 def device_summary(plan: Plan, device, state) -> None:
-    plan.summary += [("Stagebox", device.name), ("Hardware", device.revision.name), ("Serial", device.key),
+    plan.summary += [("Stagebox", device.name), ("Hardware", device.revision.name), ("Serial", device.shown_serial),
                      ("Controller firmware", f"{device.definition.manufacturer} {device.controller_version}"
                       if device.controller_version else "Not reported by the stagebox")]
     record = state.device(device.key, device.definition.id)
@@ -106,11 +115,11 @@ def program(op: Operation, job: Job, device, image: Image, label: str, version: 
                      f"{label} written: the stagebox confirmed all {report.blocks} blocks.")
 
 
-def add_level(plan: Plan, device, proven: bool) -> None:
-    """Level of support in the summary, and the extra statement for a firmware that is not proven."""
+def add_level(plan: Plan, device, proven: bool, original: bool = False) -> None:
+    """Level of support in the summary, and the extra statement for a firmware that is not proven. `original`: that of the manufacturer."""
     plan.summary.append(("Level", WORD[PROVEN if proven else SIMULATED]))
     if not proven:
-        plan.acknowledgements.append(unproven(device))
+        plan.acknowledgements.append(unproven(device, original))
 
 
 class InstallFirmware(Operation):
@@ -131,7 +140,7 @@ class InstallFirmware(Operation):
                 return plan.block("Firmware package", e)
         try:
             self.device = self.s.device()
-            plan.ok("Stagebox detected", f"{self.device.name}, {self.device.key}")
+            plan.ok("Stagebox detected", f"{self.device.name}, {self.device.shown_serial}")
         except ManagerError as e:
             return plan.block("Stagebox detected", e)
         if self.s.updates.required and not is_unfinished(self.s.state.device(self.device.key, self.device.definition and self.device.definition.id)):
@@ -152,8 +161,12 @@ class InstallFirmware(Operation):
             if owner := self.s.registry.other_owner(self.package, digest):
                 raise ManagerError("WRONG_PACKAGE", f"{self.package.id}: its image is known for {owner}",
                                    what=f"The image of this package is known for {owner}, whatever its manifest says.")
-            self.image = Image(payload, self.package.targets)
-            self.s.backend(self.device).validate(self.device, self.image)
+            backend, original = self.s.backend(self.device), self.device.revision.original
+            official = self.s.original.controller(original.update) if backend.needs_official and original else None
+            if backend.needs_official and not official:         # a definition without the way back
+                raise ManagerError("ORIGINAL_NEEDED")
+            self.image = Image(payload, self.package.targets, official=official)
+            backend.validate(self.device, self.image)
             plan.ok("Firmware matches the stagebox", self.package.shown_label)
         except ManagerError as e:
             return plan.block("Firmware package", e)
@@ -203,7 +216,7 @@ class RestoreFactory(Operation):
             plan.block("Factory firmware file", e)
         try:
             self.device = d = self.s.device()
-            plan.ok("Stagebox detected", f"{d.name}, {d.key}")
+            plan.ok("Stagebox detected", f"{d.name}, {d.shown_serial}")
         except ManagerError as e:
             return plan.block("Stagebox detected", e)
         try:
@@ -215,7 +228,7 @@ class RestoreFactory(Operation):
             return
         fw = self.firmware
         update_controller = fw.image.controller is not None and d.controller_version != fw.controller_version
-        self.updates_controller = update_controller
+        self.updates_controller = update_controller and bool(fw.controller_version)     # a version nobody knows is not announced
         self.image = fw.image if update_controller else replace(fw.image, controller=None)
         try:
             self.s.backend(d).validate(d, self.image)
@@ -227,10 +240,10 @@ class RestoreFactory(Operation):
         device_summary(plan, d, self.s.state)
         plan.summary.append(("To write", fw.update.label(fw.version)))
         if fw.image.controller is not None:
-            plan.summary.append(("Controller update", f"Yes, to {fw.controller_version}" if update_controller else
-                                 f"Not needed, already {d.controller_version}"))
+            plan.summary.append(("Controller update", f"Not needed, already {d.controller_version}" if not update_controller else
+                                 f"Yes, to {fw.controller_version}" if fw.controller_version else "Yes, always: its version is not known"))
         plan.acknowledgements += [SAFE_AUDIO, POWER]
-        add_level(plan, d, self.s.registry.original_proven(d.definition, fw.update.id, d.revision))
+        add_level(plan, d, self.s.registry.original_proven(d.definition, fw.update.id, d.revision), original=True)
 
     def _run(self, job: Job) -> Result:
         c = program(self, job, self.device, self.image, self.firmware.update.label(self.firmware.version), None)

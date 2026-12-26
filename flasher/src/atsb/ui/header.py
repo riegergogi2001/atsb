@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Rieger Gergő and the ATSB contributors
-"""Top line of the first page: the box, which is a menu, the switch between its firmware and its live side, and one short word on its
-state. Only drawing: home.py and live_page.py say what stands there."""
+"""Top line of the first page: the box, which is a menu, the switch between its firmware and its live side, one short word on its
+state, and its revision. Only drawing: home.py and live_page.py say what stands there."""
 from __future__ import annotations
 
 from collections.abc import Callable
@@ -11,6 +11,7 @@ from PySide6.QtWidgets import QGridLayout, QHBoxLayout, QMenu, QSizePolicy, QWid
 
 from . import theme
 from .menu_button import MenuButton
+from .revision_switch import RevisionSwitch
 from .switch import Switch
 from .widgets import Dot, ElidedLabel
 
@@ -42,6 +43,7 @@ class Header(QWidget):
         self.setFixedHeight(theme.HEADER)
         self.box, self.switch = MenuButton(theme.FONT_TITLE, theme.WEIGHT), Switch("Firmware", "Live")
         self.dot, self.state = Dot(), ElidedLabel("secondary", Qt.ElideMiddle).fit()     # serial numbers differ at their end
+        self.revisions = RevisionSwitch()
         self.heading: Heading | None = None
         self.state.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.box.clicked.connect(lambda: self.open_menu())
@@ -50,7 +52,7 @@ class Header(QWidget):
         lay.setHorizontalSpacing(theme.S3)
         for column, stretch in enumerate((1, 0, 1)):        # equal sides: the switch is in the middle
             lay.setColumnStretch(column, stretch)
-        for column, parts in ((0, (self.box, None)), (2, (None, self.dot, self.state))):
+        for column, parts in ((0, (self.box, None)), (2, (None, self.dot, self.state, self.revisions))):
             side = QWidget()
             side.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
             inner = QHBoxLayout(side)

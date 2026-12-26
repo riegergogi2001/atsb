@@ -12,7 +12,7 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFileDialog, QVBoxLayout, QWidget
 
 from ..core.errors import ManagerError
-from ..operations.choices import Choice, add_file, first_version, versions_for
+from ..operations.choices import Choice, add_file, first_version, for_revision, versions_for
 from ..operations.firmware import DOWNGRADE, POWER, SAFE_AUDIO, is_unfinished
 from ..packages.levels import PROVEN
 from . import theme, write_lines
@@ -150,10 +150,12 @@ class FirmwarePanel(QWidget):
 
     # -- drawing ---------------------------------------------------------------------------------
 
-    def show_model(self, definition, device, problem: Problem | None = None) -> None:
+    def show_model(self, definition, device, problem: Problem | None = None, revision=None) -> None:
         """`definition`: None if there is no model to show. `device` is the connected stagebox of this model, or None. `problem`: why
-        nothing can be written now."""
+        nothing can be written now. `revision`: only what is made for it is listed. None: everything."""
         arrived = device and device.key != self._box
+        if definition and definition.enabled and revision and not revision.supported and not problem:
+            problem = Problem(f"No firmware for revision {revision.id} yet", tuple(x for x in (revision.note,) if x))
         self.device, self._definition, self._problem = device, definition, problem
         if not definition:
             self.record = None
@@ -161,7 +163,7 @@ class FirmwarePanel(QWidget):
             self.area.hide()
             return self._show_bar()
         self.record = self.s.state.device(device.key, definition.id) if device else self.s.state.only_device(definition.id)
-        firmwares = versions_for(self.s, definition)
+        firmwares = for_revision(versions_for(self.s, definition), revision)
         # Both draw the page again, with the end of the click.
         if self.click.state is State.ARMED and not self._unchanged(firmwares):
             return self.click.end_unwritten("The firmware file was changed.")
@@ -286,9 +288,9 @@ class FirmwarePanel(QWidget):
         self.click.click(choice, accepted, self._box)
 
     def _choose_file(self, choice: Choice) -> None:
-        kinds = f"Official update ({' '.join(f'*{x}' for x in choice.update.files)})" if choice.is_original else \
+        kinds = f"Official update ({' '.join(f'*{x}' for x in choice.wanted.files)})" if choice.wanted else \
             f"Firmware package (*.json *{self.s.backends[self._definition.backend].image_suffix})"
-        file, _ = QFileDialog.getOpenFileName(self, f"Select the file for {choice.name}", "", kinds)
+        file, _ = QFileDialog.getOpenFileName(self, f"Select {choice.wanted.title}" if choice.wanted else f"Select the file for {choice.name}", "", kinds)
         if not file:
             return
         try:

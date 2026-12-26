@@ -12,6 +12,8 @@ repository: get them from the support pages of Behringer and Midas, and compare 
 | Midas DL16 | XC3S1400A | LFE5U-25F | `26a0:0005`, `26a0:000c` |
 | Midas DL8 | none | LFE5U-25F | `26a0:df02` |
 
+ATSB Flasher recognises the updates of the SD8, SD16 and [S32](../boxes/behringer-s32/docs/usb-image.md) by the hashes in [`boxes/originals/`](../boxes/originals/), and refuses the others.
+
 **Proven** from the files:
 
 - There are two FPGA types only. IDCODE `0x02230093` for the Xilinx, `0x41111043` for the Lattice, whose full type is LFE5U-25F-8CABGA381.
@@ -22,6 +24,10 @@ repository: get them from the support pages of Behringer and Midas, and compare 
   output on the DL8**, and the DL8 drives five more balls: D2, E2, F2, K2 and L2. An image of the one in the other can let two chips drive against each other. **Never write an SD8 or SD16 image to a DL8**, not that of revision B either.
 - Where two USB numbers stand in the table, the first unit gets the Xilinx image and the second the Lattice one.
 - All six updaters are built alike: images for the FPGA and the controller, sent in blocks of 2 KB over USB HID. Only that of the DL8 sends the FPGA image without its length in front.
+- In the updater of the S32 the Lattice image goes to the unit `1397:00f7`, the Xilinx image to `1397:00d6`. First the FPGA is written, then the controller, then comes the restart command. It takes a unit only
+  if its USB text number 4 begins with `FW`.
+- The Lattice image of the S32 has 582,691 bytes. The symbol table gives only its start; the next symbol follows after 582,720. The size is a constant in the program of the updater, right beside that of the Xilinx image, which is how
+  the 510,716 bytes for the SD8 and SD16 are confirmed too. The bitstream agrees: it ends with its closing word `FF FF FF FF` at that byte, and 29 zeros follow up to the next multiple of 32.
 - Change log of 3.1, the same for all: "support for new PLL" and "delayed phantom power-on (to avoid psu overload)".
 
 **Inferred**, to be checked on an opened box:

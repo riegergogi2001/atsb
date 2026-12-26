@@ -36,7 +36,8 @@ ATSB is developed by Rieger Gergő as a hobby project for private and other nonc
 | | [ATSB for SoundGrid 1.5.0](boxes/behringer-sd16/soundgrid/CHANGELOG.md) | **Test** | simulated, not on a real SD16 yet. New: a recorder beside LV1 at 96 kHz |
 | | [ATSB for AoIP 0.3.1](boxes/behringer-sd16/aoip/README.md), compatible with Dante | **Test** | in development. Runs on a real SD16 at 96 kHz on two networks: [details](#sd16-operating-modes) |
 | | [ATSB for AoIP 0.3.2](boxes/behringer-sd16/aoip/CHANGELOG.md) | **Test** | simulated, not on a real SD16 yet. New: plays on when a sender refuses to change a running stream |
-| Behringer S32, Lattice FPGA | [S32Flex+ SoundGrid and AoIP](boxes/behringer-s32/s32flex-plus/README.md) | Not supported by ATSB Flasher yet | **sources only, [testers wanted](#testers-wanted).** One real S32 ran SoundGrid and AoIP 0.2.0 at 48 and 96 kHz. The present sources are simulated and not on a box yet |
+| Behringer S32, revision B (Lattice) | [SoundGrid and AoIP in one box](boxes/behringer-s32/README.md) 0.3.2, or [SoundGrid 0.2.0](boxes/behringer-s32/README.md) or [AoIP 0.3.2](boxes/behringer-s32/README.md) alone | **Test** | simulated only, **never written to a real S32 by ATSB Flasher**. Compatible with Waves LV1 and with Dante; with both in the box, MUTE ALL held at power-on starts Dante. An older version ran on one real S32 at 48 and 96 kHz |
+| Behringer S32, revision A (Xilinx) | none | Not supported | recognised, not writable |
 | Behringer SD8 and SD16, revision B | none | Not supported | recognised, not writable |
 | Midas DL32 | none | Not supported | planned next. [What is known of it](boxes/midas-dl32/README.md) |
 | Behringer S16, Midas DL8, DL16 | none | Not supported | planned. [Plan for the DL boxes](docs/midas-dl-plan.md), [what is known of all of them](docs/original-updates.md) |
@@ -55,7 +56,8 @@ suitability for live events. See
 | Behringer SD8, revision A | The first run of SoundGrid 1.5.0 and AoIP 0.3.2 on a real box: [test list](boxes/behringer-sd8/docs/test-list.md) |
 | Behringer SD16, revision A | The first run of SoundGrid 1.5.0 and AoIP 0.3.2. AoIP with other Dante devices, best with a genuine redundant one: inputs, gain, 48 V, long runs |
 | Behringer SD8 and SD16, revision B | What ATSB Flasher shows for it. It has another FPGA and needs a firmware of its own |
-| Behringer S32, both FPGA types | The [first tests](boxes/behringer-s32/s32flex-plus/aoip/docs/hardware-test.md) of the present sources on the Lattice type, for people who can build them. **Writing it from ATSB Flasher comes later** |
+| Behringer S32, revision B (Lattice) | **The first run from ATSB Flasher, and the way back to the original**: nobody has reported either yet. Write the original first, then ours, then the original again: [what to look at](boxes/behringer-s32/docs/usb-image.md#open-questions-for-somebody-with-a-real-s32), [hardware test](boxes/behringer-s32/s32flex-plus/aoip/docs/hardware-test.md) |
+| Behringer S32, revision A (Xilinx) | What ATSB Flasher shows for it. It needs a firmware of its own |
 | Midas DL32, both FPGA types | **Planned next.** Owners who can say which type they have |
 | Behringer S16, Midas DL8, DL16 | **Planned.** Owners who can say which type they have, and test later |
 | ATSB VSC, the Mac sound card | Intel Macs, and more than 16 channels |

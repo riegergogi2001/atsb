@@ -53,10 +53,11 @@ def ready(box, device, choice, no_file: bool, warning: str, problem: Problem | N
     if not choice:
         return Line("No firmware available for this stagebox", Info(lines=box.limitations[:3]))
     if no_file:
-        found = choice.update.title if choice.is_original else choice.label
-        return Line("Firmware file required", Info(lines=(
-            f"Select “{found}”, unmodified, as downloaded from {choice.update.manufacturer}." if choice.is_original else
-            f"Select the file for {found}. Nothing is written at this point.",)), choice.problem, "warning" if choice.problem else "")
+        official = choice.wanted
+        return Line("Official file required" if choice.needs else "Firmware file required", Info(lines=(
+            f"Select “{official.title}”, unmodified, as downloaded from {official.manufacturer}." if official else
+            f"Select the file for {choice.label}. Nothing is written at this point.",
+            *((f"The {box.model} takes our firmware only with it, and it is your way back. Nothing is written at this point.",) if choice.needs else ()))), choice.problem, "warning" if choice.problem else "")
     if not device:
         return Line(box.connect_line or CONNECT, Info("Update mode", lines=numbered(box.update_mode)),
                     f"Incomplete: {broken}" if broken else "", "blocked" if broken else "")

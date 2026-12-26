@@ -33,7 +33,8 @@ def pinned(staging, tmp_path, monkeypatch):
     """A repository whose two manifests of the SD16 pin small made-up files, and a folder that has them under other names."""
     repo = tmp_path / "repo"
     shutil.copytree(staging.REPO / "boxes", repo / "boxes", ignore=shutil.ignore_patterns("*.v", "*.c", "*.h", "tests", "sim", "rtl", "docs", "fw"))
-    for f in [*repo.glob("boxes/behringer-sd16/*/*.json"), *repo.glob("boxes/behringer-sd8/*/*.json")]:
+    for f in [*repo.glob("boxes/behringer-sd16/*/*.json"), *repo.glob("boxes/behringer-sd8/*/*.json"),
+              *repo.glob("boxes/behringer-s32/*/*.json")]:
         f.unlink()
     template = json.loads((staging.REPO / "boxes/behringer-sd16/soundgrid/1.4.0.json").read_text("utf-8"))
     folder = tmp_path / "images"

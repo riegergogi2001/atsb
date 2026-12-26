@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Rieger Gergő and the ATSB contributors
 """Levels of support: only the program can call a firmware proven, and only on hardware like that of the proof."""
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -10,9 +11,11 @@ from atsb import cli
 from atsb.core.errors import ManagerError
 from atsb.core.fsutil import sha256_bytes, write_json
 from atsb.operations.base import Job, Outcome
-from atsb.operations.firmware import InstallFirmware, RestoreFactory
+from atsb.operations.firmware import InstallFirmware, RestoreFactory, unproven
 from atsb.operations.package_maker import make_package, recognise
 from atsb.packages.levels import KNOWN, PROVEN, SIMULATED
+from atsb.packages.registry import Registry
+from atsb.platform.paths import SOURCE
 from simulated import SimulatedStagebox
 
 ALL = {"audio-safe", "keep-power"}
@@ -44,6 +47,18 @@ def test_without_a_proof_it_asks(resource_copy, make_services, change, unit):
         op.run(Job(), ALL)
     assert e.value.code == "ACKNOWLEDGEMENT_MISSING" and not unit.reports
     assert op.run(Job(), ALL | {"unproven"}).outcome is Outcome.VERIFIED
+
+
+def test_the_warning_says_whether_the_way_back_was_tried():
+    boxes = {d.id: d for d in Registry(SOURCE).devices}
+    said = {}
+    for box in ("behringer-sd8", "behringer-sd16", "behringer-s32"):
+        revision = next(r for r in boxes[box].revisions if r.original)
+        said[box] = unproven(SimpleNamespace(name=boxes[box].marketing_name, revision=revision)).text
+    assert all("not proven on a" in text and "at your own risk" in text for text in said.values())
+    assert {box for box, text in said.items() if "Nobody has reported" not in text} == {"behringer-sd16"}
+    original = unproven(SimpleNamespace(name="S32", revision=revision), original=True).text
+    assert original.startswith("Writing the original firmware is not proven on a S32") and "ATSB firmware" not in original and "own risk" in original
 
 
 def test_a_proof_is_for_one_kind_of_hardware(services):

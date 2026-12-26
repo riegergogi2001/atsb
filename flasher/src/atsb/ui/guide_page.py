@@ -1,12 +1,13 @@
 # Copyright (c) 2026 Rieger Gergő and the ATSB contributors
-"""The user guide inside the program: it must open without a network. Read when it is opened for the first time, not at each start."""
+"""A document inside the program, such as the user guide: it must open without a network. Read when it is opened for the first time, not
+at each start."""
 from __future__ import annotations
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QFont, QTextBlockFormat, QTextCursor, QTextFormat, QTextFrameFormat, QTextLength, QTextTable
 from PySide6.QtWidgets import QTextBrowser, QWidget
 
-from ..platform.paths import user_guide
+from ..platform.paths import page_file
 from . import theme
 from .widgets import ActionBar, button, content, page_head, page_layout
 
@@ -16,24 +17,26 @@ WIDEST = 720                            # longer lines are hard to read
 
 
 class GuidePage(QWidget):
-    """The guide, set for reading."""
+    """One document, set for reading. `buttons`: more of them beside Back, each a text and what it does."""
     closed = Signal()
 
-    def __init__(self):
+    def __init__(self, title: str, file: str, buttons=()):
         super().__init__()
+        self._file = file
         outer = page_layout(self)
-        outer.addWidget(page_head("User guide"))
+        outer.addWidget(page_head(title))
         body, lay = content()
         lay.setContentsMargins(theme.MARGIN, 0, theme.MARGIN, 0)
         self.text = QTextBrowser()
         self.text.setObjectName("guide")
         self.text.setOpenLinks(False)
-        self.text.setAccessibleName("User guide")
+        self.text.setAccessibleName(title)
         self.text.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         lay.addWidget(self.text, 1)
         outer.addWidget(body, 1)
         bar = ActionBar()
-        bar.say("Also in the documentation folder of the release.")
+        for text, act in buttons:
+            bar.add(button(text, act))
         bar.add(button("Back", self.closed.emit))
         outer.addWidget(bar)
 
@@ -50,7 +53,7 @@ class GuidePage(QWidget):
     def _read(self) -> None:
         document = self.text.document()
         document.setDocumentMargin(0)
-        title, _, words = user_guide().read_text("utf-8").partition("\n")
+        title, _, words = page_file(self._file).read_text("utf-8").partition("\n")
         self.text.setMarkdown(words if title.startswith("# ") else f"{title}\n{words}")      # the page has a title already
         block = document.begin()
         while block.isValid():

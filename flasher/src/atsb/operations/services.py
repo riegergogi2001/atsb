@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import logging
 import tempfile
+import threading
+from dataclasses import replace
 from pathlib import Path
 
 from ..core.errors import ManagerError
@@ -29,7 +31,8 @@ class Services:
         self.registry = registry or Registry(resource_root(), LocalPackages(paths.local_firmware))
         self.original = OriginalFiles(paths.original_firmware, self.registry.originals)
         if backends is None:
-            backends = [b(self.usb_ids(b.id)) for b in usb_protocols.BACKENDS]
+            used = {d.backend for d in self.registry.devices}         # a protocol of no box is not even opened
+            backends = [b(self.usb_ids(b.id)) for b in usb_protocols.BACKENDS if b.id in used]
         self.backends = {b.id: b for b in backends}
         if missing := [d.id for d in self.registry.devices if d.backend and d.backend not in self.backends]:
             raise ManagerError("RESOURCE_CORRUPTED", f"no backend for {', '.join(missing)}")
@@ -39,6 +42,9 @@ class Services:
         self.terms = load_terms(disclaimer())
         self._accepted_now = False
         self.updates = Updates(self)
+        self._plugged: dict[tuple[int, int], set[bytes]] = {}       # paths of the units without a serial number, at the last scan
+        self._connection: dict[tuple[int, int], int] = {}
+        self._plugged_guard = threading.Lock()
         self.selected_key: str | None = None      # unit chosen by the user when several are connected
 
     def usb_ids(self, backend_id: str) -> frozenset[tuple[int, int]]:
@@ -77,11 +83,24 @@ class Services:
 
     def scan(self) -> list[DetectedDevice]:
         """Read-only. Every unit in update mode, supported or not."""
-        out = []
-        for backend in self.backends.values():
-            own = [d for d in self.registry.devices if d.backend == backend.id]
-            out += [identify(raw, own) for raw in backend.scan()]
+        raws = [raw for backend in self.backends.values() for raw in backend.scan()]
+        connection = self._connections(raws)
+        out = [replace(identify(raw, self.registry.devices), connection=connection.get((raw.vid, raw.pid), 0)) for raw in raws]
         return sorted(out, key=lambda d: (d.name, d.key))
+
+    def _connections(self, raws) -> dict[tuple[int, int], int]:
+        """How many times a unit without a serial number was plugged in, by its USB ids. The system gives a unit that comes back another
+        path, or it was missing in between; either way it may be another unit."""
+        with self._plugged_guard:               # the window and an operation look at the same time
+            now: dict[tuple[int, int], set[bytes]] = {}
+            for raw in raws:
+                if not raw.serial:
+                    now.setdefault((raw.vid, raw.pid), set()).add(raw.path)
+            for ids, paths in now.items():
+                if not paths <= self._plugged.get(ids, set()):
+                    self._connection[ids] = self._connection.get(ids, 0) + 1
+            self._plugged = now
+            return dict(self._connection)
 
     def device(self) -> DetectedDevice:
         """The unit to work on: the only one connected, or the one the user selected."""

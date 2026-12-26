@@ -1,0 +1,30 @@
+{
+  "note": "SHA-256 of the payloads inside the official Behringer S32 updater, those of the Lattice type. No manufacturer content is stored here. The Midas DL32 gets the same FPGA image and another controller program: its update is refused, because both hashes must match.",
+  "name": "Original Behringer",
+  "purpose": "For X32, M32",
+  "manufacturer": "Behringer",
+  "title": "S32 Firmware 3.1",
+  "files": [
+    ".zip",
+    ".exe"
+  ],
+  "payloads": {
+    "fpga": {
+      "symbol": "_l_fpgabin",
+      "size": 582691
+    },
+    "controller": {
+      "symbol": "_mcubin",
+      "size": 12288
+    }
+  },
+  "releases": [
+    {
+      "version": "3.1",
+      "sha256": {
+        "fpga": "f2ba535a6a8caf931e2ebf0ca411ef7efdeb324d71d5d11cb2702b456f0afc19",
+        "controller": "7225e8192c2f3f229ea31d0e20f9b54d4c44c6b0136f3555b4442b01b35e2533"
+      }
+    }
+  ]
+}

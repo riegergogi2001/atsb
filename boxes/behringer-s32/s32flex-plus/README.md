@@ -2,8 +2,8 @@
 
 > [!CAUTION]
 > Not for live use. A wrong image, a 48 V setting or a clock fault can damage a box,
-> a microphone or a loudspeaker. This folder has no image and no manifest, and
-> ATSB Flasher does not program the S32.
+> a microphone or a loudspeaker. This folder has no image and no manifest. ATSB Flasher
+> can write an S32, [simulated only](../docs/usb-image.md).
 >
 > **There is no password.** Whoever is on the network can use the web page and
 > switch on 48 V. It is off at every start.
@@ -83,8 +83,8 @@ switch that is set up for it, carries more streams.
   watchdog in the moment when somebody holds the button. In AoIP the button silences the outputs.
 - A power loss during a swap can damage both bitstreams. The loader stops on the
   record check; recovery needs USB and `tools/multiboot_install.py`.
-- The loader is not integrated into ATSB Flasher. Use the local tool and follow
-  its write checks. 48 V and full-scale audio are real: read the ATSB safety
+- Every write to a real S32 so far was done with the local tools. ATSB Flasher takes all parts as
+  [one file](../docs/usb-image.md) and has only been simulated. 48 V and full-scale audio are real: read the ATSB safety
   [disclaimer](../../../DISCLAIMER.md) first.
 
 ## Folder layout
@@ -104,7 +104,8 @@ switch that is set up for it, carries more streams.
 ## Build and install
 
 The source needs Python 3, Icarus Verilog, Yosys, nextpnr-ecp5, ecppack,
-`arm-none-eabi-gcc`, Rust with the target `thumbv7m-none-eabi`, and the S32 image key.
+`arm-none-eabi-gcc` and Rust with the target `thumbv7m-none-eabi`. `make pack` and the tools below also
+need the S32 image key; [ATSB Flasher needs none](../docs/usb-image.md#no-key-and-no-program-of-the-manufacturer-in-our-files).
 The key and compiled images are not in this repository.
 
 ```sh
@@ -163,7 +164,8 @@ Copyright (c) 2026 xiaoyu and the S32Flex+ contributors.
 - The SoundGrid gateware, firmware, boot loader and tools are
   **GPL-3.0-only**; see [LICENSE](LICENSE). They are based on
   [S32flex](https://github.com/soundflex-audio/s32flex) and use work from
-  WavesProtocol (MIT), SoundFlex (MPL-2.0) and OpenStagebox (GPL-3.0).
+  WavesProtocol (MIT), SoundFlex (MPL-2.0) and OpenStagebox (GPL-3.0: by its licence that of
+  [OpenMixerProject](https://github.com/OpenMixerProject/OpenStagebox), not the project of the same name by Norman Alié).
   **Changed from the original** in December 2026 by TMG0U5BY (one firmware for 48 and
   96 kHz, the loader) and Rieger Gergő (two ports in SoundGrid, the loader, tests); see the
   [changelog](CHANGELOG.md). This folder shares no source with the parts of ATSB under

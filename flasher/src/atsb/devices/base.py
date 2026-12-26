@@ -11,6 +11,8 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
+from ..core.state import NO_SERIAL
+
 
 @dataclass(frozen=True)
 class OriginalFirmware:
@@ -21,6 +23,7 @@ class OriginalFirmware:
     caution: str = ""
     note: str = ""                       # the caution in a few words, for the card
     startup_checks: tuple[str, ...] = ()
+    after_atsb: bool = False             # somebody has put it back on a real unit after a firmware of ours
 
 
 @dataclass(frozen=True)
@@ -44,7 +47,9 @@ class DeviceDefinition:
     enabled: bool
     backend: str | None
     usb_vid: int | None
-    product_pattern: str | None          # regex on the USB product string: groups major, minor if it names a version
+    # Regex on the USB product string: groups major, minor if it names a version. None in an enabled box: its string is not known, and
+    # the USB identifiers alone tell the model.
+    product_pattern: str | None
     revisions: tuple[HardwareRevision, ...]
     # Versions of the original controller firmware the box can be written with. None: it has none, or does not tell it.
     controller_versions: tuple[str, ...] | None
@@ -57,6 +62,7 @@ class DeviceDefinition:
     connect_line: str = ""               # the same as the update mode in a few words, beside the button
     done_line: str = ""                  # the same for what comes after a write
     recovery: str = ""                   # why an interrupted write is no disaster
+    interrupted: str = ""                # what to do after one, if "it will not start" is not certain for this box
     live_status: bool = False            # the live status page understands its firmware
 
     @property
@@ -106,11 +112,18 @@ class DetectedDevice:
     revision: HardwareRevision | None
     controller_version: str | None   # e.g. "03.00"; "00.00" = no controller application; None: not told
     problem: str | None = None       # error code from core.errors, None when fully supported
+    connection: int = 0              # of a unit without a serial number: the how manieth of its kind that was plugged in
 
     @property
     def key(self) -> str:
-        """Stable identity of this physical unit (USB serial, derived from the controller's unique ID)."""
-        return self.raw.serial or f"{self.raw.vid:04x}:{self.raw.pid:04x}"
+        """Identity of this physical unit: its USB serial, derived from the controller's unique ID. Without one, two units cannot be told
+        apart, so the key holds only until it is unplugged."""
+        return self.raw.serial or f"{NO_SERIAL}{self.raw.vid:04x}:{self.raw.pid:04x}:{self.connection}"
+
+    @property
+    def shown_serial(self) -> str:
+        """The serial number for the user."""
+        return self.raw.serial or "Not reported by the stagebox"
 
     @property
     def name(self) -> str:
@@ -121,19 +134,25 @@ class DetectedDevice:
         return self.problem is None
 
     def same_unit(self, other: "DetectedDevice") -> bool:
-        return (self.raw.vid, self.raw.pid, self.raw.serial, self.raw.product) == (
+        return self.key == other.key and (self.raw.vid, self.raw.pid, self.raw.serial, self.raw.product) == (
             other.raw.vid, other.raw.pid, other.raw.serial, other.raw.product)
+
+
+def _claims(d: DeviceDefinition, raw: RawDevice) -> re.Match | bool | None:
+    """The match of the product string. A definition without a pattern claims only the product ids it lists, whatever the text."""
+    if d.product_pattern:
+        return re.fullmatch(d.product_pattern, raw.product.strip("\0"))
+    return d.revision_for_pid(raw.pid) is not None
 
 
 def identify(raw: RawDevice, definitions: list[DeviceDefinition]) -> DetectedDevice:
     """Match a raw device against the definitions. Never guesses: anything that does not match
     exactly is returned with a `problem`, also a unit that two definitions claim."""
-    matches = [(d, m) for d in definitions if d.usb_vid == raw.vid and d.product_pattern
-               and (m := re.fullmatch(d.product_pattern, raw.product.strip("\0")))]
+    matches = [(d, m) for d in definitions if d.usb_vid == raw.vid and (m := _claims(d, raw))]
     if len(matches) != 1:
         return DetectedDevice(raw, None, None, None, "AMBIGUOUS_DEVICE" if matches else "UNKNOWN_REVISION")
     d, m = matches[0]
-    version = f"{m['major']}.{m['minor']}" if m.groupdict() else None
+    version = f"{m['major']}.{m['minor']}" if m is not True and m.groupdict() else None
     rev = d.revision_for_pid(raw.pid)
     if not rev:
         return DetectedDevice(raw, d, None, version, "UNKNOWN_REVISION")

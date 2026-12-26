@@ -31,6 +31,8 @@ ELF := $(CARGO_TARGET_DIR)/thumbv7m-none-eabi/release
 ## make images VERSION=soundgrid|aoip|combined      gateware and raw programs in build/<version>, with SHA-256 and licences. PORT_B=0: AoIP without port B, build/<version>-port-a
 images:
 	rm -rf $(OUT) && mkdir -p $(OUT)
+	{ echo "commit $$(git rev-parse HEAD)"; echo "changes $$(git status --porcelain | grep -q . && echo yes || echo no)"; \
+	  echo "version $(VERSION)"; echo "port-b $(PORT_B)"; } > $(OUT)/BUILD
 ifneq ($(HAS_SG),)
 	$(PYTHON) fpga/run.py synth
 	cp fpga/build/top.bit $(OUT)/soundgrid.bit
@@ -52,12 +54,17 @@ ifneq ($(BOTH),)
 endif
 	cp $(REPO)/THIRD_PARTY_NOTICES.md $(OUT)/
 	cd $(OUT) && shasum -a 256 *.bi[nt] | tee SHA256SUMS
+	cd $(OUT) && shasum -a 256 *.bi[nt] >> BUILD
 
 ## make pack VERSION=... KEY=<key>                  the programs of build/<version> packed for the bootloader, *.packed.bin. The key is not in this repository
+# BUILD: the commit and the files of one `make images`. PACKED: the packed programs of one `make pack`, and the BUILD they were made from.
+# Only for the tools of this folder. flasher/scripts/pack_s32.py reads BUILD and the raw files.
 pack:
+	cd $(OUT) && rm -f PACKED *.packed.bin && grep "  " BUILD | shasum -a 256 -c -
 	$(if $(HAS_SG),$(PYTHON) tools/mcu_image.py pack $(OUT)/soundgrid-program.bin $(KEY) $(OUT)/soundgrid-program.packed.bin --base $(SG_BASE))
 	$(if $(HAS_AOIP),$(PYTHON) tools/mcu_image.py pack $(OUT)/aoip-program.bin $(KEY) $(OUT)/aoip-program.packed.bin --base $(AOIP_BASE))
 	$(if $(BOTH),$(PYTHON) tools/mcu_image.py pack $(OUT)/loader.bin $(KEY) $(OUT)/loader.packed.bin)
+	cd $(OUT) && shasum -a 256 *.bi[nt] > SHA256SUMS && shasum -a 256 BUILD *.packed.bin | tee PACKED
 
 ## make test                                        SoundGrid and loader: gateware simulation, programs, installer. AoIP: `make -C aoip help`
 test:

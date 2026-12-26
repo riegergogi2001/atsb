@@ -15,13 +15,13 @@ MAX_LINE = 48            # letters of the one line beside the button
 _TEXT_OR_NULL = (str, type(None))
 _BOX = {"id": str, "manufacturer": str, "model": str, "enabled": bool, "backend": _TEXT_OR_NULL, "usb_vid": _TEXT_OR_NULL,
         "product_pattern": _TEXT_OR_NULL, "revisions": list, "controller_versions": (list, type(None)), "limitations": list}
-_BOX_OPTIONAL = {"firmware_choices": list, "update_mode": list, "after_write": list, "startup_checks": list, "recovery": str,
+_BOX_OPTIONAL = {"firmware_choices": list, "update_mode": list, "after_write": list, "startup_checks": list, "recovery": str, "interrupted": str,
                  "connect_line": str, "done_line": str,
                  "live_status": bool}
 _REVISION = {"id": str, "name": str, "supported": bool, "usb_pid": str}
 _REVISION_OPTIONAL = {"fpga": str, "fpga_idcode": str, "max_pages": int, "original": dict, "note": str}
 _ORIGINAL = {"update": str, "level": str, "validation": str}
-_ORIGINAL_OPTIONAL = {"caution": str, "note": str, "startup_checks": list}
+_ORIGINAL_OPTIONAL = {"caution": str, "note": str, "startup_checks": list, "after_atsb": bool}
 _CHOICE = {"name": str, "purpose": str}
 
 
@@ -56,7 +56,7 @@ def validate_box(d: dict, folder: str) -> None:
         if len(d.get(key, "")) > MAX_LINE:
             raise BoxError(f"{folder}: {key} is longer than {MAX_LINE} letters")
     if d["enabled"]:
-        for key in ("backend", "usb_vid", "product_pattern", "revisions", "update_mode", "after_write"):
+        for key in ("backend", "usb_vid", "revisions", "update_mode", "after_write"):
             if not d.get(key):
                 raise BoxError(f"{folder}: an enabled box needs {key}")
         if len(d["update_mode"]) > MAX_STEPS:

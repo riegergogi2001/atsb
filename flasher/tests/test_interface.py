@@ -151,10 +151,13 @@ def test_the_controller_update_is_said_before_and_after(gui, services, factory_f
 
 
 def test_documentation_is_embedded(gui):
-    from PySide6.QtWidgets import QTextBrowser
+    gui.w.action("Original firmware").trigger()
+    assert "Going back" not in gui.w.way_back.text.toPlainText(), "the title stands on the page already"
+    assert all(x in gui.w.way_back.text.toPlainText() for x in ("Behringer_SD8_SD16_Firmware_3_1.zip", "Rev B", "unplug all XLRs"))
+    gui.click("Back")
     gui.w.action("User guide").trigger()
     gui.idle()
-    assert "Before any firmware change" in gui.w.findChild(QTextBrowser).toPlainText()
+    assert "Before any firmware change" in gui.w.manual.text.toPlainText()
     gui.click("Back")
     gui.w.action("Details and log...").trigger()
     gui.idle()

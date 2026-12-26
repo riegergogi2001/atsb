@@ -4,8 +4,8 @@ The AoIP version of [S32Flex+](../README.md), and the AoIP mode of the combined 
 
 > [!CAUTION]
 > Not for live use. A wrong image, a 48 V setting or a clock fault can damage a box,
-> a microphone or a loudspeaker. This folder has no image and no manifest, and
-> ATSB Flasher does not program the S32.
+> a microphone or a loudspeaker. This folder has no image and no manifest. ATSB Flasher
+> can write an S32, [simulated only](../../docs/usb-image.md).
 >
 > **There is no password.** Whoever is on the network can switch on 48 V with a browser. It is off at every start and needs a second, confirmed step.
 
@@ -29,7 +29,7 @@ AI agent beside the box: [test plan for agents](docs/agent-test-plan.md).
 | MUTE ALL | Software. All outputs are silent while the red button is held; they open 3 s after the release, as after a pause of the stream. In the combined version the same button, held at power-on, chooses AoIP; the outputs stay silent until it is released. The page says so. Its pin, PB11, low when pressed, and what it does come from public documents of the S32Flex projects: not tried on a box yet |
 | Port LEDs | Software. A: green link, red none. B without a cable: flashes with what A receives. B with a cable: green in use, green with a short red while it looks for an address or has another clock, red when both cables lead into one network |
 | Web page | Software. 0.2.0: read on one unit |
-| Going back to the original firmware: [bring-up, section 5](docs/bring-up.md#5-rollback). ATSB Flasher does not do it for an S32 | Not tested from this firmware. A SoundGrid restore set is required before any flash; it is not in this repository |
+| Going back to the original firmware: [bring-up, section 5](docs/bring-up.md#5-rollback). ATSB Flasher can write the official update to an S32, simulated only | Not tested from this firmware. A SoundGrid restore set is required before any flash; it is not in this repository |
 
 ## Known gaps
 

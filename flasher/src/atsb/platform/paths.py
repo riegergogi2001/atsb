@@ -62,8 +62,9 @@ def disclaimer() -> Path:
     return Path(getattr(sys, "_MEIPASS", None) or SOURCE) / "DISCLAIMER.md"
 
 
-def user_guide() -> Path:
-    return Path(getattr(sys, "_MEIPASS", None) or FLASHER) / "docs/user-guide.md"
+def page_file(name: str) -> Path:
+    """A page that the program shows itself, also without a network."""
+    return Path(getattr(sys, "_MEIPASS", None) or FLASHER) / "docs" / name
 
 
 @dataclass(frozen=True)

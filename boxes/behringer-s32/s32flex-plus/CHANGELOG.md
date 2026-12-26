@@ -2,6 +2,13 @@
 
 Copyright (c) 2026 xiaoyu and the S32Flex+ contributors.
 
+## 2026-12-26, a record of each build
+
+- `make images` writes `BUILD`: commit, uncommitted changes, version, port B and the raw files. `make pack`
+  checks these files, then writes `PACKED`. The script that makes the
+  [one image file for ATSB Flasher](../docs/usb-image.md) reads `BUILD` and the raw files.
+- `make pack` writes `SHA256SUMS` again, with the packed programs in it.
+
 ## 2026-12-26, two ports in SoundGrid
 
 Simulated, not on an S32 yet. Gateware and program belong together (`REG_ID` is new).

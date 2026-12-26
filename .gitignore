@@ -16,6 +16,7 @@ ATSB-Data/
 # compiled, captured or vendor files never belong here
 *.bit
 *.bin
+*.s32image
 *.ncd
 *.dll
 *.exe

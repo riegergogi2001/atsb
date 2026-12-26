@@ -76,7 +76,7 @@ def test_escape_with_an_open_card_does_not_end_a_result(gui, info, box):  # noqa
 
 
 def test_the_facts_have_the_same_order_everywhere(gui, services):  # noqa: F811
-    order = ["Tested on", "Sample rate", "Redundancy", "Known issue", "Live use", "By", "Newer version", "Last written from this computer"]
+    order = ["Tested on", "Power on", "Power on + MUTE ALL", "Port A green / red", "While it changes", "Sample rate", "Redundancy", "Known issue", "Live use", "By", "Newer version", "Last written from this computer"]
     from atsb.packages.registry import Registry
     from atsb.platform.paths import SOURCE
     from atsb.operations.choices import Choice

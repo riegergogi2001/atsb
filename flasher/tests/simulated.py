@@ -100,9 +100,10 @@ class SimulatedUsb:
         return next(d for d in self.devices if d.info["path"] == path)
 
 
-def factory_updater(fpga: bytes, controller: bytes) -> bytes:
-    """A minimal Windows program with the symbols the official updater has."""
-    names = [b"_fpgabin", b"_mcubin"]
+def factory_updater(fpga: bytes, controller: bytes, symbol: bytes = b"_fpgabin") -> bytes:
+    """A minimal Windows program with the symbols the official updater has. A name of more than 8 letters is in the table of texts."""
+    texts = symbol + b"\0" if len(symbol) > 8 else b""
+    names = [struct.pack("<II", 0, 4) if texts else symbol, b"_mcubin"]
     raw = 0x200
     data = fpga + controller
     sym = raw + len(data)
@@ -114,4 +115,4 @@ def factory_updater(fpga: bytes, controller: bytes) -> bytes:
     struct.pack_into("<8sIIII", head, 0x98, b".rdata", len(data), 0x1000, len(data), raw)
     table = struct.pack("<8sIhHBB", names[0], 0, 1, 0, 2, 0)
     table += struct.pack("<8sIhHBB", names[1], len(fpga), 1, 0, 2, 0)
-    return bytes(head) + data + table + struct.pack("<I", 4)
+    return bytes(head) + data + table + struct.pack("<I", 4 + len(texts)) + texts

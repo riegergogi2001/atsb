@@ -6,8 +6,8 @@ import os
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import QEvent, Qt, QTimer
-from PySide6.QtGui import QAction, QFont, QIcon, QKeySequence, QShortcut
+from PySide6.QtCore import QEvent, Qt, QTimer, QUrl
+from PySide6.QtGui import QAction, QDesktopServices, QFont, QIcon, QKeySequence, QShortcut
 from PySide6.QtWidgets import QApplication, QMainWindow, QMenu, QMessageBox, QStackedWidget
 
 from .. import APP_NAME, __version__
@@ -73,10 +73,12 @@ class MainWindow(QMainWindow):
         self.live, self.details = self.home.live, DetailsPage(services, self.worker, log_file)
         self.operation = OperationPage(services, self.worker)
         self.boxes, self.add_firmware = BoxesPage(services), AddFirmwarePage(services)
-        self.manual, self.mac = GuidePage(), MacPage(services.registry.root)
+        self.manual, self.mac = GuidePage("User guide", "user-guide.md"), MacPage(services.registry.root)
+        self.way_back = GuidePage("Original firmware", "original-firmware.md",
+                                  [("Open behringer.com", lambda: QDesktopServices.openUrl(QUrl("https://www.behringer.com/")))])
         self.updates = UpdateControl(services, self._writes)
         self.news = UpdatesPage(services, self.updates)
-        for p in (self.home, self.operation, self.boxes, self.add_firmware, self.details, self.manual, self.news, self.mac):
+        for p in (self.home, self.operation, self.boxes, self.add_firmware, self.details, self.manual, self.way_back, self.news, self.mac):
             self.pages.addWidget(p)
         self.setCentralWidget(self.pages)
         self.ring = FocusRing(self)
@@ -88,6 +90,7 @@ class MainWindow(QMainWindow):
         self.add_firmware.closed.connect(self.open_home)
         self.details.closed.connect(self.open_home)
         self.manual.closed.connect(self.open_home)
+        self.way_back.closed.connect(self.open_home)
         self.news.closed.connect(self.open_home)
         self.mac.closed.connect(self.open_home)
         self.home.mac_wanted.connect(self.open_mac)
@@ -159,6 +162,7 @@ class MainWindow(QMainWindow):
                  add(tools, "Check embedded files", lambda: self._in_details(self.details.check_files))]
         help_ = bar.addMenu("&Help")
         busy += [add(help_, "User guide", self.open_manual, QKeySequence.HelpContents),
+                 add(help_, "Original firmware", lambda: self.pages.setCurrentWidget(self.way_back)),
                  add(help_, "Supported stageboxes", self.open_boxes),
                  add(help_, "Shortcuts and disclaimer...", self.open_terms)]
         if self.updates.u.enabled:
