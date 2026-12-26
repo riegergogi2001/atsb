@@ -34,7 +34,7 @@ on a box. With USB plugged in it stays in the stock bootloader instead.
 |---|---|
 | SoundGrid at 48 and 96 kHz | Hardware: 48/96 kHz loopback on one S32, channel 2 loopback, meter and level checks. All 32 inputs were checked at both rates for 48 V control |
 | SoundGrid on two ports | Simulated: [how it works](#two-ports-in-soundgrid). Not on a box yet |
-| AoIP at 48 and 96 kHz, port A | Hardware with AoIP 0.2.0: channel 1 loopback on one S32. **AoIP 0.3.1, which is here now, has not been on an S32 yet**: simulated from pin to pin, 32 inputs and 16 outputs |
+| AoIP at 48 and 96 kHz, port A | Hardware with AoIP 0.2.0: channel 1 loopback on one S32. **AoIP 0.3.2, which is here now, has not been on an S32 yet**: simulated from pin to pin, 32 inputs and 16 outputs |
 | AoIP over two networks: the same audio on ports A and B, either cable may go | Simulated. No frame of this gateware has gone through port B yet; its pins are those of the SoundGrid gateware. `PORT_B=0` builds it without |
 | Swap between SoundGrid and AoIP | Hardware with the images before AoIP 0.3.1: the loader swapped the external flash sectors in both directions and booted both modes. The loader has changed since (below) and has not been on an S32. Swap time and power-loss recovery are not measured |
 | Gain and 48 V, all 32 inputs | Software and host tests. Inputs 17-32 start at relay step 0 (-3 dB), 48 V off. An earlier build passed a live on/off state check on all 32 inputs |
@@ -42,7 +42,7 @@ on a box. With USB plugged in it stays in the stock bootloader instead.
 | Web page | AoIP mode: packed page and state endpoints were read on one unit. Gain and 48 V controls are in the page |
 | Going back to the original firmware | Use the [stock Behringer update](../../../docs/restore-original.md). Keep a SoundGrid restore set before any flash; it is not in this repository |
 
-What to test first with AoIP 0.3.1: [hardware test](aoip/docs/hardware-test.md).
+What to test first with AoIP 0.3.2: [hardware test](aoip/docs/hardware-test.md).
 
 ## Two ports in SoundGrid
 
@@ -77,7 +77,7 @@ switch that is set up for it, carries more streams.
   48 kHz family.
 - ADAT is held quiet at 96 kHz. AES3 timing runs at double rate, but its
   channel-status rate bits are not changed yet.
-- AoIP on hardware: port A and channel 1 only, with 0.2.0. Its known fault: [AoIP](aoip/README.md#known-fault-of-031).
+- AoIP on hardware: port A and channel 1 only, with 0.2.0. [Limits](aoip/README.md)
 - Holding Mute All for 5 s in SoundGrid resets the box. In the combined version the button is
   then still held, so the box comes back as AoIP; so it does if SoundGrid restarts by its
   watchdog in the moment when somebody holds the button. In AoIP the button silences the outputs.

@@ -31,6 +31,6 @@ Versions are `MAJOR.MINOR.PATCH`.
 3. Packed Qt is under the LGPL: keep it unmodified, with its licence texts. Whether the noncommercial licence of the program
    fits all conditions of the LGPL is an open question; a release of the sources alone avoids it.
 
-4. Later, for the programs that are out: make the signed [update list](updates.md) with `flasher/scripts/make_feed.py`. There is no server for it yet.
+4. For the programs that are out: make the signed [update list](updates.md#publish-it-on-github) and put it into the release `updates` of the public repository, after the release itself.
 
 Publishing is a separate, manual decision of the owner of the repository.

@@ -13,11 +13,11 @@ from enum import Enum
 from PySide6.QtCore import QObject, Signal
 
 from ..core.errors import ManagerError
+from ..platform import self_replace
 from ..updates.fetch import Cancel
 from ..updates.updater import Found, Updates
 
 log = logging.getLogger(__name__)
-QUIET = "update_check"              # setting: look at each start. On unless the user switched it off
 
 
 class Doing(Enum):
@@ -33,6 +33,7 @@ class UpdateControl(QObject):
     changed = Signal()                          # something to show
     adopting = Signal()                         # firmware is about to join the list
     adopted = Signal(int)                       # how many packages did
+    prepared = Signal(object)                   # self_replace.Prepared: the new program can take the place of this one
     _done = Signal(object, object, object)      # ticket, value, error
     _moved = Signal(object, object, object)     # ticket, bytes there, bytes of all: more than an int of Qt can hold
 
@@ -55,19 +56,10 @@ class UpdateControl(QObject):
 
     # -- what the user does ------------------------------------------------------------------------
 
-    @property
-    def quiet(self) -> bool:
-        """Look at each start."""
-        return self.s.state.setting(QUIET, True) is not False
-
-    def set_quiet(self, on: bool) -> None:
-        """For the next starts."""
-        self.s.state.set_setting(QUIET, on)
-
     def check_quietly(self) -> None:
-        """At the start. Without an address or against the wish of the user, nobody is contacted. It waits until the disclaimer was
-        accepted: nothing happens behind that window."""
-        if self.u.enabled and self.quiet:
+        """At every start. Without an address nobody is contacted. It waits until the disclaimer was accepted: nothing happens behind that
+        window."""
+        if self.u.enabled:
             self._waiting = True
             self.free_again()
 
@@ -82,6 +74,21 @@ class UpdateControl(QObject):
     def download_program(self) -> None:
         """The new ATSB Flasher."""
         self._begin(Doing.PROGRAM, self.u.download_program)
+
+    @property
+    def replaces_itself(self) -> bool:
+        """This program can be changed where it lies. Else the user moves the downloaded file himself."""
+        return self_replace.possible(self_replace.running_app())
+
+    def install_program(self) -> None:
+        """Download the new ATSB Flasher, try it, and say when it can take the place of this one."""
+        version = self.found.program.version
+
+        def work(cancel, notify):
+            archive = self.u.download_program(cancel, notify)
+            cancel.check()
+            return self_replace.prepare(archive, version, self_replace.running_app())
+        self._begin(Doing.PROGRAM, work)
 
     def cancel(self) -> None:
         """What is here already stays."""
@@ -170,6 +177,8 @@ class UpdateControl(QObject):
         self.checked = self.checked or was is Doing.CHECK and not error
         self._take_over()
         self.changed.emit()
+        if isinstance(value, self_replace.Prepared):
+            self.prepared.emit(value)
 
     def _take_over(self) -> None:
         """Let what was downloaded join the list, and see what is left."""

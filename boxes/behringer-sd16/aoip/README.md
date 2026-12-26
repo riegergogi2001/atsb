@@ -1,7 +1,7 @@
 # ATSB for AoIP: firmware for the Behringer SD16
 
 > [!CAUTION]
-> **Still in development and being optimized. Not for live use. Two networks (redundancy) are in the sources, version 0.3.1. Test images of 0.3.0 and of 0.3.1 ran on one SD16 on 2026-12-26, for some hours. 0.3.1 is inside ATSB Flasher at the level Test; 0.2.0 has one network only.**
+> **Still in development and being optimized. Not for live use. Two networks (redundancy) are in the sources, version 0.3.2. Test images of 0.3.0 and of 0.3.1 ran on one SD16 on 2026-12-26, for some hours. 0.3.2 has not been on one yet. Both are inside ATSB Flasher at the level Test; 0.2.0 has one network only.**
 >
 > 1. **Only an SD16 revision A.** Never write an image of it to another box: not to an SD8, which has [an image of its own](../../behringer-sd8/aoip/README.md), not to an S32 or DL32, not to an SD16 revision B. Their wiring is another one, and a wrong
 >    image can damage a box or put out 48 V.
@@ -46,12 +46,10 @@ Put a cable of each network into A and B, wait until the page says "in use" for 
 - A device with one network is heard and served over A, and falls silent with it.
 - Both cables in one network: B stays silent, and page and LED say so.
 
-## Known fault of 0.3.1
+## Known limit: a computer as clock leader
 
-A sender that **refuses to change a flow that already runs** (request 0x0102) can make every output of that sender play for about 260 ms and fall silent for about 470 ms, again and again:
-two or three flows end each other. The edges are faded, so there is no click at full level, but the audio is unusable. Other senders are not disturbed. A first patch of 16 channels never did it in the tests; a
-later change of one or two outputs did in up to 11 of 20 runs with 6 channels, and in up to 6 of 20 with 16. Inferno-FPGA is known to refuse; whether genuine devices or Dante Virtual Soundcard do is not known.
-**Way out:** take all patches of that sender away and patch it anew in one go, or pull the cable for a moment. It is to be mended in 0.3.2 for all three boxes. `make known-fault-refused BOX=s32` shows it.
+A computer that leads the clock behind a USB network adapter sends its times up to 0.45 ms late and unevenly. The box follows such a leader without ever locking, and its outputs stay silent.
+Let the box lead then, or connect the computer with a real network port: over a Thunderbolt adapter the same computer was followed within 10 s (**Hardware**).
 
 ## State
 
@@ -59,7 +57,8 @@ later change of one or two outputs did in up to 11 of 20 runs with 6 channels, a
 |---|---|
 | 0.1.0 | on one SD16: found and patched, audio to the outputs without a click. Inputs, gain, 48 V and following another leader: not tried |
 | 0.2.0, the released image | on one SD16 since 2026-12-25, the first hours: clock leader at 96 kHz, all 12 outputs play, with short gaps in bursts in the first hour (2,268 counted; cause by the word of the owner: high load on the computer that sent the audio), 16 inputs sent, multicast both ways. Not tried: sound at the inputs, gain, 48 V, the OUT switch on 9-16 and 17-24, another leader, a long run: [state](docs/state.md) |
-| 0.3.1, the sources here | as 0.3.0, and the delay of each receive flow for the Latency tab of Dante Controller, and what the first run of 0.3.0 showed. On one SD16 since 2026-12-26: 12 outputs from both networks at 96 kHz, either cable pulled without a counted gap and without a click heard; an output on A alone gets the second network back by itself. The sender was our own software, not a genuine redundant device. What is open: [state](docs/state.md#version-031-the-latency-tab-and-what-030-showed-on-the-box) |
+| 0.3.2, the sources here | 0.3.1, and an end to flows that end each other when a sender refuses to change one. Simulated and tested with software, not on a box yet |
+| 0.3.1 | as 0.3.0, and the delay of each receive flow for the Latency tab of Dante Controller, and what the first run of 0.3.0 showed. On one SD16 since 2026-12-26: 12 outputs from both networks at 96 kHz, either cable pulled without a counted gap and without a click heard; an output on A alone gets the second network back by itself. The sender was our own software, not a genuine redundant device. What is open: [state](docs/state.md#version-031-the-latency-tab-and-what-030-showed-on-the-box) |
 | 0.3.0 | two networks. On one SD16 on 2026-12-26, for the first time. Before that simulated, gateware and program together, with either cable pulled at 48 and 96 kHz without a sample lost. The way to the first try: [test of two networks](docs/redundancy-test.md) |
 
 The images of 0.2.0 and 0.3.1 are not in the repository but inside the released [ATSB Flasher](https://github.com/riegergogi2001/atsb/releases). Their manifests: [0.2.0.json](0.2.0.json), [0.3.1.json](0.3.1.json).

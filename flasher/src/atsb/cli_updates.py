@@ -2,9 +2,12 @@
 """The command `updates`: lists what is new, and downloads firmware. It never touches a stagebox."""
 from __future__ import annotations
 
+import os
+
 from . import APP_NAME, __version__
 from .core.errors import ManagerError
 from .packages.levels import SIMULATED, WORD
+from .platform import self_replace
 from .updates.fetch import Cancel
 
 
@@ -12,6 +15,7 @@ def add_parser(sub) -> None:
     """Add the command to the parser of cli.py."""
     p = sub.add_parser("updates", help="new versions of the firmwares and of this program")
     p.add_argument("--download", action="store_true", help="also download the new firmware versions")
+    p.add_argument("--install", action="store_true", help="also put a newer ATSB Flasher in the place of this one (macOS)")
     p.set_defaults(files=_updates)
 
 
@@ -37,4 +41,15 @@ def _updates(services, a) -> int:
         count = updates.download_firmware(Cancel())
         updates.adopt()
         print(f"Downloaded: {count}. The command “status” lists them.")
+    if a.install and found.program_file:
+        _install(updates, found.program.version)
     return 0
+
+
+def _install(updates, version: str) -> None:
+    """The new program takes the place of this one as soon as this command has ended. It is not opened."""
+    app = self_replace.running_app()
+    if not self_replace.possible(app):
+        raise ManagerError("UPDATE_NOT_INSTALLED", f"{app}")
+    self_replace.swap_after(os.getpid(), self_replace.prepare(updates.download_program(Cancel()), version, app), opener="/usr/bin/true")
+    print(f"{APP_NAME} {version} takes the place of this one now.")

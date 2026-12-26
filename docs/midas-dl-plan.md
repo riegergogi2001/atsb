@@ -12,7 +12,7 @@ comes before the first line of firmware: what is known, in which order, and wher
 | 1 | [DL32](../boxes/midas-dl32/README.md), old revision (Xilinx) | the FPGA is the one of the SD16, and Julian Ruppel has a SoundGrid port of his own running on a real one |
 | 2 | [DL16](../boxes/midas-dl16/README.md), old revision (Xilinx) | the same FPGA. Pins and preamp chain are not known |
 | 3 | The new revisions of both (Lattice) | the FPGA of the S32 with the Lattice FPGA. First that firmware has to run well on a real S32 |
-| 4 | [DL8](../boxes/midas-dl8/README.md) | exists with the Lattice FPGA only, and is nearly an SD8 revision B, for which there is no firmware either |
+| 4 | [DL8](../boxes/midas-dl8/README.md) | exists with the Lattice FPGA only. Related to the SD8 revision B but with other pins, and there is no firmware for that one either |
 
 The Behringer S16 is related to the DL16 and follows it.
 

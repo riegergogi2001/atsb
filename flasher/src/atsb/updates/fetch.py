@@ -2,8 +2,8 @@
 """Downloads files from the update address, and from nowhere else.
 
 HTTPS only; plain HTTP only to this computer itself, for the tests and a trial, so this module cannot reach a stagebox. One GET for one
-file name below the address, with nothing in the request that tells who asks. A redirect is never followed. Every answer has a limit in
-size, and a time without data."""
+file name below the address, with nothing in the request that tells who asks. One redirect is followed, and only from a host of MOVES to
+one of its own; what comes from there is checked like everything else. Every answer has a limit in size, and a time without data."""
 from __future__ import annotations
 
 import hashlib
@@ -31,6 +31,9 @@ BLOCK = 64 << 10
 PART = (".download-", ".part")          # name of a file that is not complete
 LEFT_BEHIND = 3600.0        # seconds: a running download writes at least every SILENCE
 THIS_COMPUTER = "127.0.0.1"
+# GitHub keeps the files of a release on another host and answers with its address. No other host is ever asked.
+MOVES = {"github.com": ("release-assets.githubusercontent.com", "objects.githubusercontent.com")}
+MOVED = (301, 302, 303, 307, 308)
 MAC_AUTHORITIES = Path("/etc/ssl/cert.pem")         # of the system. The Python inside the packaged program may know no others
 
 
@@ -100,14 +103,25 @@ class Address:
             raise ManagerError("UPDATE_UNREACHABLE", "address", what="The update address is not a secure one (https).")
         self._folder = parts.path.rstrip("/") + "/"
 
-    def _open(self, cancel: Cancel, in_time: Callable[[], None]) -> http.client.HTTPConnection:
+    def _new_place(self, name: str, answer: http.client.HTTPResponse) -> tuple[str, int | None, str]:
+        """Host, port and path that a redirect names. Raise ManagerError unless it is one that MOVES allows, as secure as before."""
+        try:
+            parts = urlsplit(answer.getheader("Location") or "")
+            host, port = parts.hostname or "", parts.port
+        except ValueError as e:
+            raise unreachable(f"{name}: {e}") from e
+        if host not in MOVES.get(self._host, ()) or parts.scheme != ("https" if self._secure else "http") or parts.username or parts.password:
+            raise unreachable(f"{name}: status {answer.status}, to {host[:60]!r}")
+        return host, port, parts.path + (f"?{parts.query}" if parts.query else "")
+
+    def _open(self, host: str, port: int | None, cancel: Cancel, in_time: Callable[[], None]) -> http.client.HTTPConnection:
         """Connected step by step, so that the handshake can be ended from outside too."""
         kind = http.client.HTTPSConnection if self._secure else http.client.HTTPConnection
-        connection = kind(self._host, self._port)
+        connection = kind(host, port)
         connection.sock = socket.create_connection((connection.host, connection.port), SILENCE)
         try:
             if self._secure:
-                connection.sock = _authorities().wrap_socket(connection.sock, server_hostname=self._host, do_handshake_on_connect=False)
+                connection.sock = _authorities().wrap_socket(connection.sock, server_hostname=host, do_handshake_on_connect=False)
             cancel.watch(connection.sock)
             in_time()
             if self._secure:
@@ -137,13 +151,19 @@ class Address:
         clock.daemon = True
         clock.start()
         try:
-            connection = self._open(cancel, in_time)
-            connection.request("GET", self._folder + name)
-            answer = connection.getresponse()
+            place = self._host, self._port, self._folder + name
+            for last in (False, True):
+                connection = self._open(*place[:2], cancel, in_time)
+                connection.request("GET", place[2])
+                answer = connection.getresponse()
+                if last or answer.status not in MOVED:
+                    break
+                place = self._new_place(name, answer)
+                connection.close()
             if not small:
                 clock.cancel()
             in_time()
-            if answer.status != 200:                # a redirect too: the files are here or nowhere
+            if answer.status != 200:                # a second redirect too
                 raise unreachable(f"{name}: status {answer.status}")
             announced = answer.length or 0
             if announced > limit:

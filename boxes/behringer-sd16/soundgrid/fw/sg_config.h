@@ -22,11 +22,12 @@ void cfg_skip_tx(struct cfg_it *it);
 
 /* What has been taken so far of the transmit streams, in the order of the set_config. */
 struct tx_rule {
-    const uint8_t *dst;         /* above 50 kHz: the only receiver of audio; 0: no such limit */
+    const uint8_t *dst;         /* above 50 kHz: the receiver that comes first, the LV1 server; 0: no such limit */
     unsigned taken, channels;
+    int line, slots;            /* with `dst`: bytes in 32 samples and transmit streams that are left for others */
 };
-/* Starts the walk through the transmit streams of the stored set_config: nothing taken yet, and above 50 kHz the one
- * receiver of audio chosen among all of them. */
+/* Starts the walk through the transmit streams of the stored set_config: nothing taken yet, and above 50 kHz the room of
+ * the server and of the clock streams set aside, wherever they stand in the list. */
 void tx_begin(const sg_t *s, struct tx_rule *r);
 /* Whether the next transmit stream `e` (`n` channels) is taken; counts it if so. */
 int tx_take(struct tx_rule *r, const uint8_t *e, unsigned n);

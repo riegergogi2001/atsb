@@ -1,0 +1,49 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-soundgrid-1.5.0",
+  "name": "ATSB for SoundGrid",
+  "version": "1.5.0",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "note": "Not on a real SD16 yet",
+  "facts": {
+    "Sample rate": "up to 96 kHz",
+    "Redundancy": "port A + B",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-soundgrid-1.5.0.bit",
+  "size": 554991,
+  "sha256": "e2a1b39045d171038b8399f9689538b164cf22ed89e9c2583db1acb9434a55ed",
+  "payload_sha256": "9ac5142dfbaa6881cd787848d62e38f5898f986676de69fb557de5313ef2bcd3",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "487db6d",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
+  "source": "The folder of this file.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
+  "validation": "Built with every check of the build passed, 271 pages, 0.717 ns to spare at 100 MHz; the gateware is that of 1.4.0. Simulated: the control plane against its reference, the complete system with LV1 and a recorder at 96, 88.2 and 48 kHz, every sample of both on a line that is as full as it gets. Not written to an SD16 yet. 1.4.0, which differs in one file of the program, runs on a real one.",
+  "limitations": [
+    "Not on a real SD16 yet. 1.4.0 is the way back.",
+    "A recorder beside LV1 above 50 kHz gets whole streams, as far as the line goes: patch it 8 channels, and set the network buffer of LV1 to 80 or more. LV1 may not show what is refused.",
+    "Not for live use.",
+    "Going back to the original firmware was done on an SD16 after an earlier SoundGrid firmware, not yet from this one."
+  ]
+}

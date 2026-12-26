@@ -12,8 +12,8 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QFileDialog, QVBoxLayout, QWidget
 
 from ..core.errors import ManagerError
-from ..operations.choices import Choice, add_file, versions_for
-from ..operations.firmware import DOWNGRADE, POWER, SAFE_AUDIO
+from ..operations.choices import Choice, add_file, first_version, versions_for
+from ..operations.firmware import DOWNGRADE, POWER, SAFE_AUDIO, is_unfinished
 from ..packages.levels import PROVEN
 from . import theme, write_lines
 from .firmware_table import FirmwareRow, FirmwareTable
@@ -23,11 +23,12 @@ from .write_bar import WriteBar
 from .write_lines import Problem
 
 ACCEPTED = frozenset({SAFE_AUDIO.id, POWER.id})
-WRITE, AGAIN, CHECK, CHOOSE = "write", "again", "check", "choose"
+WRITE, AGAIN, CHECK, CHOOSE, UPDATE = "write", "again", "check", "choose", "update"
 
 
 class FirmwarePanel(QWidget):
     review = Signal(object)             # Choice that is not proven: its checks are shown first, with their statements to tick
+    update_wanted = Signal()            # this program has to be updated before it writes the chosen firmware
     terms_needed = Signal()             # the liability text was never accepted: it is shown instead of a write
 
     def __init__(self, services, one_click: OneClick):
@@ -129,7 +130,7 @@ class FirmwarePanel(QWidget):
         return self._now(self.click.choice, firmwares) == self.click.choice
 
     def _version_to_show(self, versions: tuple[Choice, ...], row: FirmwareRow) -> Choice:
-        """The version of the current click or of the next try, the one the user took from the list, or the newest. A button
+        """The version of the current click or of the next try, the one the user took from the list, or that of `first_version`. A button
         writes what it names, so the version does not move to a new package while the mouse is on the row or on the button."""
         clicked, name = self.click.choice, versions[0].name
         if self._bound and clicked.name == name:
@@ -140,7 +141,8 @@ class FirmwarePanel(QWidget):
         on_it = row.underMouse() or self.bar.write.underMouse() and self._chosen.get(self._definition.id) == name
         if not wanted and on_it and row.choice and row.choice.name == name:
             wanted = row.choice.version
-        return next((c for c in versions if c.version == wanted), None) or next(filter(self._fits, versions), versions[0])
+        return next((c for c in versions if c.version == wanted), None) or \
+            first_version(tuple(filter(self._fits, versions)) or versions, self.s.registry, self._definition, self.device)
 
     def _fits(self, choice: Choice) -> bool:
         """Made for the connected stagebox: its model, revision and controller. Without one, everything can be looked at."""
@@ -190,7 +192,13 @@ class FirmwarePanel(QWidget):
         self.table.name_rows()
         self._show_bar()
 
+    def _outdated(self, c: Choice) -> bool:
+        """This program must not write `c`: there is a newer one. The way back and the end of a write that broke off stay open."""
+        return bool(self.s.updates.required) and not c.is_original and not self._retry_offered and not is_unfinished(self.record)
+
     def _warning(self, c: Choice) -> str:
+        if self._outdated(c):
+            return "This version of ATSB Flasher is too old"
         return write_lines.warning(c, self.device, self.record, c.refusal(self.s.registry, self.device) if self.device else "")
 
     @property
@@ -225,12 +233,14 @@ class FirmwarePanel(QWidget):
         """Name the button after what it does with the chosen firmware. Amber only if the click itself writes. Without a box, or with
         another one, there is nothing to press: only a write that broke off may be asked for again before the box is back."""
         proven = c.level(self.s.registry, self._definition, self.device) == PROVEN
-        kind = AGAIN if self._retry_offered and c == self.click.choice else CHOOSE if not c.ready else WRITE if proven else CHECK
+        kind = AGAIN if self._retry_offered and c == self.click.choice else UPDATE if self._outdated(c) else CHOOSE if not c.ready else \
+            WRITE if proven else CHECK
         words = {WRITE: (f"Write {c.version}", f"Write {c.label}"), AGAIN: ("Write again", f"Write {c.label} again"),
-                 CHECK: (f"Check {c.version}…", f"Check {c.label}…"), CHOOSE: ("Select file…", f"Select file for {c.name}…")}[kind]
+                 CHECK: (f"Check {c.version}…", f"Check {c.label}…"), CHOOSE: ("Select file…", f"Select file for {c.name}…"),
+                 UPDATE: ("Update first…", f"Update ATSB Flasher before {c.label}…")}[kind]
         refused = self.device and c.refusal(self.s.registry, self.device)
         self.bar.write.aim((kind, c), *words, "primary" if kind in (WRITE, AGAIN) else "")
-        self.bar.write.setEnabled(not self._problem and not refused and (
+        self.bar.write.setEnabled(kind == UPDATE or not self._problem and not refused and (
             kind in (AGAIN, CHOOSE) or self._free and bool(self.device)))
         return kind
 
@@ -255,6 +265,8 @@ class FirmwarePanel(QWidget):
             return self.click.end_unwritten("The page was closed.", choice)
         if self._pressed_box != self._box:
             return self._dropped(target)
+        if kind == UPDATE:
+            return self.update_wanted.emit()
         if kind == CHOOSE:
             return self._choose_file(choice)
         if not self.s.terms_accepted:

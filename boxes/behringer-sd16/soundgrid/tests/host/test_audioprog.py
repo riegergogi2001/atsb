@@ -4,7 +4,7 @@
 """Checks the programming of the audio block (sg_audio_program) on a synthetic set_config in the format recorded with
 LV1 (docs/protocols/soundgrid/index.md): transmitted header, channels, received streams, map, token, offset, packet
 sizes per stream, refusal of the streams beyond the limits; above 50 kHz: cut in mode 3, and in
-mode 2 audio to one receiver only.
+mode 2 the LV1 server first, and to another receiver what still fits.
 Usage: test_audioprog.py <audioprog executable>"""
 import struct
 import subprocess
@@ -134,7 +134,8 @@ for mode in (3,):
     checks.append(('96 kHz, mode %d: everything off' % mode, (ntx, nrx) == (0, 0) and all(v == 0 for a, v in regs if a in (0, 8, 9, 10, 11))))
 
 
-# Above 50 kHz in mode 2: audio to one receiver, the LV1 server, whatever the order; clock streams to all.
+# Above 50 kHz in mode 2: the LV1 server gets all of its audio, whatever the order, another receiver what fits beside it;
+# clock streams to all.
 PC, REC = bytes.fromhex('0a00000a0b0d'), bytes.fromhex('0a00000a0b0e')
 
 
@@ -151,10 +152,13 @@ def sent(txs, rxs=(), rate=96000):
 
 
 def both(name, txs, want, rxs=()):
-    """The same streams taken, in the order listed, when the configuration is listed the other way round."""
+    """The same streams taken when the configuration is listed the other way round. Those of the server (the first of `want`) and the clock
+    streams are sent first, in the order listed, then the others, the last listed first."""
     for how, l in (('', txs), (', listed the other way', txs[::-1])):
         got = sent(l, rxs)[0]
         w = [x for x in [(t[:6], t[8], struct.unpack_from('<H', t, 18)[0]) for t in l] if x in want]
+        after = [x for x in w if x[2] and x[0] != want[0][0]]
+        w = [x for x in w if x not in after] + after[::-1]
         checks.append(('96 kHz, %s%s' % (name, how), got == w and len(got) == len(want)))
 
 
@@ -162,24 +166,39 @@ A, B = list(range(10)), list(range(10, 16))
 server = [tx(SERV, 0, 1, A, 32, 0x40), tx(SERV, 1, 2, B, 32, 0x40)]
 took = [(SERV, 1, 10), (SERV, 2, 6)]
 driver = [tx(PC, 2, 3, A, 32, 0x380), tx(PC, 3, 4, B, 32, 0x380)]
-both('16 inputs to the server, 16 to a computer: the server', driver + server, took)
-both('the server with 2 inputs against 16 to a computer: the server', driver + [tx(SERV, 0, 1, [0, 1], 32, 0)], [(SERV, 1, 2)])
+both('16 inputs to the server, 10 to a computer: all', driver[:1] + server, took + [(PC, 3, 10)])
+both('16 inputs to the server, 6 to a computer: all', driver[1:] + server, took + [(PC, 4, 6)])
+got = sent(driver + server)[0]
+checks.append(('96 kHz, 16 inputs to each: the server all, the computer its first stream', got == took + [(PC, 3, 10)]))
+both('2 inputs to the server, 16 to a computer: all', driver + [tx(SERV, 0, 1, [0, 1], 32, 0)], [(SERV, 1, 2), (PC, 3, 10), (PC, 4, 6)])
 unmarked = [tx(PC, 2, 3, A, 32, 0x40), tx(PC, 3, 4, B, 32, 0x40)]
-both('no mark on what we send, the server feeds our outputs: the server', unmarked + [tx(SERV, 0, 1, [0, 1], 32, 0x40)],
-     [(SERV, 1, 2)], [rx(SERV, 9, [(0xF00, 0)], 32, 0x20), rx(PC, 8, [(0, 1)], 32, 0x380)])
-both('no mark at all: the most channels', [tx(PC, 2, 3, [0, 1], 32)] + server, took)
+fast = [tx(SERV, 0, 1, A, 8, 0x40), tx(SERV, 1, 2, B, 8, 0x40)]
+both('no mark on what we send, the server feeds our outputs: the server', [tx(PC, 2, 3, list(range(11)), 32, 0x40)] + fast, took, [rx(SERV, 9, [(0xF00, 0)], 32, 0x20), rx(PC, 8, [(0, 1)], 32, 0x380)])
+both('no mark at all: the most channels', [tx(PC, 2, 3, list(range(11)), 32)] + fast, took)
 got = sent([tx(PC, 0, 3, [0, 1], 32), tx(SERV, 1, 1, [0, 1], 32)])[0]
-checks.append(('96 kHz, no mark and the same number of channels: the first listed', got == [(PC, 3, 2)]))
+checks.append(('96 kHz, no mark and the same number of channels: the first listed', got == [(PC, 3, 2), (SERV, 1, 2)]))
 clocks = [tx(PC, 4, 5, [], 32, 0), tx(REC, 5, 6, [], 32, 0)]
-both('clock streams of two other receivers: kept, only their audio is refused', driver + clocks + server,
+both('clock streams of two other receivers: kept, no stream left for their audio', driver + clocks + server,
      took + [(PC, 5, 0), (REC, 6, 0)])
 got, nrx, r = sent(driver + server, [rx(SERV, 9, [(0xF00 + i, i) for i in range(8)], 32, 0x20), rx(PC, 8, [(0, 1)], 32, 0x380)])
 checks.append(('96 kHz: received streams not limited, 8 outputs, delay 160, 32 samples a packet',
-               nrx == 2 and r[2] == 160 and r[18] == 0xA0A and r[0] == 1 and got == took))
+               nrx == 2 and r[2] == 160 and r[18] == 0xA8A and r[0] == 1 and got == took + [(PC, 3, 10)]))
 got = sent([tx(SERV, 0, 1, list(range(16)), 16), tx(SERV, 1, 2, [16, 17], 16), tx(SERV, 2, 3, [0], 16), tx(SERV, 3, 4, [], 16)])[0]
 checks.append(('96 kHz: 18 channels at most, the clock stream after them kept', got == [(SERV, 1, 16), (SERV, 2, 2), (SERV, 4, 0)]))
 got = sent([tx(PC, 0, 1, A, 32, 0x380), tx(SERV, 1, 2, A, 32), tx(REC, 2, 3, A, 32), tx(SERV, 3, 4, B, 32)], rate=48000)
 checks.append(('48 kHz: four streams to three receivers, as before', [x[0] for x in got[0]] == [PC, SERV, REC, SERV] and got[2][2] == 80))
+# The line: 4,000 bytes in 32 samples. The server with 11 + 5 channels and the clock stream of the recorder leave room for a stream of
+# 11 channels with 16 samples a packet, and of 5 with 8.
+for fpp, most in ((8, 5), (16, 11), (32, 11)):
+    lv1 = [tx(SERV, 0, 1, list(range(11)), fpp), tx(SERV, 1, 2, list(range(11, 16)), fpp)]
+    beside = [tx(REC, 2, 3, [], fpp, 0)]
+    for n in (5, 11):
+        want = [(SERV, 1, 11), (SERV, 2, 5), (REC, 3, 0)] + [(REC, 4, n)] * (n <= most)
+        both('LV1 with %d samples a packet, 11 + 5 channels: %d to a recorder%s' % (fpp, n, '' if n <= most else ' refused'),
+             lv1 + beside + [tx(REC, 3, 4, list(range(n)), 32, 0x380)], want)
+eight = list(range(8))
+both('8 inputs to each, the case of an SD8, 8 samples a packet', [tx(SERV, 0, 1, eight, 8), tx(REC, 1, 2, eight, 8, 0x380), tx(REC, 2, 3, [], 8, 0)],
+     [(SERV, 1, 8), (REC, 2, 8), (REC, 3, 0)])
 for name, ok in checks:
     print('  %-78s %s' % (name, 'right' if ok else 'WRONG'))
 sys.exit(0 if all(ok for _, ok in checks) else 1)

@@ -56,6 +56,12 @@ def describe_record(record: dict | None) -> str:
     return f"{record.get('firmware', 'Unknown')} ({record.get('date', '')[:10]}, {status})"
 
 
+def is_unfinished(record: dict | None) -> bool:
+    """The last write to this stagebox broke off. It may always be completed, also by a program that has to be updated: the box holds no
+    whole firmware until then."""
+    return (record or {}).get("status") in ("writing", "interrupted")
+
+
 def is_downgrade(record: dict | None, package: Package, names: tuple[str, ...] = ()) -> bool:
     """A newer version of the same firmware was written before. Versions of two different firmwares do not compare. `names`: under
     which the same firmware was written too, see Registry.names."""
@@ -128,6 +134,8 @@ class InstallFirmware(Operation):
             plan.ok("Stagebox detected", f"{self.device.name}, {self.device.key}")
         except ManagerError as e:
             return plan.block("Stagebox detected", e)
+        if self.s.updates.required and not is_unfinished(self.s.state.device(self.device.key, self.device.definition and self.device.definition.id)):
+            return plan.block("ATSB Flasher", ManagerError("PROGRAM_OUTDATED"))
         try:
             if self.chosen:
                 self.s.registry.require_usable(self.chosen, self.device)

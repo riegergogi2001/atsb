@@ -147,6 +147,33 @@ static void slow_to_start(void)
     }
 }
 
+/* A sender that refuses to change a running flow (0x0102), as Inferno-FPGA does. After one or two outputs get another channel everything plays again soon, and then goes on without a
+ * hole: in 0.3.1 two flows of it ended each other for ever, some 260 ms of sound and 470 of silence. */
+static void refuses_changes(void)
+{
+    for (unsigned channels = 6; channels <= 16; channels += 10) for (unsigned seed = 0; seed < 40; seed++) {
+        unsigned now[16];
+        unit_t *a = begin(100 + seed);
+        a->no_change = 1;
+        if (channels > RX_CHANNELS) channels = RX_CHANNELS;
+        for (unsigned i = 0; i < channels; i++) {
+            const char name[] = { (char)('0' + (i + 1) / 10), (char)('0' + (i + 1) % 10), 0 };
+            now[i] = i + 1; world_patch(i, name, "Mixer");
+        }
+        world_run(5000);
+        for (unsigned turn = 0; turn < 3; turn++) {
+            for (unsigned k = 0; k <= (seed & 1); k++) {
+                unsigned out = (seed * 5 + turn * 3 + k * 7) % channels, ch = 1 + (seed * 3 + turn * 5 + k) % 16;
+                const char name[] = { (char)('0' + ch / 10), (char)('0' + ch % 10), 0 };
+                now[out] = ch; world_patch(out, name, "Mixer"); world_run(seed * 13 % 400);
+            }
+            world_run(6000);
+            unbroken(20000);
+            for (unsigned i = 0; i < channels; i++) assert(plays(i, a, now[i]) && rx_ways(i) == 3);
+        }
+    }
+}
+
 /* Senders with one network, or that say nothing about a second one: as in 0.2.0, and B is not listened to, for there may be a stranger. */
 static void plain_ones(void)
 {
@@ -299,7 +326,7 @@ static void anything(unsigned seed)
 int main(int argc, char **argv)
 {
     unsigned seeds = argc > 1 ? (unsigned)atoi(argv[1]) : 20, first = argc > 2 ? (unsigned)atoi(argv[2]) : 1;
-    cables(); quiet_on_b(); moved(); not_understood(); slow_to_start(); plain_ones(); later(); groups_by_themselves(); b_comes_later(); only_b();
+    cables(); quiet_on_b(); moved(); not_understood(); slow_to_start(); refuses_changes(); plain_ones(); later(); groups_by_themselves(); b_comes_later(); only_b();
     static const unsigned hz[] = { 48000, 44100, 48000, 88200, 96000 };
     for (unsigned s = first; s < first + seeds; s++) { world_hz = hz[s % 5]; anything(s); }
     printf("rx, two networks: no flow ended by a single cable in 10 minutes, whoever does not understand two targets plays over A; %u random scenes\n", seeds);

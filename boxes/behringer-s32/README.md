@@ -16,13 +16,13 @@ Firmware: **S32Flex+**, as SoundGrid, as AoIP, or both in one box, sources only 
 [s32flex-plus](s32flex-plus/README.md). There is no image and no manifest, and
 ATSB Flasher does not program the S32: the program lists the box as Not supported.
 One real S32 ran both modes at 48 and 96 kHz and swapped between them in both
-directions, with AoIP 0.2.0. AoIP 0.3.1 with two networks has not been on one yet.
+directions, with AoIP 0.2.0. AoIP 0.3.2 with two networks has not been on one yet.
 
 | Read | For |
 |---|---|
 | [S32Flex+](s32flex-plus/README.md) | gateware, firmware, build and tests |
 | [Dual-protocol boot](s32flex-plus/docs/multiboot.md) | layout, image hashes and hardware test results |
-| [AoIP](s32flex-plus/aoip/README.md) | two networks, limits, known fault |
+| [AoIP](s32flex-plus/aoip/README.md) | two networks, limits |
 | [Hardware test](s32flex-plus/aoip/docs/hardware-test.md) | what is to be tested first |
 | [Original firmware](../../docs/restore-original.md) | the way back |
 

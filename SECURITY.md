@@ -15,5 +15,5 @@ private. If it is not, say in the issue only that you found something and in whi
 - ATSB Flasher checks SHA-256 values. They detect damage and mix-ups; they do not prove who made a file. A built program is
   not signed. Only the [update list](docs/updates.md) is: whoever holds its private key can offer firmware as proven to every program with the public key.
 - Fixes go into the next version only. Older versions get none.
-- ATSB Flasher works offline and sends no data. With an update address, which is empty for now, it downloads updates from there and
-  nowhere else, with nothing in the request about the computer or its user.
+- ATSB Flasher works offline too. It downloads updates from the release `updates` of this repository and
+  nowhere else, and uses only what is signed, with nothing in the request about the computer or its user.

@@ -9,9 +9,9 @@ from window_driver import open_window  # noqa: F401 - first: chooses the Qt plat
 
 from atsb.operations.services import TERMS  # noqa: E402
 from atsb.ui.one_click import State  # noqa: E402
-from atsb.ui.update_control import QUIET, Doing  # noqa: E402
+from atsb.ui.update_control import Doing  # noqa: E402
 from atsb.updates.fetch import Cancel  # noqa: E402
-from simulated_updates import cut, headers, manifest, new, program, server  # noqa: E402, F401 - two are fixtures
+from simulated_updates import cut, headers, manifest, new, server  # noqa: E402, F401 - two are fixtures
 
 NAME = "SoundGrid"
 
@@ -24,7 +24,7 @@ def settled(gui):
 @pytest.fixture
 def gui(open_window, server, services, new):  # noqa: F811
     """The window after its quiet check, with one new version of the SD8 firmware on the server."""
-    server.publish(new, flasher=program(server, "99.0.0"))
+    server.publish(new)
     d = open_window(services)
     settled(d)
     return d
@@ -66,10 +66,10 @@ def test_without_an_address_there_is_nothing_to_see(open_window, services, monke
 
 
 def test_a_calm_notice_and_the_page(gui):
-    assert "Updates available: ATSB Flasher 99.0.0" in gui.text() and gui.w.pages.currentWidget() is gui.w.home
+    assert "Update available: SoundGrid 48 kHz 2.0.0" in gui.text() and gui.w.pages.currentWidget() is gui.w.home
     gui.shot("updates-notice")
     gui.click("Show the updates")
-    assert gui.w.news.isVisible() and "2.0.0" in gui.text() and "Two things are new." in gui.behind()
+    assert gui.w.news.isVisible() and "2.0.0" in gui.text()
     gui.shot("updates-page")
 
 
@@ -105,16 +105,6 @@ def test_a_new_version_without_a_box(gui, usb):
     assert row(gui).choice.version == shown
 
 
-def test_the_program_is_downloaded_and_shown(gui, monkeypatch):
-    shown = []
-    monkeypatch.setattr("atsb.ui.updates_page.system.reveal", shown.append)
-    gui.w.open_updates()
-    gui.click("Download: ATSB Flasher 99.0.0")
-    settled(gui)
-    gui.w.news.program_button.click()
-    assert [p.name for p in shown] == ["ATSB-Flasher-99.0.0.zip"] and shown[0].is_file()
-
-
 def test_a_quiet_failure_says_nothing(open_window, server, services):  # noqa: F811
     server.answer["feed.json.sig"] = cut
     d = open_window(services)
@@ -140,19 +130,11 @@ def test_nobody_is_asked_before_the_disclaimer_was_accepted(open_window, server,
 
 def test_nothing_new(open_window, server, services):  # noqa: F811
     server.publish()
-    services.state.set_setting(QUIET, False)
     d = open_window(services)
-    assert not server.asked, "switched off"
+    settled(d)
     menu(d)["Check for updates..."].trigger()
     settled(d)
     assert "No updates available" in d.text() and server.asked
-
-
-def test_the_switch(gui):
-    gui.w.open_updates()
-    assert gui.w.news.quiet.isChecked()
-    gui.w.news.quiet.click()
-    assert gui.w.s.state.setting(QUIET) is False
 
 
 def test_cancel(gui, held, new):  # noqa: F811

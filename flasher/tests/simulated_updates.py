@@ -139,6 +139,11 @@ def redirect(h):
     headers(h, 0, 302, Location="http://127.0.0.1:1/other")
 
 
+def redirect_to(url):
+    """An answer that sends to `url`."""
+    return lambda h: headers(h, 0, 302, Location=url)
+
+
 def program(server, version, data=b"program" * 50, platform=None):
     name = f"ATSB-Flasher-{version}.zip"
     server.files[name] = data

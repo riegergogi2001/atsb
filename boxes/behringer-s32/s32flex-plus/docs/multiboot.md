@@ -337,7 +337,7 @@ Done:
 
 Still open:
 
-0. All of the above once more with AoIP 0.3.1 and the new loader, and that a box in AoIP comes
+0. All of the above once more with AoIP 0.3.2 and the new loader, and that a box in AoIP comes
    back as AoIP after a crash.
 1. Record the swap time in each direction.
 2. Optional recovery test: interrupt power during a swap, then enter the stock USB

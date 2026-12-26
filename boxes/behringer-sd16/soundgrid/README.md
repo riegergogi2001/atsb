@@ -3,7 +3,7 @@
 > [!CAUTION]
 > **Not for live use.** [What was seen on a real SD16](#state), and what was not.
 >
-> **The sources here are 1.4.0, which runs on one real SD16.** 1.3.0 and every version before have a known fault: a packet that arrives almost too late can, in rare
+> **The sources here are 1.5.0: 1.4.0, which runs on one real SD16, and a recorder beside LV1 at 96 kHz, which was simulated only.** 1.3.0 and every version before have a known fault: a packet that arrives almost too late can, in rare
 > cases, give one loud click on an output. In 1.4.0 it is closed, which was seen in the simulation only. Do not use any of them on a large system.
 >
 > 1. **Any input can put out 48 V.** Connect no ribbon microphone, no line output and no output of the SD16 to an input while you test.
@@ -30,7 +30,7 @@ FPGA image that makes an SD16 **revision A** appear on a SoundGrid network as a 
 
 Everything was seen on **one** SD16, revision A. Details and all other functions: [validation](docs/validation.md).
 
-| | 1.2.0 | 1.3.0 | 1.4.0, the sources here |
+| | 1.2.0 | 1.3.0 | 1.4.0 |
 |---|---|---|---|
 | 96 kHz with LV1, clock master | **one hour without an error** | tested by the owner, works; nearly four hours without a network error, LV1 connected for part of it; [two short cracks on one input](docs/validation.md#which-image-ran-and-what-was-seen) with 48 V, cause open | works, first run of minutes |
 | As clock slave, and a change of the clock role | simulated, never tried on the unit | simulated, never tried on the unit | simulated |
@@ -83,7 +83,7 @@ make -C boxes/behringer-sd16/soundgrid fw                               # proces
 ISE_HOST=user@build-host make firmware BOX=behringer-sd16 FIRMWARE=soundgrid   # FPGA image, needs ISE 14.7 on a Linux computer
 ```
 
-`make test` at the root of the repository does **not** test this firmware. With the web page the program nearly fills its memory: GCC 16.2.0 leaves 828 bytes. What GCC 13.2 of Ubuntu 24.04 made of 1.3.0 was 396 bytes too large; it has not been tried with 1.4.0. `NET=0` leaves the page out and fits with both. All options: [build and
+`make test` at the root of the repository does **not** test this firmware. With the web page the program nearly fills its memory: GCC 16.2.0 leaves 608 bytes. What GCC 13.2 of Ubuntu 24.04 made of 1.3.0 was 396 bytes too large; it has not been tried with 1.4.0. `NET=0` leaves the page out and fits with both. All options: [build and
 test](docs/build-and-test.md).
 
 ## Author

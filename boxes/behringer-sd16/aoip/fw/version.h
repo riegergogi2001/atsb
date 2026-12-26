@@ -15,7 +15,7 @@
 #define FW_MODEL  BOX_NAME               /* 8 at most. Also the name of the product */
 #define FW_MAJOR  0
 #define FW_MINOR  3
-#define FW_PATCH  1
+#define FW_PATCH  2
 
 #define FW_TEXT_(x) #x
 #define FW_TEXT(x)  FW_TEXT_(x)

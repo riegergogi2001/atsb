@@ -383,18 +383,21 @@ def scenario_high_rate(exe):
         b.loop(t + 400, t + 40000, 11)
         w, f = b.run()
         date = activation([x for x in f if len(x) > 40 and x[24] == 0x1c and struct.unpack_from('<Q', x, 28)[0] == 6], new)
-        sw = [x for x in w if x[0] >= t and x[1] in TABLES]
+        # As in check_switch(): the header of a stream that the old one does not send may be written ahead.
+        idle = range(len(tx_streams(old)), 4)
+        sw = [x for x in w if x[0] >= t and x[1] in TABLES and not (x[0] < date and x[1] == 13 and x[2] >> 14 in idle)]
         lo = -1 + (window_lo(old) + 1) * 2
         gap = min(n for _, n in tx_streams(old) + tx_streams(new))
-        # Audio to one receiver at 96 kHz: here the server, which feeds our outputs.
+        # At 96 kHz the server comes first; what the others get here fits beside it.
         on = {x[1]: x[2] for x in sw if x[1] in (8, 9, 10, 11)}
         lit = [on.get(8 + i, 0) for i in range(4) if on.get(8 + i, 0) & 0x20]
-        streams = [e for e in CFG[new][0] if e[:6] == SERV]
-        off = [x for x in sw if 8 <= x[1] < 8 + len(streams) and not x[2] & 0x20]
+        streams = CFG[new][0]
+        # The slots that the new one uses: the server from the first on, others from the last down.
+        off = [x for x in sw if on.get(x[1], 0) & 0x20 and not x[2] & 0x20]
         ok = sw and date + lo <= sw[0][0] and bool(off) == cut and (cut or sw[-1][0] < date + gap - 1) \
             and lit == [0x20 | struct.unpack_from('<H', e, 18)[0] for e in streams]
         delay = [x[2] for x in w if x[1] == 2]
-        name = '96 kHz, switch %08x to %08x: %s, streams of the server on, delay 160' % (old, new, 'emission cut first' if cut else 'written in the gap')
+        name = '96 kHz, switch %08x to %08x: %s, every stream on, delay 160' % (old, new, 'emission cut first' if cut else 'written in the gap')
         yield name, ok and delay[-1] == 160, (sw and (sw[0][0] - date, sw[-1][0] - date), off[:2], lit)
 
 

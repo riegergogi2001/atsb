@@ -1,5 +1,6 @@
 # Copyright (c) 2026 Rieger Gergő and the ATSB contributors
-"""One quiet line below the header when there is something new. It opens nothing by itself, and it can be put away until the next start.
+"""One quiet line below the header when there is something new. It can be put away until the next start,
+unless this program has to be updated before it writes again.
 
 It takes its room from the drawing, so the rows and the button below stay where they are."""
 from __future__ import annotations
@@ -55,10 +56,11 @@ class UpdateNotice(QWidget):
         self.setSizePolicy(QSizePolicy.Preferred, QSizePolicy.Fixed)
         self.hide()
 
-    def show_found(self, found: Found) -> None:
-        """Name what is new, unless the user put the line away."""
+    def show_found(self, found: Found, required: bool) -> None:
+        """Name what is new, unless the user put the line away. `required`: it stays."""
         self.words.set(summary(found))
-        self.setVisible(bool(summary(found)) and not self._put_away)
+        self.later.setVisible(not required)
+        self.setVisible(bool(summary(found)) and (required or not self._put_away))
 
     def _away(self) -> None:
         self._put_away = True

@@ -21,7 +21,8 @@ def signed(v):
     return v - (1 << 24) if v >> 23 else v
 
 
-def check(d, fed):
+def check(d, fed, steps=rates.STEPS):
+    """`fed`: the server plays on lines 9 to 12, in STEPS; else `steps` are those of the scenario."""
     path, res = os.path.join(d, 'aes.txt'), []
     try:
         cycles, mirrored = aes3.wires(path, 5)
@@ -49,7 +50,7 @@ def check(d, fed):
                 wrong.append((p, k, r, real))
             if p == 0 and (not order or order[-1] != r):
                 order.append(r)
-    want = [48000] + [s[0] for s in (STEPS if fed else rates.STEPS)]
+    want = [48000] + [s[0] for s in (STEPS if fed else steps)]
     want = [r for i, r in enumerate(want) if not i or r != want[i - 1]]
     res.append(('rate in the channel status: %s, that of the frames' % order, not wrong and (order == want or not fed and order == [48000]), wrong[:3]))
     lines = [[f[2 + s].pcm for f in whole[p]] for p in (0, 1) for s in (0, 1)]

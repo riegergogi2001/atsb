@@ -1,8 +1,8 @@
-# The first test of 0.3.1 on an S32
+# The first test of 0.3.2 on an S32
 
 Copyright (c) 2026 S32 AoIP port contributors, Rieger Gergő and the OpenStagebox contributors.
 
-For the author of the port, who has the box. The short list; every step with commands and numbers is in the [test plan for agents](agent-test-plan.md), under the same number. Nothing of 0.3.1 has been on
+For the author of the port, who has the box. The short list; every step with commands and numbers is in the [test plan for agents](agent-test-plan.md), under the same number. Nothing of 0.3 has been on
 an S32 yet: it is simulated and tested on the computer.
 
 **Which version:** the numbers below are for the AoIP version alone, the simplest case: begin with it. Then the combined one, test 10.
@@ -12,7 +12,7 @@ an S32 yet: it is simulated and tested on the computer.
 
 | | Do | Right if |
 |---|---|---|
-| 1 | Write the **gateware without port B** (`make images VERSION=aoip PORT_B=0`) and the new program, both of one build. Never one of them with an old other one | the console says `aoip regs ok`, `s` answers, the page says 0.3.1 |
+| 1 | Write the **gateware without port B** (`make images VERSION=aoip PORT_B=0`) and the new program, both of one build. Never one of them with an old other one | the console says `aoip regs ok`, `s` answers, the page says 0.3.2 |
 | 1a | With a voltmeter at inputs 1, 16, 17 and 32, before anything is connected to an input | 0 V. The voltage has never been measured on this box |
 | 2 | **Port A alone, as before:** 48 kHz, 96 kHz, back; your loopback on channel 2; then more channels; gain; LEDs | everything as with 0.2.0. If not, stop here: the rest rests on it |
 | 3 | With that gateware a cable into **port B**: `d` on the console | bits 21 to 19 of `status` say 6 (100 Mbit/s): the PHY of B is alive |
@@ -29,7 +29,7 @@ an S32 yet: it is simulated and tested on the computer.
 
 ## Port B
 
-Its pins in `../fpga/board.txt` come from the same source as those of port A, but no frame has ever gone through them. The outputs among them were driven low by 0.2.0, so to switch them on changes the level at
+Its pins in `../../fpga/board.txt` come from the same source as those of port A, but no frame has ever gone through them. The outputs among them were driven low by 0.2.0, so to switch them on changes the level at
 pins that were outputs already. If B gets no address: `crcb` in `GET /d` counts when frames come but cannot be read (receive pins swapped, or the sampling phase); if it stays 0 with a cable in and traffic on the network, nothing
 comes at all. If a computer in network B sees no frame of the box, the transmit pins are wrong. Go back to the gateware without port B then and send what you saw.
 

@@ -4,6 +4,10 @@ Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors.
 
 Its sources are those of the SD16, and so are its versions: [their changelog](../../behringer-sd16/soundgrid/CHANGELOG.md).
 
+## 1.5.0, test release, 2026-12-26
+
+**Simulated only, never run on a real SD8.** At 88.2 and 96 kHz all 8 inputs go to LV1 and to a recorder beside it. The recorder got no sound before.
+
 ## 1.4.0, 2026-12-26
 
 First version for the SD8. **Simulated only, never run on a real SD8.**

@@ -42,6 +42,7 @@ typedef struct {
     uint8_t tries;                       /* questions for the channel since the last audio */
     uint8_t pos, asked, single;          /* place in the multicast bundle; its record has been asked for; it is none that we can read */
     uint8_t nred, plain;                 /* the sender has the channel on two networks; the next request names A alone (enum rx_plain, rx_parts.h) */
+    uint8_t whole;                       /* its flow ended because it could not be changed: the next one it takes is one that need not be changed for it */
     char    bundle[6];                   /* the bundle that has the channel, empty: none */
     uint32_t next;                       /* time of the next question, ms */
 } rx_out_t;

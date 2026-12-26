@@ -10,7 +10,7 @@ import pytest
 from atsb.core.errors import ManagerError
 from atsb.updates import fetch, updater
 from atsb.updates.fetch import Address, Cancel
-from simulated_updates import cut, endless, files, headers, manifest, new, redirect, refused, server  # noqa: F401 - two are fixtures
+from simulated_updates import cut, endless, files, headers, manifest, new, redirect, redirect_to, refused, server  # noqa: F401 - two are fixtures
 
 # -- downloads -------------------------------------------------------------------------------------
 
@@ -159,3 +159,56 @@ def test_what_a_killed_download_left_goes_at_the_start(server, services, make_se
     os.utime(folder / "other.part", (old, old))
     make_services()
     assert sorted(p.name for p in folder.iterdir()) == [".download-new.part", "other.part"], "a second window may be downloading"
+
+
+# -- the one redirect ------------------------------------------------------------------------------
+
+@pytest.fixture
+def moved(server, monkeypatch):  # noqa: F811
+    """This computer stands for GitHub and for its download host: what `answer` sends away may come back here."""
+    monkeypatch.setattr(fetch, "MOVES", {"127.0.0.1": ("127.0.0.1",)})
+    return server.url
+
+
+def test_files_that_lie_on_the_download_host(server, services, new, moved):  # noqa: F811
+    server.publish(new)
+    for name in list(server.files):
+        server.files["real-" + name] = server.files[name]
+        server.answer[name] = redirect_to(f"{moved}real-{name}")
+    services.updates.check(Cancel())
+    assert services.updates.download_firmware(Cancel()) == 1
+    assert all(set(h) == {"Host", "Accept-Encoding"} for h in server.headers), "nothing is told to the other host either"
+
+
+def test_the_query_of_the_new_place_is_kept(server, moved):  # noqa: F811
+    server.answer["a.bit"] = redirect_to(f"{moved}b.bit?sig=1%2F2&x=y")
+    server.answer["b.bit?sig=1%2F2&x=y"] = lambda h: (headers(h, 2), h.wfile.write(b"ok"))
+    assert Address(server.url).read("a.bit", 10, Cancel()) == b"ok"
+
+
+@pytest.mark.parametrize("url", ["", "//", "/atsb/b.bit", "https://127.0.0.1/b.bit", "http://example.org/b.bit", "http://127.0.0.1.example.org/b.bit",
+                                 "http://me:word@127.0.0.1/b.bit", "ftp://127.0.0.1/b.bit", "http://[/b.bit"])
+def test_places_where_no_file_may_come_from(server, moved, url):  # noqa: F811
+    server.answer["a.bit"] = redirect_to(url)
+    refused(lambda: Address(server.url).read("a.bit", 10, Cancel()), "UPDATE_UNREACHABLE")
+    assert len(server.asked) == 1
+
+
+def test_only_one_redirect(server, moved):  # noqa: F811
+    server.answer["a.bit"] = redirect_to(f"{moved}b.bit")
+    server.answer["b.bit"] = redirect_to(f"{moved}c.bit")
+    server.files["c.bit"] = b"ok"
+    refused(lambda: Address(server.url).read("a.bit", 10, Cancel()), "UPDATE_UNREACHABLE")
+
+
+def test_a_changed_file_from_the_download_host(server, services, new, moved):  # noqa: F811
+    server.publish(new)
+    name = new[0]["path"]
+    server.files["real"] = new[1][:-1] + b"!"
+    server.answer[name] = redirect_to(f"{moved}real")
+    services.updates.check(Cancel())
+    refused(lambda: services.updates.download_firmware(Cancel()), "UPDATE_DAMAGED")
+
+
+def test_who_may_send_where():
+    assert fetch.MOVES == {"github.com": ("release-assets.githubusercontent.com", "objects.githubusercontent.com")}

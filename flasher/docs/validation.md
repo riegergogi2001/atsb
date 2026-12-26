@@ -1,7 +1,7 @@
 # Validation of ATSB Flasher
 
 ATSB Flasher is OpenStagebox Manager 0.9.0 under a new name, without its LV1 driver part.
-Under its new name it has written a real SD16 from the command line, see below; **its window has not written a real box yet**, neither that of 0.11.0 nor that of 0.12.0. The
+Under its new name it has written a real SD16 from the command line, see below; **its window has not written a real box yet**, neither that of 0.11.0 nor one since. The
 other hardware results were made with the Manager or with the development tool of OpenStagebox; the USB protocol and the write operations are the same code.
 
 | Mark | Meaning |
@@ -11,9 +11,9 @@ other hardware results were made with the Manager or with the development tool o
 | **Simulated** | test against a simulated stagebox, network or host |
 | **Pending** | not done |
 
-## ATSB Flasher 0.12.0
+## ATSB Flasher 0.12.1
 
-The two lines about the packaged macOS program and its signature are about the release 0.11.0. 0.12.0 has no signature of an Apple developer.
+The two lines about the packaged macOS program and its signature are about the release 0.11.0. 0.12.0 and 0.12.1 have no signature of an Apple developer.
 
 | Item | Status | Detail |
 |---|---|---|
@@ -25,7 +25,9 @@ The two lines about the packaged macOS program and its signature are about the r
 | Window with light and dark appearance, three sizes, keys, (i), liability text before the first write | **Simulated** | macOS. Looked at there as a real window, light and dark; not seen on Windows |
 | Images inside the program: only what a manifest pins, all of them, no file of a manufacturer; the same file added by the user is shown once | **Simulated** | small made-up files; the real ones: self-test of the packaged program |
 | Updates: signature (vectors of RFC 8032), changed, cut, too large and redirected downloads, older lists, file names, full disk, cancel, writes that come first | **Simulated** | a server on the same computer, plain HTTP. HTTPS was tried by hand with a certificate of our own: refused if unknown, also by a packaged macOS program; accepted if known, from source only |
-| Updates from a real server, with the real key and a public certificate; on Windows | **Pending** | there is no server and no key yet |
+| Updates from a real server, with the real key and a public certificate; on Windows | **Software** | the download code took the files of the release 0.12.0 from GitHub, on macOS 26.5: with the one redirect, size and SHA-256 checked. A second redirect and a missing file were refused. The first update from one released version to the next, and Windows: Pending |
+| The program replaces itself (Mac) | **Software** | two real builds on macOS 26.5 with Apple silicon, a list signed with the real key on this computer: one click in the window, 6 seconds, the new version opened; also from the command line. Made-up programs: one that does not start, a wrong version or identifier, a changed one, a folder without rights, an end that comes late. In /Applications, on an Intel Mac and from GitHub: Pending |
+| The program moves to Applications (Mac) | **Software** | made-up programs in made-up folders: an older, the same and a newer copy, another program, no rights, the mark of a download. The real program, started from a real download: Pending |
 | Packaged program, macOS | **Software** | release 0.11.0, build of 120420d with 5 images: its self-test on a copy with a simulated USB library, on macOS 26.5 with Apple silicon. No older macOS was tried |
 | Packaged program for an Intel Mac | **Software** | release 0.12.0: all tests and its self-test through Rosetta on Apple silicon, which offers no AVX. Every system function it cannot do without is in the SDK of macOS 15.2. Not started on a real Intel Mac |
 | macOS signature and notarization | **Software** | release 0.11.0: accepted by Apple, and by Gatekeeper on the build Mac for a copy marked as downloaded |

@@ -4,17 +4,17 @@ from __future__ import annotations
 
 import os
 
-# Address of the folder with the feed, for example "https://updates.example.org/atsb/". EMPTY: there is no server yet.
-ADDRESS = ""
+# The files of one release of the public repository. Its tag is always "updates", so that a release of something else never changes where to look.
+ADDRESS = "https://github.com/riegergogi2001/atsb/releases/download/updates/"
 
 # ############################################################################################################################
 # PUBLIC KEY OF THE FEED: 64 hexadecimal digits, printed by `scripts/make_feed.py --key FILE --public`.
-# EMPTY: the key was not made yet, and every feed is refused. The private key never comes near this repository.
-PUBLIC_KEY = ""
+# The private key never comes near this repository. Empty: every feed is refused.
+PUBLIC_KEY = "53184972f8294aed5380c63d5fd13bef66f3d946a64cc571ee269b48b6ce7017"
 # ############################################################################################################################
 
 # Serial of the update list that was the newest when this version was released: also a new installation refuses older ones. 0: there is none.
-MIN_SERIAL = 0
+MIN_SERIAL = 2
 
 VARIABLE = "ATSB_UPDATE_URL"        # another address, for the tests and for a trial. The key stays that of the program
 

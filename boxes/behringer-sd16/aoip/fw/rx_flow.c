@@ -138,6 +138,14 @@ static void end(rx_flow_t *p, unsigned why, uint32_t ms)
     retire(p, ms);
 }
 
+/* Flow `p` cannot be changed, by its sender or because nobody knows what the sender has: a new one for all of its outputs. None of them takes a place next in a running flow that would have
+ * to be changed for it: that one would end the same way, and two flows of one sender ended each other without end. */
+static void end_whole(rx_flow_t *p, uint32_t ms)
+{
+    for (rx_out_t *o = rx_out; o < rx_out + RX_CHANNELS; o++) if (rx_uses(o, p)) o->whole = 1;
+    end(p, 0, ms);
+}
+
 /* The slot of `p` for channel `id`: the one that has it, else one that nobody listens to; -1: full. */
 static int slot_for(const rx_flow_t *p, unsigned id)
 {
@@ -185,7 +193,10 @@ int rx_join(rx_out_t *o, const rx_flow_t *want, unsigned id, uint32_t ms)
 {
     int slot;
     rx_flow_t *p;
-    for (p = rx_flow; p < rx_flow + RX_FLOWS; p++) if (p->state && like(p, want) && (slot = slot_for(p, id)) >= 0) goto join;
+    int whole = o->whole;
+    o->whole = 0;
+    for (p = rx_flow; p < rx_flow + RX_FLOWS; p++)
+        if (p->state && like(p, want) && (slot = slot_for(p, id)) >= 0 && !(whole && !p->group && p->state != FLOW_NEW && p->id[slot] != id)) goto join;
     if (!(p = take_place(want, 0, ms))) return 0;
     if (!rx_two(p)) p->again += o->plain == PLAIN_REFUSED ? RETRY_MS : SOON_MS;
     slot = slot_for(p, id);
@@ -272,7 +283,7 @@ void rx_reply(const udp_in_t *in, uint32_t ms)
         else if (p->state == FLOW_ASKED) { look(p, ms); p->heard = ms; set_state(p, FLOW_ON, ms + FIRST_MS); }
     } else if (op == OP_CHANGE && p->state == FLOW_ON && p->changed == 2) {
         if (good) p->changed = 0;
-        else end(p, 0, ms);                              /* it cannot change a flow: a new one for all */
+        else end_whole(p, ms);                           /* it cannot change a flow: a new one for all */
     } else if (op == OP_STOP && p->state == FLOW_STOP) {
         p->done = 1;
         look(p, ms);
@@ -404,7 +415,7 @@ int rx_flow_tick(uint32_t ms)
     /* Changes and signs of life in turns. No change before the packets of a whole interval have been counted: see `twice`. */
     if (p->changed && news && ms - unlocked > 2 * ALIVE_MS) {
         p->next = ms + ALIVE_MS / 2;
-        if (!p->owned || p->twice || p->tries >= 4 * TRIES) { end(p, 0, ms); return 0; }
+        if (!p->owned || p->twice || p->tries >= 4 * TRIES) { end_whole(p, ms); return 0; }
         if (!(p->tries++ & 1)) {
             p->number = ++number; p->changed = 2;
             return send_request(p, OP_CHANGE, ms);

@@ -198,12 +198,22 @@ What they are: [using the SD16](user-guide.md#digital-outputs).
   link runs twice as fast. MCLK becomes 128 x Fs, from which the CS5368 finds double speed by itself. The CS4385 is
   told: three SPI writes by the FPGA (`rtl/mcu/dac_speed.v`), after each set-up by the original controller, while the
   analogue outputs are muted.
-- **One receiver.** Above 50 kHz the 16 inputs go to a single receiver; the audio streams to any other are refused in
-  the answer to `set_config` (`0x27`). Streams without channels, which carry the clock, still go to everyone. The
-  receiver is the LV1 server: the one that sends us a stream marked as coming from a server, else one whose stream is
-  not marked as going to a computer driver, else the one with the most channels, else the first (`fw/sg_config.c`).
+- **The LV1 server first, a recorder beside it as far as the line goes.** Above 50 kHz 16 inputs take up to 63 of the 100 Mb/s, so two
+  receivers of all of them do not fit. The server gets all of its audio, whatever its place in the list, and the streams without
+  channels, which carry the clock, go to everyone. What is left, up to 96 Mb/s in all and 4 streams, goes to the others in the order of the
+  list, whole streams only, and is sent after the audio of the server and the clock; the rest is refused in the answer to `set_config` (`0x27`). What the wire carries is counted, headers and
+  gaps too (`tx_begin` and `tx_take` in `fw/sg_config.c`). The server is the one that sends us a stream marked as coming from a server, else
+  one whose stream is not marked as going to a computer driver, else the one with the most channels, else the first.
+
+  | Inputs to a recorder at 96 kHz, beside LV1 with | 8 inputs (SD8) | 16 inputs, as 11 + 5 or 10 + 6 (SD16) |
+  |---|---|---|
+  | 8 samples a packet (LV1 network buffer 40, 56) | all 8 | a stream of 5 |
+  | 16 samples (80, 112) and 32 (160, 224) | all 8 | a stream of up to 11 |
+
+  These are for a recorder with 32 samples a packet, as the SoundGrid driver of a computer has it.
 - **LV1 may not show a refused stream.** At 48 kHz, with an earlier limit of 2 streams, the missing channels were simply
-  silent. A recorder next to the server therefore gets no sound at 96 kHz, by design.
+  silent. A recorder that asks an SD16 for more than fits gets the first stream and silence on the others: patch it 8 channels,
+  which come as one stream.
 - The outputs play 160 samples behind the clock, the same 1.7 ms as 80 samples at 48 kHz, and stay silent after a change of
   rate until the stream has settled, 3 s.
 
@@ -300,7 +310,7 @@ then, unless it is more than 8 cells from the seat or an ADC frame has been misr
   away, and gives up after 3 s with a line on the console. Simulated (`make test-top`, scenarios `rates` and `drift`). What
   the converters do with the one frame that is cut is Pending.
 - Above 50 kHz, when nothing marks the LV1 server and two receivers ask for the same number of channels, the first one
-  listed gets the audio.
+  listed comes first.
 - From the change of rate until "normal operation" the inputs are digital silence (`adc_quiet` in `rtl/soc.v`): the ADCs give anything in the wrong
   speed, up to full scale. They stop at once, without a fade, and come back in 512 samples. A change of the clock role alone leaves them on.
 - At a change of rate the clock moves first and the new configuration follows. What arrives in between belongs to the

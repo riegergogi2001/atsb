@@ -14,6 +14,11 @@ def shown_purpose(choice: Choice) -> str:
     return purpose[:1].upper() + purpose[1:]
 
 
+def missing(choice: Choice) -> str:
+    """What to do about a file that is not here, empty if it is. The original firmware belongs to its maker and is never part of the program."""
+    return "" if choice.ready else "Download from official site" if choice.is_original else "Not included"
+
+
 def firmware_info(choice: Choice, versions: tuple[Choice, ...], level: str, model: str, record: dict | None) -> Info:
     """`versions`: all of this firmware, newest first. `record`: what this computer wrote last to the box."""
     facts = [("Tested on", f"real {model}" if level == PROVEN else "not yet proven")] if choice.version else []

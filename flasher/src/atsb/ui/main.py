@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -14,7 +15,7 @@ from ..core.errors import NOTHING_CHANGED, ManagerError
 from ..diagnostics import log as logs
 from ..operations.choices import Choice
 from ..operations.services import Services
-from ..platform import system
+from ..platform import self_replace, system
 from ..platform.paths import DataPaths, asset, licence
 from . import theme
 from .add_firmware import AddFirmwarePage
@@ -27,10 +28,11 @@ from .header import FIRMWARE, LIVE
 from .home import HomePage
 from .journal import Journal
 from .mac_page import MacPage
+from .move_window import move_offered
 from .one_click import OneClick, State
 from .operation import OperationPage
 from .terms_window import TermsWindow
-from .update_control import UpdateControl
+from .update_control import Doing, UpdateControl
 from .updates_page import UpdatesPage
 from .worker import Worker
 
@@ -90,7 +92,10 @@ class MainWindow(QMainWindow):
         self.mac.closed.connect(self.open_home)
         self.home.mac_wanted.connect(self.open_mac)
         self.home.notice.opened.connect(self.open_updates)
-        self.updates.changed.connect(lambda: self.home.notice.show_found(self.updates.found))
+        self.updates.changed.connect(self._updates_changed)
+        self.updates.prepared.connect(self._replace_program)
+        self.home.choices.update_wanted.connect(self.open_updates)
+        self._told_to_update = False                # the page opened by itself since the start
         self.updates.adopting.connect(self.home.stay)
         self.updates.adopted.connect(self._firmware_downloaded)
         self.add_firmware.added.connect(self._firmware_added)
@@ -272,6 +277,23 @@ class MainWindow(QMainWindow):
         self.news.open()
         self.pages.setCurrentWidget(self.news)
 
+    def _updates_changed(self) -> None:
+        """Show what is new. Once after the start the page opens by itself if this program has to be updated, never over another page."""
+        required = bool(self.updates.u.required)
+        self.home.notice.show_found(self.updates.found, required)
+        if required and not self._told_to_update and self.updates.doing is Doing.NOTHING and self.updates.checked and not self._writes():
+            self._told_to_update = True
+            self.home.redraw()
+            if self.pages.currentWidget() is self.home:
+                self.open_updates()
+
+    def _replace_program(self, prepared: self_replace.Prepared) -> None:
+        """End this program, so that the new one takes its place and opens. Never while a stagebox is written."""
+        if self._writes():
+            return                                  # the button is still there
+        self_replace.swap_after(os.getpid(), prepared)
+        self.close()
+
     def check_for_updates(self) -> None:
         self.open_updates()
         self.updates.check()
@@ -401,6 +423,8 @@ def run_gui(data_dir: str | None) -> int:
     def crash(kind, value, trace):
         log.critical("unhandled error", exc_info=(kind, value, trace))
     sys.excepthook = crash
+    if move_offered(services):
+        return 0
     window = MainWindow(services, log_file)
     window.show()
     return app.exec()

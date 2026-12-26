@@ -1,0 +1,51 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd16-aoip-0.3.2",
+  "name": "ATSB for AoIP",
+  "version": "0.3.2",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "note": "Not on a real SD16 yet",
+  "facts": {
+    "Sample rate": "96 kHz tested",
+    "Redundancy": "yes, ports A and B",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd16",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd16-aoip-0.3.2.bit",
+  "size": 592927,
+  "sha256": "b2b5c26bb2d0ac036b15463f32d7e022716a764d2b140b6c56bd9dcf36469efe",
+  "payload_sha256": "4d05c92fb3cb4a43e308bff02a93c3d7bcc22a6f8c41c8e10dd1f83033e7fedd",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "34819db",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "The folder of this file, commit 34819db.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "0.3.2 is 0.3.1 with one change in the program, for senders that refuse to change a running stream; the gateware is the same. Built with every check of the build passed, 290 pages, 0.502 ns to spare at 100 MHz. The tests of the program pass, 1,950 random scenes of the receive side on three boxes, and program and gateware together. Not written to an SD16 yet; 0.3.1 ran on one with both networks at 96 kHz.",
+  "limitations": [
+    "Not on a real SD16 yet. 0.3.1 is the way back.",
+    "Redundancy was tested with our own software only, not with a genuine redundant device.",
+    "Inputs with sound, gain and 48 V were not tried on a real unit.",
+    "It may not lock to a clock leader whose timing is unsteady, such as a computer behind a USB network adapter; the outputs then stay silent.",
+    "Port B needs 100 Mbit/s. After a cable is back, wait until the outputs say A and B before pulling the other one.",
+    "Not for live use. Without a password: whoever is on the network can switch on 48 V with a browser."
+  ]
+}

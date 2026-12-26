@@ -71,6 +71,7 @@ Makefile.
 import os, struct, subprocess, sys, zlib
 import aes_lines
 import rates
+import recorder
 import resume
 import role
 import web
@@ -118,6 +119,7 @@ SCENARIOS = {
     'ionic-9-16': ('-DSEL_POS=1', 'IONIC', 0x3b),
     'resume': ('-DSEL_POS=0 -DTAIL_NS=3000000 -DSERVER', 'IONIC', 0x3b),
     'aes': ('-DSEL_POS=0 -DTAIL_NS=3000000 -DSERVER -DSRV0=10 -DSRV1=2', 'IONIC', 0x3b),
+    'recorder': ('-DSEL_POS=0 -DTAIL_NS=3000000 -DSERVER', 'IONIC', 0x3b),
     'rates': ('-DSEL_POS=0 -DTAIL_NS=3000000 -DSERVER -DLOCK_CELLS=24\'hff0804', 'IONIC', 0x3b),
 }
 SCENARIOS.update({sc: (d, 'IONIC', 0x3a if sc == 'ports-safe' else 0x3b) for sc, d in ports.DEFINES.items()})
@@ -265,14 +267,15 @@ def switch_frames(mac):
 def check_stamps(sc, frames, stamps, mac):
     """Word 0 of the beacons and t3 of the synchronisation replies: master counter when the frame leaves (written by
     eth_txq at the start of the preamble, taken by the bench at the delimiter, 0.64 us later).
-    An audio packet leaves once its last sample is taken, and before the next one of its stream is due."""
+    An audio packet leaves once its last sample is taken, and before the next one of its stream is due. Only the audio of a recorder beside
+    the server, which is sent last, may wait for that one too: the transmit buffer keeps it for 96 samples at least."""
     errors, res, late = [], {'beacon': [], 'op 3': []}, []
     for f, mt in zip(frames, stamps):
         if f[6:12] != mac:
             continue
         if f[12:14] == SG and f[20:25] == b'\x01\x00\x01\x00\x00':
             date, fpp = struct.unpack_from('<IH', f, 40)
-            late.append((((mt - date) & 0xffffffff) - (fpp - 1), fpp))
+            late.append((((mt - date) & 0xffffffff) - (fpp - 1), 2 * fpp if f[:6] == recorder.REC and len(f) > 64 else fpp))
         elif f[12:16] == TAG and f[16:18] == SG and f[18 + 10] == 0x01 and f[18 + 6] == 9:
             res['beacon'].append((struct.unpack_from('<I', f, 40)[0], mt))
         elif f[12:14] == SG and f[14 + 10] == 0x03 and f[14 + 6] == 9:
@@ -444,8 +447,10 @@ STREAMING = {'config-switch': (switch_frames, check_switch, 2), 'restart': (rest
              'role': (lambda mac: role.frames(mac, hdr, cfg_body, announce_us(mac), SERV, C1, PAUSE, sync_requests(mac)), role.check, 1),
              'web': (lambda mac: web.frames(mac, DNA, switch_frames, PAUSE, GRID), check_switch, 2),
              'rates': (lambda mac: rates.frames(mac, hdr, cfg_body, PAUSE, sync_requests(mac)), rates.check_streams, 3),
-             'aes': (lambda mac: rates.frames(mac, hdr, cfg_body, PAUSE, sync_requests(mac), aes_lines.STEPS, aes_lines.RX),
+             'aes': (lambda mac: rates.frames(mac, hdr, cfg_body, PAUSE, sync_requests(mac), aes_lines.STEPS, aes_lines.RX, settle=100),
                      lambda got, mac: rates.check_streams(got, mac, aes_lines.STEPS, aes_lines.RX), 4),
+             'recorder': (lambda mac: rates.frames(mac, hdr, cfg_body, PAUSE, sync_requests(mac), recorder.STEPS, settle=150),
+                          lambda got, mac: rates.check_streams(got, mac, recorder.STEPS), 5),
              'resume': (lambda mac: resume.frames(mac, hdr, cfg_body, announce_us(mac), output_levels(mac), sync_requests(mac), PAUSE, SERVER), resume.check, 1)}
 
 
@@ -481,7 +486,7 @@ def check_preamps(d, sc):
     lines = open(os.path.join(d, 'pre.txt')).read().split('\n')
     slats, enables, soen_n, relays, unsafe = lines[0].split()
     # Digital levels in use, 8192 = 0 dB: the 16 inputs; then of the 12 outputs, 0 as long as no stream has settled
-    levels, trims, outs = [int(x) for x in lines[1].split()], [8192] * 16, [8192 if sc in ('rates', 'aes') else 0] * 12
+    levels, trims, outs = [int(x) for x in lines[1].split()], [8192] * 16, [8192 if sc in ('rates', 'aes', 'recorder') else 0] * 12
     # So +18 and +24 dBu are only seen here in `resume`; that they are asked for right is a matter of test_tunnel.py.
     works = sc in ('ionic', 'ionic-9-16', 'web-far', 'setup', 'late-1-8', 'late-9-16', 'bumped')
     if sc == 'resume':
@@ -522,7 +527,7 @@ def check_preamps(d, sc):
 # resynchronisation: 0.8 + 0.5 cells either way at 48 kHz, 1.5 + 0.5 at 96 kHz.
 SEATED = range(126, 131)
 SEATED_FAST = range(125, 133)
-FAST = {'rates': (1,), 'aes': (1, 2)}        # openings at 88.2 or 96 kHz, in STEPS of rates.py and aes_lines.py
+FAST = {'rates': (1,), 'aes': (1, 2), 'recorder': (1, 2, 3)}        # openings at 88.2 or 96 kHz, in STEPS of rates.py, aes_lines.py and recorder.py
 
 
 def check_run(d, sc):
@@ -614,7 +619,7 @@ def check(d, sc, bench):
         if sc == 'restart':
             errors += check_silent_restart(d, [bytes.fromhex(l)[:-4] for l in open(os.path.join(d, 'tx.txt')).read().split()])
         if os.environ.get('AES_PINS') != '0':
-            errors += aes_lines.check(d, sc == 'aes')
+            errors += aes_lines.check(d, sc == 'aes', recorder.STEPS if sc == 'recorder' else rates.STEPS)
         if sc == 'web':
             date, told = next((struct.unpack_from('<I', f, 40)[0], t) for f, t in zip(got, stamps)
                               if f[24:26] == b'\x1c\x82' and f[28:36] == struct.pack('<Q', 5))

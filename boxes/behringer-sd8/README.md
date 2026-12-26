@@ -4,8 +4,8 @@
 
 Three firmwares exist for it:
 
-- **[ATSB for SoundGrid](soundgrid/README.md) 1.4.0**, the first choice in ATSB Flasher: up to 96 kHz, two ports. Simulated only: the [test list](docs/test-list.md) says what a real SD8 has to show.
-- **[ATSB for AoIP](aoip/README.md) 0.3.1**, compatible with Dante, two networks: in development. Simulated only, the same test list.
+- **[ATSB for SoundGrid](soundgrid/README.md) 1.5.0**, the first choice in ATSB Flasher: up to 96 kHz, two ports. Simulated only: the [test list](docs/test-list.md) says what a real SD8 has to show.
+- **[ATSB for AoIP](aoip/README.md) 0.3.2**, compatible with Dante, two networks: in development. Simulated only, the same test list.
 - **OpenStagebox 1.1.1**, shown as **SoundGrid 48 kHz**: proven on a real SD8.
 
 The rest of this page is about the last one. The sources, the image and the driver for Waves LV1 are in

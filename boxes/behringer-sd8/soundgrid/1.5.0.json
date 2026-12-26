@@ -1,0 +1,48 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd8-soundgrid-1.5.0",
+  "name": "ATSB for SoundGrid",
+  "version": "1.5.0",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "note": "Never run on a real SD8",
+  "facts": {
+    "Sample rate": "up to 96 kHz",
+    "Redundancy": "port A + B",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd8",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd8-soundgrid-1.5.0.bit",
+  "size": 555047,
+  "sha256": "b7493b6acc913cad4144d4c8c369b444782e754d6f1bf787fc559a2ec2637aad",
+  "payload_sha256": "2175db001e5a03860021bd58a18b5daffc983a19ccfdb2d75e251af7b9451f7e",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "487db6d",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
+  "source": "boxes/behringer-sd16/soundgrid of this repository, built for the SD8: the README beside this file.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
+  "validation": "Never written to an SD8. Built with every check of the build passed, 271 pages, 0.513 ns to spare at 100 MHz; the gateware is that of 1.4.0. Simulated: the control plane against its reference, the complete system with LV1 and a recorder at 96, 88.2 and 48 kHz, every sample of both on a line that is as full as it gets. Gain, 48 V and safe mode of 8 inputs in the complete simulated system, as for 1.4.0. Version 1.4.0 of the same sources runs on a real SD16.",
+  "limitations": [
+    "Never run on a real SD8. That each gain and each 48 V reaches its own input is not proven: measure it before anything is connected.",
+    "Not for live use.",
+    "LV1 shows 16 inputs; 9 to 16 are silent."
+  ]
+}

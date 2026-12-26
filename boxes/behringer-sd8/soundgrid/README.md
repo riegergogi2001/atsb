@@ -10,7 +10,7 @@
 > 4. **Outputs can jump to full scale** when a clock or a bit goes wrong. No loudspeaker and no earphones during tests.
 > 5. **Only an SD8 revision A, and only an image with `sd8` in its name.** An SD16 has the same FPGA, and a bare image does not say which box it is for.
 
-The [SoundGrid firmware of the SD16](../../behringer-sd16/soundgrid/README.md) 1.4.0, built for the SD8. Both boxes have the same main board, so everything but the
+The [SoundGrid firmware of the SD16](../../behringer-sd16/soundgrid/README.md) 1.5.0, built for the SD8. Both boxes have the same main board, so everything but the
 number of inputs is the same, and what the documents there say holds here too.
 
 | | |

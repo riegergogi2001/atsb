@@ -1,0 +1,50 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd8-aoip-0.3.2",
+  "name": "ATSB for AoIP",
+  "version": "0.3.2",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "note": "In development, never on a real SD8. Port B is the secondary network",
+  "facts": {
+    "Sample rate": "up to 96 kHz, simulated",
+    "Redundancy": "yes, ports A and B",
+    "Live use": "not recommended yet"
+  },
+  "level": "simulated",
+  "device": "behringer-sd8",
+  "revisions": [
+    "A"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "xilinx-bit",
+  "backend": "sdx-usb-hid",
+  "path": "behringer-sd8-aoip-0.3.2.bit",
+  "size": 592927,
+  "sha256": "42e4c90bbf7daa938b607816cf7a7ad2cd195138cff0fa71056019253033854e",
+  "payload_sha256": "b912faa53c148e2549fb51ef05c8828953287a9b2eaaf12d1817b95cf82b643c",
+  "minimum_manager_version": "0.10.0",
+  "build": {
+    "name": "top",
+    "commit": "34819db",
+    "date": "2026-12-26"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "boxes/behringer-sd16/aoip, built for the SD8 with BOX=sd8, commit 34819db; what is special to the SD8 is in the folder of this file.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "0.3.2 is 0.3.1 with one change in the program, for senders that refuse to change a running stream; the gateware is the same. Built with every check of the build passed, 290 pages, 0.528 ns to spare at 100 MHz. The tests of the program pass, 1,950 random scenes of the receive side on three boxes, and program and gateware together. Never written to an SD8.",
+  "limitations": [
+    "Never on a real SD8. Which input gets 48 V has to be measured on all 8 inputs before anything is connected to one: test list, part A.",
+    "Redundancy was tried on the SD16 only, with our own software as the sender.",
+    "It may not lock to a clock leader whose timing is unsteady; the outputs then stay silent.",
+    "Only for an SD8 revision A. An SD16 has the same FPGA, so the image itself does not tell them apart.",
+    "Not for live use. Without a password: whoever is on the network can switch on 48 V with a browser."
+  ]
+}

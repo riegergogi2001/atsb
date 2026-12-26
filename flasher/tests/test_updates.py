@@ -1,12 +1,14 @@
 # Copyright (c) 2026 Rieger Gergő and the ATSB contributors
 """Updates without the window: the whole way, the program itself and the command. Against a server on this computer."""
 import os
+import re
 import socket
+from pathlib import Path
 
 import pytest
 
 from atsb import __version__, cli
-from atsb.updates import config, updater
+from atsb.updates import config, ed25519, updater
 from atsb.updates.fetch import Cancel
 from simulated_updates import files, ids, new, program, refused, server  # noqa: F401 - two are fixtures
 
@@ -36,8 +38,15 @@ def test_nothing_is_said_about_who_asks(server, services, new):  # noqa: F811
     assert all(set(h) == {"Host", "Accept-Encoding"} for h in server.headers)
 
 
+def test_the_address_of_the_released_program():
+    """Read from the file, because the tests take both away: the release "updates" of the public repository, and a whole key."""
+    text = Path(config.__file__).read_text("utf-8")
+    assert 'ADDRESS = "https://github.com/riegergogi2001/atsb/releases/download/updates/"' in text
+    key = bytes.fromhex(re.search(r'PUBLIC_KEY = "([0-9a-f]{64})"', text)[1])
+    assert ed25519.decode(key) is not None
+
+
 def test_without_an_address_nobody_is_contacted(services, monkeypatch, capsys):
-    monkeypatch.delenv(config.VARIABLE, raising=False)
     monkeypatch.setattr(socket, "create_connection", lambda *a, **k: pytest.fail("contacted"))
     assert config.ADDRESS == "" and config.PUBLIC_KEY == "" and not services.updates.enabled
     refused(lambda: services.updates.check(Cancel()), "UPDATE_UNREACHABLE")

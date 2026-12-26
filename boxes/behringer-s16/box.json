@@ -9,6 +9,7 @@
   "revisions": [],
   "controller_versions": [],
   "limitations": [
-    "Planned. Hardware identifiers and programming method are unknown."
+    "Planned: no firmware, and ATSB Flasher cannot write an S16.",
+    "Two revisions with different FPGAs. USB identifiers are known from the official update only; pins and preamps are unknown."
   ]
 }

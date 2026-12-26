@@ -35,7 +35,7 @@ programs. It makes nothing simpler or safer, so it is left.
 
 ## Port B
 
-Its pins in `../fpga/board.txt` have never carried a frame in this port. The gateware has a parameter `PORT_B`, 0 unless `make synth PORT_B=1` is asked for. With 0 its transmitter stays low, as in
+Its pins in `../../fpga/board.txt` have never carried a frame in this port. The gateware has a parameter `PORT_B`, 0 unless `make synth PORT_B=1` is asked for. With 0 its transmitter stays low, as in
 0.2.0, and the program is told that there is no cable.
 
 ## Risks

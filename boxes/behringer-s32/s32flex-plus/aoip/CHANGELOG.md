@@ -2,6 +2,10 @@
 
 Copyright (c) 2026 S32 AoIP port contributors.
 
+## 0.3.2
+
+Not on an S32 yet. The fix of the SD16 0.3.2: a sender that refuses to change a running flow plays on after another patch.
+
 ## 0.3.1
 
 Not on an S32 yet. What to test: [docs/hardware-test.md](docs/hardware-test.md).

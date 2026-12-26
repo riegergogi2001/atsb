@@ -5,6 +5,14 @@ Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors.
 The port of the SD8 firmware of OpenStagebox began on its commit `2a363a0`. "Simulated only" means never looked at on a real
 SD16. What was seen there, and with which version: [validation](docs/validation.md).
 
+## 1.5.0, test release, 2026-12-26
+
+Simulated, not on a box yet. The gateware is that of 1.4.0.
+
+- **A recorder beside LV1 at 88.2 and 96 kHz.** It got no sound; now it gets the streams that still fit on the line. LV1 always comes first, gets
+  all of its inputs, and never waits for a packet of the recorder. An SD8 sends all 8 inputs to both. An SD16 sends 16 to LV1 and one stream of up to 11 to the recorder, or of 5 when LV1
+  runs with a network buffer of 40 or 56: [what fits](docs/architecture.md#882-and-96-khz).
+
 ## 1.4.0, 2026-12-25
 
 Runs on one real SD16 with LV1 at 96 kHz, and changes there between ports A and B. What is new below was seen in the simulation only.

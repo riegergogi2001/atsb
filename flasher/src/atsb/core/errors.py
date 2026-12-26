@@ -152,6 +152,21 @@ CATALOG: dict[str, _Entry] = {
         "The file could not be written to the data folder.",
         "Free disk space or check the permissions of the data folder, then try again.",
     ),
+    "NOT_MOVED": _Entry(
+        "ATSB Flasher could not be moved",
+        "It still works from where it is, but it cannot update itself there.",
+        "Move it to Applications in the Finder, then open it from there.",
+    ),
+    "UPDATE_NOT_INSTALLED": _Entry(
+        "The update could not be installed",
+        "The new version could not take the place of this one. This version still works as before.",
+        "Show the downloaded file, open it, and move the new ATSB Flasher to the place of the old one yourself.",
+    ),
+    "PROGRAM_OUTDATED": _Entry(
+        "Update ATSB Flasher first",
+        "A newer ATSB Flasher is available. This version no longer writes ATSB firmware.",
+        "Download the new version: Help > Check for updates. The original firmware can still be written.",
+    ),
     "DOWNLOAD_DAMAGED": _Entry(
         "The downloaded firmware file is missing or was changed",
         "A downloaded firmware file no longer matches its manifest.",

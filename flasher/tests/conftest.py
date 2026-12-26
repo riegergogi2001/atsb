@@ -152,6 +152,16 @@ def no_real_network(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def no_update_address(monkeypatch):
+    """The address, the key and the serial of the released program are not those of the tests: a window would look for updates at its start."""
+    from atsb.updates import config
+    monkeypatch.delenv(config.VARIABLE, raising=False)
+    monkeypatch.setattr(config, "ADDRESS", "")
+    monkeypatch.setattr(config, "PUBLIC_KEY", "")
+    monkeypatch.setattr(config, "MIN_SERIAL", 0)            # it grows with every release; the lists of the tests begin at 1
+
+
+@pytest.fixture(autouse=True)
 def no_real_usb(monkeypatch):
     """No test may see a stagebox that is connected to the computer that runs it."""
     def refuse(*_):

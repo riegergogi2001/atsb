@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pytest
 
@@ -6,9 +7,11 @@ from conftest import SD8_MANIFEST, placeholder_bit
 from firmware_files import choices_for
 
 from atsb.core.errors import CATALOG, ManagerError
+from atsb.core.fsutil import sha256_bytes
 from atsb.devices.base import RawDevice, identify
+from atsb.flashing.backends import sdx_protocol
 from atsb.packages.manifest import ManifestError, validate_manifest, version_key
-from atsb.operations.choices import add_file
+from atsb.operations.choices import add_file, first_version, versions_for
 from atsb.operations.firmware import is_downgrade
 from atsb.packages.registry import Registry
 from atsb.platform.paths import SOURCE
@@ -85,6 +88,40 @@ def test_newest_compatible_package_is_selected(resource_copy, monkeypatch):
             d | {"id": version, "version": version, "minimum_manager_version": minimum, "revisions": revs}))
     r = Registry(resource_copy)
     assert r.firmware_for(identify(raw(), r.devices)).version == "1.1.10"
+
+
+def test_a_proven_version_comes_before_a_newer_test_version(resource_copy, make_services):
+    """In the window and on the command line. Without a proven one, the newest."""
+    path = resource_copy / SD8_MANIFEST
+    d = json.loads(path.read_text())
+    image = placeholder_bit(b"\x5a\xa5" * 128)
+    (path.parent / "newer.bit").write_bytes(image)
+    newer = d | {"id": "newer", "version": "9.0.0", "path": "newer.bit", "size": len(image), "sha256": sha256_bytes(image),
+                 "payload_sha256": sha256_bytes(sdx_protocol.strip_bit_header(image))}
+    for level, shown in (("simulated", d["version"]), ("proven", "9.0.0")):
+        (path.parent / "9.0.0.json").write_text(json.dumps(newer | {"level": level}))
+        s = make_services(resource_copy)
+        device = identify(raw(), s.registry.devices)
+        versions = next(v for v in versions_for(s, device.definition) if v[0].name == d["name"])
+        assert [v.version for v in versions][:2] == ["9.0.0", d["version"]], "the list stays newest first"
+        for unit in (device, None):
+            assert first_version(versions, s.registry, device.definition, unit).version == shown
+        main = device.definition.firmware_choices[0]["name"]
+        if d["name"] == main:
+            assert s.registry.firmware_for(device).version == shown
+    path.write_text(json.dumps(d | {"level": "simulated"}))
+    (path.parent / "9.0.0.json").write_text(json.dumps(newer | {"level": "simulated"}))
+    s = make_services(resource_copy)
+    versions = next(v for v in versions_for(s, device.definition) if v[0].name == d["name"])
+    assert first_version(versions, s.registry, device.definition, device).version == "9.0.0"
+
+
+def test_the_first_choice_of_each_box():
+    """Of the real manifests: what somebody gets who only connects the box and clicks."""
+    r = Registry(Path(__file__).resolve().parents[2])
+    unit = identify(raw("SD16 03.00"), r.devices)
+    proven = [p.version for p in r.firmware if p.device == "behringer-sd16" and p.name == "ATSB for SoundGrid" and p.data["level"] == "proven"]
+    assert r.firmware_for(unit).version == max(proven, key=version_key)
 
 
 def test_corrupted_resources_are_refused(resource_copy):

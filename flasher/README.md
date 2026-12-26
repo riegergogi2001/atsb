@@ -78,7 +78,7 @@ QT_SCALE_FACTOR=2 ATSB_SHOTS=../docs/images .venv/bin/python -m pytest -q tests/
 | `operations/` | install and restore: `prepare()` changes nothing, `run()` executes. `choices.py`: the firmwares of a box; `package_maker.py`: takes a file into the local packages |
 | `core/`, `platform/`, `diagnostics/` | errors, state, paths, logs, report; `platform/networks.py`: the networks of this computer; `core/terms.py`: the liability text, read from `DISCLAIMER.md` |
 | `live/` | the running boxes, read only. `source.py`: what the page shows, and the interface for one more protocol; `web_api.py`: the two requests and the checks of every answer; `web_source.py`: finds and follows the boxes; `words.py`: from values to words |
-| `updates/` | [new versions over the network](../docs/updates.md). `config.py`: address and public key, both empty for now; `ed25519.py`: checks a signature; `feed.py`: the signed list; `fetch.py`: the only downloads; `updater.py`: what is new, and what may join the list |
+| `updates/` | [new versions over the network](../docs/updates.md). `config.py`: address and public key; `ed25519.py`: checks a signature; `feed.py`: the signed list; `fetch.py`: the only downloads; `updater.py`: what is new, and what may join the list |
 | `ui/`, `cli.py` | two front ends over the same operations; see below |
 
 **An image only reaches the model it was made for.** The SD8 and the SD16 have the same USB identifiers and the same
@@ -101,10 +101,10 @@ What it does not do, on purpose:
 - load or run code from a package: only its manifest and one image are read;
 - write an unknown box, revision or controller version, or offer a way to force it;
 - guess a model, take a box definition from the data folder, or raise a level because a local file says so;
-- replace itself, or send anything about the computer or its user.
+- send anything about the computer or its user.
 
-It downloads only [updates](../docs/updates.md), and only from the one address in `updates/config.py`. That address is empty for now: without one, the program
-contacts no server and shows no update controls. The live side talks to the stageboxes in the local network only.
+It downloads only [updates](../docs/updates.md), and only from the one address in `updates/config.py`. It is a release of the public repository, and GitHub hands the
+files out from a host of its own. The live side talks to the stageboxes in the local network only.
 
 ## The window
 

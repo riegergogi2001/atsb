@@ -20,11 +20,6 @@ $(B)/rx/%: tests/%.c $(RX_DEP)
 test-rx: $(B)/rx/test_rx
 	$< $(RXSEEDS)
 
-## make known-fault-refused   the known fault of 0.3.1 (README, "Known faults"): with BOX=s32 random scene 276 ends with flows that end each other. Not part of `make test`; fails once the fault is mended, and goes then
-known-fault-refused: $(B)/rx/test_rx
-	@! $< 1 276 > $(B)/rx/known.txt 2>&1 && grep 'seed 276' $(B)/rx/known.txt
-.PHONY: known-fault-refused
-
 test-rx-two: $(B)/rx/test_rx_two
 	$< $(RXSEEDS)
 

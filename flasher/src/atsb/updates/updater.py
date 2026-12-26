@@ -127,13 +127,22 @@ class Updates:
         log.info("update list %d accepted", feed.serial)
         return self.found()
 
+    @property
+    def required(self) -> Program | None:
+        """A newer ATSB Flasher for this computer. In this early stage every version mends something, so an older program writes no
+        firmware of ours any more. None as long as no accepted feed names one: without a network the program works as before."""
+        program = self._newer_program()
+        return program if program and platform_name() in program.files else None
+
+    def _newer_program(self) -> Program | None:
+        program = self._feed.program if self._feed else None
+        return program if program and version_key(program.version) > version_key(__version__) else None
+
     def found(self) -> Found:
         """By the last accepted feed, without asking anybody."""
         if not self._feed:
             return Found()
-        program = self._feed.program
-        if program and version_key(program.version) <= version_key(__version__):
-            program = None
+        program = self._newer_program()
         # One that was taken and has lost its file is offered again, but not with other content while the program runs.
         taken = {(p.id, p.sha256) for p in self.s.registry.firmware if p.downloaded}
         missing = [p for p in self._packages() if ((p.id, p.sha256) in taken or not self.s.registry.refuses(p)) and not self._there(p)]

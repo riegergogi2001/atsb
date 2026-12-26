@@ -156,7 +156,7 @@ class Registry:
         return known, *{p.data["short"] for p in self.firmware if p.device == device_id and p.name == known and "short" in p.data}
 
     def firmware_for(self, device: DetectedDevice) -> Package:
-        """Newest package of the main firmware of this model and revision, one whose image is there before the others. Anything
+        """Newest proven package of the main firmware of this model and revision, the newest of all if none is proven; one whose image is there before the others. Anything
         else is only written when it is chosen by its id: neither another firmware nor a file from elsewhere that has the name
         of the main one may replace it because its number is higher. So a local package counts only if the program knows no
         version of the main firmware, or if it holds the image of one."""
@@ -176,7 +176,8 @@ class Registry:
         usable = [p for p in made if self._fits(p, device)]
         if not usable:
             raise ManagerError("WRONG_PACKAGE", f"no package for {device.definition.id} rev {device.revision.id}")
-        return max(usable, key=lambda p: (p.file.is_file(), version_key(p.version)))
+        return max(usable, key=lambda p: (p.file.is_file(), self.proven(p.payload_sha256, device.definition.id, device.revision.id, device.controller_version),
+                                         version_key(p.version)))
 
     def require_usable(self, package: Package, device: DetectedDevice) -> None:
         """Raise ManagerError unless this package may be written to this stagebox."""

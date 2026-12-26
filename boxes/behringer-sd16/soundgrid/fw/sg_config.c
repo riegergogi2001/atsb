@@ -45,16 +45,16 @@ void cfg_skip_tx(struct cfg_it *it)
  * stays at 32. */
 static unsigned fpp_code(unsigned f) { return f == 8 ? 0 : f == 16 ? 1 : f == 32 ? 2 : 3; }
 
-/* Above 50 kHz the audio goes to one receiver only: 16 inputs take 63 Mb/s at worst, and two receivers would not
- * fit in 100 Mb/s. Without this, LV1 could load the wire until the clock streams no longer leave in time, and with
- * them every other device. It must be the LV1 server, not the driver of a computer that happens to be listed
- * first. In order of weight:
+/* Above 50 kHz 16 inputs take 63 Mb/s at worst, and two receivers of all of them do not fit in 100 Mb/s. So one receiver
+ * comes first, and another, a recorder, gets the streams that still fit. Without this, LV1 could load the wire until
+ * the clock streams no longer leave in time, and with them every other device. The first must be the LV1 server, not the
+ * driver of a computer that happens to be listed first. In order of weight:
  *  - a receiver that also sends us a stream marked 0x0020: only the server does (WavesProtocol). Not always there,
  *    it takes an output patched from LV1;
  *  - a stream to it that is not marked 0x0380, the mark of a stream to a host driver;
  *  - the most channels; then the first listed. */
 #define SERVER_RX_FLAGS    0x0020
-static const uint8_t *one_receiver(const sg_t *s)
+static const uint8_t *first_receiver(const sg_t *s)
 {
     struct cfg_it it, in; const uint8_t *e, *f, *best = 0; unsigned n, m, top = 0;
     cfg_begin(s, &it);
@@ -71,10 +71,43 @@ static const uint8_t *one_receiver(const sg_t *s)
     return best;
 }
 
+/* The line, in bytes in the time of 32 samples: 4166 at 96 kHz. What is left of it is for the frames of the processor,
+ * 4 Mb/s; these wait for the audio (tx_hold in rtl/audio/audio.v) and delay it by one frame at most. */
+#define LINE_BYTES 4000
+
+/* What a stream of `n` channels and `f` samples takes of it: preamble, header, samples or padding, check sequence, gap. */
+static int line_bytes(unsigned n, unsigned f)
+{
+    return (int)((8 + 48 + (n ? 4 * n * f : 12) + 4 + 12) << (2 - fpp_code(f)));
+}
+
+/* 18 channels are the 16 inputs and the pair that the IONIC announces: the same input asked for twice must not fill the
+ * wire either. */
+static int first_takes(struct tx_rule *r, unsigned n)
+{
+    if (r->channels + n > 18) return 0;
+    r->channels += n;
+    return 1;
+}
+
+/* What the audio block and an Ethernet frame can take. */
+static int possible(const uint8_t *e, unsigned n)
+{
+    unsigned f = half(e + 12);
+    return n <= SG_MAX_CH && fpp_code(f) != 3 && 48 + 4 * n * f <= SG_MAXFRAME;
+}
+
 void tx_begin(const sg_t *s, struct tx_rule *r)
 {
-    r->dst = sg_hi(s) ? one_receiver(s) : 0;
-    r->taken = r->channels = 0;
+    struct cfg_it it; const uint8_t *e; unsigned n;
+    memset(r, 0, sizeof *r);
+    r->dst = sg_hi(s) ? first_receiver(s) : 0;
+    if (!r->dst) return;
+    r->line = LINE_BYTES; r->slots = SG_MAX_TX;
+    cfg_begin(s, &it);
+    while (cfg_next_tx(&it, &e, &n))
+        if (possible(e, n) && (!n || (mac_same(e, r->dst) && first_takes(r, n)))) { r->line -= line_bytes(n, half(e + 12)); r->slots--; }
+    r->channels = 0;
 }
 
 /* The only rule that accepts streams, for the programming of the audio block and for the results of set_config.
@@ -82,13 +115,14 @@ void tx_begin(const sg_t *s, struct tx_rule *r)
  * towards each of them (its clock stream), and a master sends it header-only packets at Fs / fpp. */
 int tx_take(struct tx_rule *r, const uint8_t *e, unsigned n)
 {
-    unsigned f = half(e + 12);
-    if (r->taken >= SG_MAX_TX || n > SG_MAX_CH || fpp_code(f) == 3 || 48 + 4 * n * f > SG_MAXFRAME) return 0;
+    if (r->taken >= SG_MAX_TX || !possible(e, n)) return 0;
     if (r->dst && n) {
-        /* 18 channels are the 16 inputs and the pair that the IONIC announces: the same input asked for twice
-         * must not fill the wire either. */
-        if (!mac_same(e, r->dst) || r->channels + n > 18) return 0;
-        r->channels += n;
+        if (mac_same(e, r->dst)) { if (!first_takes(r, n)) return 0; }
+        else {
+            int b = line_bytes(n, half(e + 12));
+            if (r->slots <= 0 || b > r->line) return 0;
+            r->slots--; r->line -= b;
+        }
     }
     r->taken++;
     return 1;
@@ -101,7 +135,7 @@ int rx_accepted(const uint8_t *e, unsigned taken)
 unsigned sg_audio_program(const sg_t *s, uint32_t token, unsigned test)
 {
     static const uint8_t sghdr[14] = { 0x01,0x05,0x03,0x00,0x01,0x10,0x01,0x00,0x01,0x00,0x00,0x00,0x00,0x00 };
-    struct cfg_it it; const uint8_t *e; unsigned n, ntx = 0, nrx = 0;
+    struct cfg_it it; const uint8_t *e; unsigned n, ntx = 0, nrx = 0, last = SG_MAX_TX, slot;
     struct tx_rule rule;
     sg_audio_reg(0, 0);                                   /* reception off */
     for (unsigned i = 0; i < SG_HW_TX; i++) sg_audio_reg(8 + i, 0);   /* transmission off */
@@ -117,21 +151,24 @@ unsigned sg_audio_program(const sg_t *s, uint32_t token, unsigned test)
     while (sg_clock_state(s) != 2 && cfg_next_tx(&it, &e, &n)) {
         if (!tx_take(&rule, e, n)) continue;
         unsigned fpp = half(e + 12);
-        lgs |= fpp_code(fpp) << (2 * ntx);
+        /* The audio block sends the packets that are due in the order of its slots. A recorder beside the server gets them from the last one
+         * down, so that neither the server nor the clock waits for it. */
+        slot = rule.dst && n && !mac_same(e, rule.dst) ? --last : ntx - (SG_MAX_TX - last);
+        lgs |= fpp_code(fpp) << (2 * slot);
         _Alignas(4) uint8_t h[48];
         memset(h, 0, sizeof h);
         mac_copy(h, e); mac_copy(h + 6, s->mac); h[12] = 0x89; h[13] = 0x08;
         memcpy(h + 14, sghdr, 14);
         put_halves(h + 28, token);
         put_half(h + 44, fpp); put_half(h + 46, half(e + 8));   /* the number of the stream at the receiver: field +8 of the entry */
-        for (unsigned k = 0; k < 48; k++) sg_audio_reg(13, ntx << 14 | k << 8 | h[k]);
+        for (unsigned k = 0; k < 48; k++) sg_audio_reg(13, slot << 14 | k << 8 | h[k]);
         uint32_t in[2] = { 0, 0 }, sil = 0;                 /* inputs of channels 1 to 8, 9 to 16; silent channels */
         for (unsigned k = 0; k < 16; k++) {
             unsigned i = k < n ? half(e + 20 + 2 * k) : SG_NPRE;
             if (i < BOX_INPUTS && i < sg_id(s)->inputs) in[k >> 3] |= (uint32_t)i << (4 * (k & 7)); else sil |= 1u << k;
         }
-        sg_audio_reg(14 + ntx, in[0]); sg_audio_reg(19 + ntx, in[1]); sg_audio_reg(23 + ntx, sil);
-        sg_audio_reg(8 + ntx, 0x20 | n);
+        sg_audio_reg(14 + slot, in[0]); sg_audio_reg(19 + slot, in[1]); sg_audio_reg(23 + slot, sil);
+        sg_audio_reg(8 + slot, 0x20 | n);
         ntx++;
     }
     cfg_skip_tx(&it);

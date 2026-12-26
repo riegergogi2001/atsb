@@ -7,7 +7,7 @@ from __future__ import annotations
 import sys
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QVBoxLayout, QWidget
 
 from .. import APP_NAME, __version__
 from ..packages.levels import PROVEN, SHORT, SIMULATED
@@ -20,8 +20,9 @@ from .widgets import ActionBar, ElidedLabel, Mark, breakable, button, clear, lab
 
 ABOUT = ("The update list and every file are checked against the signature of ATSB before they are used.",
          "New firmware is added to the version list. Nothing is written to a stagebox.",
-         f"{APP_NAME} does not replace itself: close it and open the downloaded file.")
+         "The new program is tried on this computer first. If it does not work, this one stays.")
 SHOW = "Show in Explorer" if sys.platform == "win32" else "Show in Finder"
+INSTALL = "Update and restart"
 SIZE, LEVEL = 70, 110               # widths of these columns
 
 
@@ -31,7 +32,7 @@ def megabytes(size: int) -> str:
 
 
 class UpdatesPage(QWidget):
-    """The list of what is new, the download with its progress, and the switch of the quiet check."""
+    """The list of what is new, and the download with its progress."""
     closed = Signal()
 
     def __init__(self, services, control: UpdateControl):
@@ -40,10 +41,7 @@ class UpdatesPage(QWidget):
         self._shown: object = None          # what the lists were made of
         self._added = 0
         outer = page_layout(self)
-        self.quiet = QCheckBox("Check at every start")
-        self.quiet.setChecked(control.quiet)
-        self.quiet.toggled.connect(control.set_quiet)
-        outer.addWidget(page_head("Updates", InfoButton("updates", lambda: Info(lines=ABOUT)), right=self.quiet))
+        outer.addWidget(page_head("Updates", InfoButton("updates", lambda: Info(lines=ABOUT))))
         area, inner = scroll(spacing=0)
         outer.addWidget(area, 1)
         body = QWidget()
@@ -118,6 +116,10 @@ class UpdatesPage(QWidget):
             return ("", "") if found else ("Checking for updates…", "")
         if self.c.error and self.c.error.code != "CANCELLED":
             return self.c.error.title, f"{self.c.error.what} {self.c.error.next_steps}"
+        if self.c.u.required:
+            how = "One click downloads the new one and starts it." if self.c.replaces_itself else \
+                "Download the new one, close this program, then open the downloaded file."
+            return "Update ATSB Flasher first", f"This version no longer writes ATSB firmware. {how} The original firmware can still be written."
         if found:
             return "", ""
         return ("No updates available", f"{APP_NAME} {__version__} and all firmware versions are current.") if self.c.checked else \
@@ -126,6 +128,8 @@ class UpdatesPage(QWidget):
     def _status(self, found: Found, done: int, total: int) -> str:
         if self.c.doing is Doing.CHECK:
             return "Checking for updates…"
+        if self.c.doing is Doing.PROGRAM and total and done == total:
+            return "Trying the new version…" if self.c.replaces_itself else ""
         if self.c.doing is not Doing.NOTHING:
             return f"{megabytes(done)} of {megabytes(total)}" if total else "Connecting…"
         if self._added:
@@ -137,7 +141,8 @@ class UpdatesPage(QWidget):
     def _show_lists(self, found: Found) -> None:
         """Made anew only when they change: progress comes through here many times."""
         have = bool(found.program_file) and self.c.doing is Doing.NOTHING and self.c.u.have_program(found.program_file)
-        now = (found, have if self.c.doing is Doing.NOTHING else self._shown and self._shown[1])
+        by_hand = have and (not self.c.replaces_itself or bool(self.c.error) and self.c.error.code == "UPDATE_NOT_INSTALLED")
+        now = (found, have if self.c.doing is Doing.NOTHING else self._shown and self._shown[1], by_hand)
         if now == self._shown:
             return
         self._shown = now
@@ -145,7 +150,7 @@ class UpdatesPage(QWidget):
         self.program_button = None
         if found.program:
             self._heading("Program")
-            self._table([self._program(found, bool(now[1]))])
+            self._table([self._program(found, bool(now[1]), by_hand)])
         if found.firmware or found.later:
             self._heading("Firmware")
             self._table([self._firmware(p) for p in (*found.firmware, *found.later)])
@@ -191,15 +196,17 @@ class UpdatesPage(QWidget):
         w.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         return w
 
-    def _program(self, found: Found, have: bool) -> QWidget:
+    def _program(self, found: Found, have: bool, by_hand: bool) -> QWidget:
+        """`by_hand`: it is here, and the user has to put it in its place."""
         p, file = found.program, found.program_file
         name = f"{APP_NAME} {p.version}"
         info = InfoButton(name, lambda: Info(name, (("Installed", __version__),), p.notes or ("No notes for this version.",)))
         if not file:
             return self._row(name, "Not available for this computer", info)
         show = lambda: system.reveal(self.c.u.program_path(file))         # noqa: E731 - one of two actions of one button
-        self.program_button = b = button(SHOW if have else "Download", show if have else self.c.download_program, "small")
-        b.setAccessibleName(f"{SHOW if have else 'Download'}: {name}")
+        words, act = (SHOW, show) if by_hand else (INSTALL, self.c.install_program) if self.c.replaces_itself else ("Download", self.c.download_program)
+        self.program_button = b = button(words, act, "small")
+        b.setAccessibleName(f"{words}: {name}")
         return self._row(name, "Downloaded" if have else f"Installed: {__version__}", info, b, self._size(file.size))
 
     def _firmware(self, p) -> QWidget:

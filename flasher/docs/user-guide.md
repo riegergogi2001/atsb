@@ -3,7 +3,7 @@
 ATSB Flasher installs firmware on supported digital stageboxes over USB and restores the original firmware. It is part
 of ATSB, All The Stage Boxes. Supported today: the Behringer SD16 and SD8, hardware revision A.
 
-> This is version 0.12.0, in development. See [validation](validation.md) for what has been tested on real hardware. Test your own system thoroughly
+> This is version 0.12.1, in development. See [validation](validation.md) for what has been tested on real hardware. Test your own system thoroughly
 > before relying on it.
 
 ATSB is an independent project for noncommercial use. It is not affiliated with Behringer, Music Tribe or Waves Audio.
@@ -19,7 +19,7 @@ Installing alternative firmware may void the warranty of the stagebox. ATSB is b
   **before** you start. It is the property of Behringer and therefore not included.
 
 No installation is required: copy the program to any location and open it. It works without the internet: only
-[updates](#updates) use it, and this version has no update server yet, so it contacts none. Verify every download
+[updates](#updates) use it, from the project on GitHub. Verify every download
 against `SHA256SUMS`: from 0.12.0 on, the Mac version carries no signature of an Apple developer, so macOS cannot tell who made it.
 
 ### First start on a Mac
@@ -95,7 +95,7 @@ To write a proven firmware or the original one:
 4. **Do not switch off** until **written** is shown, then follow the instructions. The remaining time is shown after two seconds. Disconnect USB before power cycling: with USB
    connected the stagebox starts in update mode.
 
-With several versions of a firmware, its version is a list: click it to take another one. The newest is shown first. The button writes
+With several versions of a firmware, its version is a list: click it to take another one. The newest **proven** one is shown first, or the newest if none is proven; Test versions are in the list. The button writes
 exactly the version it names, also an older one than the last written: the page then says that it is older.
 
 A package that you add appears within a few seconds, without a restart. **The line moves to a newer version by itself**, unless you took a
@@ -184,18 +184,16 @@ The stagebox carries no audio during an update.
 
 ## Updates
 
-**This version has no update address yet.** It contacts no server, and the controls described here are not shown.
-
-With an address, ATSB Flasher checks for updates at every start. If there are any, a line below the title names them; **Show** opens the page
-**Updates**, **Later** hides the line until the next start. **Help > Check for updates** checks at any time.
+ATSB Flasher checks for updates at every start, in the [project on GitHub](https://github.com/riegergogi2001/atsb/releases). Without the internet it works as before. If there are any, a line below the title names them; **Show** opens the page
+**Updates**, **Later** hides the line until the next start. **When there is a newer ATSB Flasher, install it first**: the page opens by itself, and an older version no longer writes ATSB firmware, because in this
+early stage every version mends something. It still writes the original firmware, and completes a write that broke off. **Help > Check for updates** checks at any time.
 
 - **Download firmware** downloads all new firmware versions. They appear in the version list of their firmware. The version shown stays selected until you
   choose another or restart the program. Nothing is written to a stagebox.
-- **Download** beside ATSB Flasher downloads the new program, then **Show in Finder** or **Show in Explorer** shows the file. The program does not replace itself:
-  close it and open the new version.
-- **Check at every start** switches the automatic check off.
+- **Update and restart** beside ATSB Flasher does it all on a Mac: it downloads the new version, tries it, puts it in the place of this one and opens it. If it does not work on your computer, the present one stays.
+  For this it has to be in **Applications**: started from somewhere else, it offers once to move there. **Move** copies it there and opens it again. Where it may not replace itself, and on Windows, the button is **Download**, then **Show in Finder** or **Show in Explorer**; close the program and open the new version.
 
-Every file is verified before it is used. During a write nothing is checked or downloaded. No data about you or your computer is sent; the server
+Every file is verified before it is used. During a write nothing is checked or downloaded. No data about you or your computer is sent; GitHub
 sees the network address of the connection.
 
 ## If something goes wrong
@@ -236,7 +234,7 @@ ATSB-Flasher install-firmware --package my-firmware-behringer-sd16-0.1
 
 On macOS the program is `ATSB-Flasher.app/Contents/MacOS/ATSB-Flasher`. `status` lists the ids of the firmwares.
 `add-firmware` takes a package, or an image that the program knows; `make-package` takes one that you built yourself. Without `--package`, the
-newest main firmware that the program knows is written, never one from elsewhere with the same name.
+newest proven version of the main firmware is written, the newest if none is proven, never one from elsewhere with the same name.
 
 `updates` lists new versions, `--download` also downloads the firmware.
 

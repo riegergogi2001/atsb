@@ -33,12 +33,10 @@ the numbers below is the same: two networks, clock, latency, OUT switch, what a 
 | Balls T13, R13, P12, P13 | AES3 outputs 9 to 12 | not offered: they lead to the ULTRANET sockets, which nobody has measured on an SD8. The balls are left alone, as inputs with a pull-down | `AES_PINS_OFF` in `rtl/top.v` |
 | Web page | 16 inputs, 12 outputs | 8 and 8 | [`web.txt`](web.txt) |
 
-## Known fault of 0.3.1
+## Known limit: a computer as clock leader
 
-A sender that **refuses to change a flow that already runs** (request 0x0102) can make every output of that sender play for about 260 ms and fall silent for about 470 ms, again and again:
-two or three flows end each other. The edges are faded, so there is no click at full level, but the audio is unusable. Other senders are not disturbed. A first patch of 16 channels never did it in the tests; a
-later change of one or two outputs did in up to 11 of 20 runs with 6 channels, and in up to 6 of 20 with 16. Inferno-FPGA is known to refuse; whether genuine devices or Dante Virtual Soundcard do is not known.
-**Way out:** take all patches of that sender away and patch it anew in one go, or pull the cable for a moment. It is to be mended in 0.3.2 for all three boxes.
+A computer that leads the clock behind a USB network adapter sends its times up to 0.45 ms late and unevenly. The box follows such a leader without ever locking, and its outputs stay silent.
+Let the box lead then, or connect the computer with a real network port: over a Thunderbolt adapter the same computer was followed within 10 s (**Hardware**).
 
 ## What was tested
 

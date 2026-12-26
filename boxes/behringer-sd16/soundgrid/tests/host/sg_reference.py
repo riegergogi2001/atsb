@@ -244,8 +244,8 @@ fake_d.HANDLERS[(fake_d.S_STREAM, 0x1e)] = st_set_config
 # Deliberate difference from fake_d (github.com/normanalie/OpenStagebox/issues/1): with the IONIC identity, stream.get_caps announces the limits of the
 # audio block (4 transmit streams, 4 receive; 8 to 32 samples per packet, as the D), and the reply to set_config gives
 # 0x27 to the streams that it will not take. Packet size: per stream, 8, 16 or 32. Same rule as fw/sg_config.c
-# (fpp_code, tx_take, rx_accepted), written here independently. Above 50 kHz, audio to one receiver only, 18 channels
-# at most (the_receiver). The stream limits of a test image (fw/sg.h, SG_MAX_TX and SG_MAX_RX) are given through the
+# (fpp_code, tx_take, rx_accepted), written here independently. Above 50 kHz one receiver comes first (the_receiver), with
+# 18 channels at most; the others get what the line and the 4 streams have left (left_over). The stream limits of a test image (fw/sg.h, SG_MAX_TX and SG_MAX_RX) are given through the
 # environment, as to the compiled bench.
 MAX_TX, MAX_RX = int(os.environ.get('SG_MAX_TX', 4)), int(os.environ.get('SG_MAX_RX', 4))
 SIZES, MAX_CH, REFUSED = (8, 16, 32), 16, 0x27
@@ -258,7 +258,7 @@ def limited_caps(inputs, outputs):
 
 
 def the_receiver(cfg):
-    """Address of the only receiver of audio above 50 kHz: the server. It sends us a stream marked 0x0020, or our
+    """Address of the receiver that comes first above 50 kHz: the server. It sends us a stream marked 0x0020, or our
     streams to it are not marked 0x0380 (host driver); failing that the most channels, then the first listed."""
     best = {}
     for i, t in enumerate(cfg['tx']):
@@ -269,19 +269,44 @@ def the_receiver(cfg):
     return max(best, key=best.get) if best else None
 
 
+def on_the_line(t):
+    """Mb/s that a stream takes at 96 kHz: 72 bytes around the samples, at least 84 in all."""
+    return max(84, 72 + 4 * len(t['channels']) * t['fpp']) * 8 * 96000 / t['fpp'] / 1e6
+
+
+def fits_a_frame(t):
+    return len(t['channels']) <= MAX_CH and t['fpp'] in SIZES and 48 + 4 * len(t['channels']) * t['fpp'] <= 1514   # 0 channels: clock stream
+
+
+def left_over(cfg, first):
+    """Streams, and Mb/s of the 96 that audio may take, which the first receiver and the clock streams leave."""
+    kept, audio = [], 0
+    for t in filter(fits_a_frame, cfg['tx']):
+        if not t['channels']:
+            kept.append(t)
+        elif t['dst_mac'] == first and audio + len(t['channels']) <= 18:
+            audio += len(t['channels'])
+            kept.append(t)
+    return MAX_TX - len(kept), 96 - sum(map(on_the_line, kept))
+
+
 def limited_set_config(dev, src, b, now):
     r = FakeD.st_set_config(dev, src, b, now)
     if struct.unpack_from('<I', r)[0]:
         return r
     cfg = fake_d.parse_set_config(b)
     res, taken, audio = [], 0, 0
-    only = the_receiver(cfg) if dev.clock.rate > 50000 else None
+    first = the_receiver(cfg) if dev.clock.rate > 50000 else None
+    streams, line = left_over(cfg, first) if first else (0, 0)
     for t in cfg['tx']:
-        ok = taken < MAX_TX and len(t['channels']) <= MAX_CH and t['fpp'] in SIZES \
-            and 48 + 4 * len(t['channels']) * t['fpp'] <= 1514   # 0 channels: clock stream
-        if ok and only and t['channels']:
-            ok = t['dst_mac'] == only and audio + len(t['channels']) <= 18
-            audio += ok * len(t['channels'])
+        ok = taken < MAX_TX and fits_a_frame(t)
+        if ok and first and t['channels']:
+            if t['dst_mac'] == first:
+                ok = audio + len(t['channels']) <= 18
+                audio += ok * len(t['channels'])
+            else:
+                ok = streams > 0 and on_the_line(t) <= line + 1e-6
+                streams, line = (streams - 1, line - on_the_line(t)) if ok else (streams, line)
         taken += ok
         res.append(0 if ok else REFUSED)
     taken = 0

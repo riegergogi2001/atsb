@@ -132,6 +132,14 @@ def versions_for(services, definition: DeviceDefinition) -> list[tuple[Choice, .
     return out + [(_original_choice(services, definition, registry.originals[u], known[u]),) for u in sorted(known)]
 
 
+def first_version(versions: tuple[Choice, ...], registry: Registry, definition: DeviceDefinition, device: DetectedDevice | None) -> Choice:
+    """The one to show before the user chose any: the newest proven one, so that nobody gets a Test version without asking for it. The
+    newest of all if none is proven, or if it is a file of the user. `versions`: newest first, those that fit."""
+    if versions[0].local:
+        return versions[0]
+    return next((c for c in versions if c.ready and not c.local and c.level(registry, definition, device) == PROVEN), versions[0])
+
+
 def _without_doubles(firmwares: list[tuple[Choice, ...]]) -> list[tuple[Choice, ...]]:
     """A file added on this computer is left out when the program holds the same firmware, whatever the local one is called."""
     inside = {c.payload for versions in firmwares for c in versions if c.ready and not c.local}

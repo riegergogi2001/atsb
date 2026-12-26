@@ -386,7 +386,7 @@ override NET := $(filter 1,$(NET))
 BOX ?= sd16
 INPUTS := $(if $(filter sd8,$(BOX)),8,16)
 TOP := top$(if $(filter sd8,$(BOX)),-sd8)$(if $(NET),,-no-net)
-TOP_SCENARIOS ?= $(if $(NET),web web-far setup) ionic ionic-9-16 locked late-safe late-1-8 late-9-16 moved-safe bumped switch-safe controller-silent no-dna phases hears-nothing drift ports ports-settle ports-slave ports-safe ports-foreign ports-b config-switch role restart clock-stream resume rates aes
+TOP_SCENARIOS ?= $(if $(NET),web web-far setup) ionic ionic-9-16 locked late-safe late-1-8 late-9-16 moved-safe bumped switch-safe controller-silent no-dna phases hears-nothing drift ports ports-settle ports-slave ports-safe ports-foreign ports-b config-switch role restart clock-stream resume rates recorder aes
 # Delays shortened for the simulation: controller silent, switch stable, flashes of the mode, activation, mute
 # around a change of rate, wait before a stream is heard (longer than from a change of rate
 # to the configuration that follows it, as on the unit) and the stop that begins it, nothing received (shown first, then another sampling phase), silence of an input whose 48 V
@@ -411,7 +411,7 @@ test-top-no-net:
 
 # The SD8: every scenario in which its inputs, its preamps or their locks play a part, and the digital outputs.
 test-top-sd8:
-	$(MAKE) test-top BOX=sd8 TOP_SCENARIOS="ionic ionic-9-16 locked switch-safe late-safe moved-safe bumped rates aes"
+	$(MAKE) test-top BOX=sd8 TOP_SCENARIOS="ionic ionic-9-16 locked switch-safe late-safe moved-safe bumped rates recorder aes"
 
 # Not a test: cycles of the main loop and of the answers, to compare two versions. One scenario of test-top.
 TIME_SCENARIO ?= ionic

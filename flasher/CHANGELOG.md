@@ -1,5 +1,14 @@
 # Changelog of ATSB Flasher
 
+## 0.12.1, 2026-12-26
+
+- **Updates over the network.** At its start the program looks for a newer version and for new firmware in the project on GitHub, and downloads both when asked. On a Mac one click, **Update and restart**, puts the new program in the place of the old one and opens it; it is tried first, and if it does not work the old one stays. Started from the downloads, it offers to move to Applications, where this works. Only files that are signed with the
+  key of the project are used, whatever the server sends. **A newer ATSB Flasher has to be installed first**: an older one still writes the original firmware and completes a write that broke off, but no other firmware. Without the internet it works as before. It never checks or downloads during a write.
+- **The newest proven version is shown first**, no longer the newest of all: a Test version is written only by somebody who chose it from the list. The command line does the same.
+- **New: SoundGrid 1.5.0 for the SD16 and SD8**, level Test: at 88.2 and 96 kHz a recorder beside LV1 gets the channels that still fit on the line. SoundGrid 1.4.0 stays the first choice of the SD16.
+- **New: AoIP 0.3.2 for the SD16 and SD8**, level Test: outputs no longer cut in and out after a patch was changed, if the sender refuses to change a running stream.
+- An Intel version of the program for the Mac, not tried on a real Intel Mac yet.
+
 ## 0.12.0, 2026-12-26
 
 - **Prepared: updates over the network.** The program can check for a newer version and for new firmware, and download both, from one signed

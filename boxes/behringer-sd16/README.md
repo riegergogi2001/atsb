@@ -4,8 +4,8 @@
 
 Two firmwares, both in development and not for live use:
 
-- **[ATSB for SoundGrid](soundgrid/README.md) 1.4.0**: proven on a real unit. [What was seen, and with which version](soundgrid/README.md#state).
-- **[ATSB for AoIP](aoip/README.md) 0.3.1**, compatible with Dante: level Test. It runs on a real unit with two networks; sound at the inputs, gain and 48 V have not been tried.
+- **[ATSB for SoundGrid](soundgrid/README.md) 1.4.0**: proven on a real unit. 1.5.0, with a recorder beside LV1 at 96 kHz, is a test version. [What was seen, and with which version](soundgrid/README.md#state).
+- **[ATSB for AoIP](aoip/README.md) 0.3.1**, compatible with Dante: level Test. 0.3.2 mends one fault and is a test version. It runs on a real unit with two networks; sound at the inputs, gain and 48 V have not been tried.
 
 | Read | For |
 |---|---|

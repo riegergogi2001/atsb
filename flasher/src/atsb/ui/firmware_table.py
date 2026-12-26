@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QAbstractButton, QFrame, QHBoxLayout, QMenu, QSize
 from ..operations.choices import Choice
 from ..packages.levels import PROVEN, SHORT
 from . import theme
-from .firmware_info import firmware_info, shown_purpose
+from .firmware_info import firmware_info, missing, shown_purpose
 from .info_button import Info, InfoButton
 from .menu_button import MenuButton
 from .widgets import ElidedLabel, Mark, breakable, label
@@ -115,9 +115,8 @@ class FirmwareRow(QWidget):
             return
         self._shown = shown
         last = f"last written{f': {written}' if written != choice.version else ''}" if written else ""
-        self.purpose.set("  ·  ".join(x for x in (shown_purpose(choice), last) if x))
-        self.versions.set_words(choice.shown_version if choice.ready else choice.version and f"{choice.version}, no file" or "no file",
-                                len(versions) > 1)
+        self.purpose.set("  ·  ".join(x for x in (shown_purpose(choice), missing(choice), last) if x))
+        self.versions.set_words(choice.shown_version, len(versions) > 1)
         self.versions.setAccessibleName(f"Version of {choice.name}: {choice.shown_version}")
         level = levels.get(choice.version, "") if choice.version else ""
         self.mark.set({PROVEN: "ok", "": ""}.get(level, "warning"))
@@ -142,14 +141,14 @@ class FirmwareRow(QWidget):
         self.update()
 
     def _say(self) -> None:
-        self.radio.setAccessibleName(f"{self.choice.label}, {self.level.text() or 'no file'}{', chosen' if self._chosen else ''}")
+        self.radio.setAccessibleName(f"{self.choice.label}, {missing(self.choice) or self.level.text()}{', chosen' if self._chosen else ''}")
 
     def open_versions(self) -> QMenu:
         """The list of versions, newest first. Made anew each time: packages come and go."""
         self.versions_opened.emit()
         menu = QMenu(self)
         for c in self._all:
-            action = menu.addAction(f"{c.shown_version}\t{SHORT.get(self._levels.get(c.version, ''), '') if c.ready else 'no file'}")
+            action = menu.addAction(f"{c.shown_version}\t{SHORT.get(self._levels.get(c.version, ''), '') if c.ready else missing(c)}")
             action.setCheckable(True)
             action.setChecked(c.version == self.choice.version)
             action.triggered.connect(lambda _=False, version=c.version: self.version_picked.emit(version))

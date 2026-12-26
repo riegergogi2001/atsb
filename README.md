@@ -29,11 +29,13 @@ ATSB is developed by Rieger Gergő as a hobby project for private and other nonc
 
 | Stagebox | Firmware | Level | Status |
 |---|---|---|---|
-| Behringer SD8, revision A | [ATSB for SoundGrid 1.4.0](boxes/behringer-sd8/soundgrid/README.md), for Waves LV1 | **Test** | simulated only, up to 96 kHz. [Testers wanted](boxes/behringer-sd8/docs/test-list.md) |
-| | [ATSB for AoIP 0.3.1](boxes/behringer-sd8/aoip/README.md), compatible with Dante | **Test** | in development, simulated only, two networks. The same test list |
+| Behringer SD8, revision A | [ATSB for SoundGrid 1.5.0](boxes/behringer-sd8/soundgrid/README.md), for Waves LV1 | **Test** | simulated only, up to 96 kHz. [Testers wanted](boxes/behringer-sd8/docs/test-list.md) |
+| | [ATSB for AoIP 0.3.2](boxes/behringer-sd8/aoip/README.md), compatible with Dante | **Test** | in development, simulated only, two networks. The same test list |
 | | [SoundGrid 1.1.1](boxes/behringer-sd8/README.md), for Waves LV1 | **Proven** | tested on a real SD8 at 44.1 and 48 kHz |
 | Behringer SD16, revision A | [ATSB for SoundGrid 1.4.0](boxes/behringer-sd16/soundgrid/README.md), for Waves LV1 | **Proven** | tested on a real SD16 with LV1 at 96 kHz, including switchover between ports A and B: [details](#sd16-operating-modes). Fixes a rare loud click of earlier versions, which was observed in simulation only. Not recommended for large systems |
+| | [ATSB for SoundGrid 1.5.0](boxes/behringer-sd16/soundgrid/CHANGELOG.md) | **Test** | simulated, not on a real SD16 yet. New: a recorder beside LV1 at 96 kHz |
 | | [ATSB for AoIP 0.3.1](boxes/behringer-sd16/aoip/README.md), compatible with Dante | **Test** | in development. Runs on a real SD16 at 96 kHz on two networks: [details](#sd16-operating-modes) |
+| | [ATSB for AoIP 0.3.2](boxes/behringer-sd16/aoip/CHANGELOG.md) | **Test** | simulated, not on a real SD16 yet. New: plays on when a sender refuses to change a running stream |
 | Behringer S32, Lattice FPGA | [S32Flex+ SoundGrid and AoIP](boxes/behringer-s32/s32flex-plus/README.md) | Not supported by ATSB Flasher yet | **sources only, [testers wanted](#testers-wanted).** One real S32 ran SoundGrid and AoIP 0.2.0 at 48 and 96 kHz. The present sources are simulated and not on a box yet |
 | Behringer SD8 and SD16, revision B | none | Not supported | recognised, not writable |
 | Midas DL32 | none | Not supported | planned next. [What is known of it](boxes/midas-dl32/README.md) |
@@ -50,8 +52,8 @@ suitability for live events. See
 
 | Box | What we need |
 |---|---|
-| Behringer SD8, revision A | The first run of SoundGrid 1.4.0 and AoIP 0.3.1 on a real box: [test list](boxes/behringer-sd8/docs/test-list.md) |
-| Behringer SD16, revision A | AoIP 0.3.1 with other Dante devices, best with a genuine redundant one: inputs, gain, 48 V, long runs |
+| Behringer SD8, revision A | The first run of SoundGrid 1.5.0 and AoIP 0.3.2 on a real box: [test list](boxes/behringer-sd8/docs/test-list.md) |
+| Behringer SD16, revision A | The first run of SoundGrid 1.5.0 and AoIP 0.3.2. AoIP with other Dante devices, best with a genuine redundant one: inputs, gain, 48 V, long runs |
 | Behringer SD8 and SD16, revision B | What ATSB Flasher shows for it. It has another FPGA and needs a firmware of its own |
 | Behringer S32, both FPGA types | The [first tests](boxes/behringer-s32/s32flex-plus/aoip/docs/hardware-test.md) of the present sources on the Lattice type, for people who can build them. **Writing it from ATSB Flasher comes later** |
 | Midas DL32, both FPGA types | **Planned next.** Owners who can say which type they have |
@@ -88,7 +90,7 @@ by Nick, showed that an FPGA can do it, and parts of our control code come from 
 So the audio part for both directions, the clock and the second network were written new for ATSB.
 
 **It works.** On a real SD16 at 96 kHz all 12 outputs played from both networks, and either cable could be pulled without a counted gap or an audible click. The sender was our own software. Still to be tested: sound
-at the inputs, gain, 48 V, a genuine redundant device and a long run. There is one [known fault](boxes/behringer-sd16/aoip/README.md#known-fault-of-031) when a patch is changed. [Help with testing](#testers-wanted) is welcome.
+at the inputs, gain, 48 V, a genuine redundant device and a long run. That was version 0.3.1. Version 0.3.2 mends a fault that could make the outputs cut in and out after a patch was changed; it has only been simulated so far. [Help with testing](#testers-wanted) is welcome.
 
 ## ATSB VSC for the Mac
 
@@ -99,6 +101,8 @@ Dante. It is installed from ATSB Flasher under **This Mac**, or [built](mac-aoip
 processor have not been tested. [What was tested](mac-aoip/README.md).
 
 ## Getting started
+
+**New versions** of the app and of the firmware appear in ATSB Flasher from 0.12.1 on: it looks for them at its start, downloads them on a click, and takes only what is signed.
 
 ATSB Flasher has been tested on one real SD16 from the command line; the graphical interface has been tested with simulated stageboxes only. See
 [validation](flasher/docs/validation.md).

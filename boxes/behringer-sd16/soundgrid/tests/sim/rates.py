@@ -25,16 +25,16 @@ STEPS = [
 NOTHING = b''
 
 
-def frames(mac, hdr, cfg_body, pause, slave, steps=STEPS, rx=RX):
+def frames(mac, hdr, cfg_body, pause, slave, steps=STEPS, rx=RX, settle=70):
     """The commands of the controller, and at 96 kHz the time requests of a slave; `hdr`, `cfg_body`, `pause` and the
-    requests `slave` come from test_top.py."""
+    requests `slave` come from test_top.py. `settle`: the pause between a change of rate and the configuration, in which the inputs come back."""
     def req(svc, op, body, cookie):
         return mac + C1 + b'\x89\x08' + hdr(svc, 0x64 + svc, op, 0x02, cookie) + body
     out = []
     for i, (rate, token, fpp, _, txs, _) in enumerate(steps):
         out += [('rate %d' % rate, req(2, 0x11, struct.pack('<6sBBII', mac, 1, 2, rate, 1), 0x10 * i + 1), True),
                 # Longer than the fade before the change: the configuration that follows starts after 11 ms here, 235 ms on the unit.
-                ('pause', pause, 70 if i else 0),
+                ('pause', pause, settle if i else 0),
                 ('set_config %08x' % token, req(1, 0x1e, cfg_body(token, txs, rx, fpp), 0x10 * i + 2), True),
                 ('activate_config %08x' % token, req(1, 0x1c, struct.pack('<IH', token, 0), 0x10 * i + 3), True),
                 # At the start the outputs wait from the first packet on, later from the change of rate.
@@ -42,7 +42,7 @@ def frames(mac, hdr, cfg_body, pause, slave, steps=STEPS, rx=RX):
                 # LV1 polls the losses: the first answer clears what the change itself has lost
                 ('get_rx_status', req(1, 0x17, struct.pack('<HHI', 0, 16, 1), 0x10 * i + 4), True), ('pause', pause, 90),
                 ('get_rx_status', req(1, 0x17, struct.pack('<HHI', 0, 16, 1), 0x10 * i + 5), True)]
-        out += slave if rate == 96000 else []
+        out += slave if rate == 96000 and 96000 not in [s[0] for s in steps[:i]] else []       # their cookies are numbers from 0x100 on, once
     return out
 
 
@@ -136,15 +136,17 @@ def check_streams(got, mac, steps=STEPS, rx=RX):
             dates = [p[2] for p in pk]
             whole = all(b - a == fpp for a, b in zip(dates, dates[1:]))
             span = len(dates) * fpp / rate * 1000
-            # The first packets may be missing when the switch does not fit between two packets (fw/audio.c)
+            # The first packets may be missing when the switch does not fit between two packets (fw/audio.c): the writes take 0.4 ms, which
+            # are 5 packets of 8 samples at 96 kHz.
             res.append(('%s, stream %d: from its date, one packet every %d samples for %.0f ms' % (name, stream, fpp, span),
-                        bool(pk) and 0 <= dates[0] - start <= 2 * fpp and whole and span > 24 and all(p[4] == fpp for p in pk), (dates[:2], start, span)))
+                        bool(pk) and 0 <= dates[0] - start <= max(2 * fpp, rate // 2000) and whole and span > 24 and all(p[4] == fpp for p in pk), (dates[:2], start, span)))
             if not chans:
                 res.append(('%s, stream %d: clock stream, no channel' % (name, stream), all(p[5] == [] for p in pk), ''))
                 continue
             ok, bad = True, None
             for c, inp in enumerate(chans):
-                s = [v for p in pk[:-1] for v in p[5][c]]     # the last packet spans the change
+                # The inputs go silent at the change, up to 16 samples before the stream stops: in its last packet, or the last two of 8 samples.
+                s = [v for p in pk[:-max(1, 16 // fpp)] for v in p[5][c]]
                 if inp >= INPUTS:
                     ok, bad = ok and bool(s) and not any(s), bad or 'input %d of a box with %d is not silent' % (inp + 1, INPUTS)
                     continue
