@@ -74,6 +74,21 @@ Each mode is a separate firmware. ATSB Flasher switches between them over USB.
 
 *The web page of a real SD16 with ATSB for SoundGrid 1.4.0, controlled by Waves LV1 at 96 kHz. Addresses are masked. [Features of the page](boxes/behringer-sd16/soundgrid/docs/web-page.md).*
 
+## The Dante-compatible part
+
+This was the hardest part of the project, because we found nothing ready that a stagebox could use. The protocol is not published. The closest project, [Inferno-FPGA](https://github.com/Nickster90s/Inferno-FPGA)
+by Nick, showed that an FPGA can do it, and parts of our control code come from there. But it works in one direction: it sends audio from a computer to the network, at 48 kHz. A stagebox has to do more:
+
+- **send and receive at the same time**: the inputs go to the network, and the outputs play what comes back
+- **96 kHz**
+- **two networks at once**, so that a cable can fail without a gap
+- all of it in the small FPGA that the box already has, next to gain, 48 V and a web page
+
+So the audio part for both directions, the clock and the second network were written new for ATSB.
+
+**It works.** On a real SD16 at 96 kHz all 12 outputs played from both networks, and either cable could be pulled without a counted gap or an audible click. The sender was our own software. Still to be tested: sound
+at the inputs, gain, 48 V, a genuine redundant device and a long run. There is one [known fault](boxes/behringer-sd16/aoip/README.md#known-fault-of-031) when a patch is changed. [Help with testing](#testers-wanted) is welcome.
+
 ## ATSB VSC for the Mac
 
 A virtual sound card: any program on the Mac plays into the audio network and records from it. 1 to 64 channels in each direction, 48 and 96 kHz, two networks at the same time, compatible with
