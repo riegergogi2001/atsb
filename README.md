@@ -37,7 +37,8 @@ ATSB is developed by Rieger Gergő as a hobby project for private and other nonc
 | Behringer S32, Lattice FPGA | [S32Flex+ SoundGrid and AoIP](boxes/behringer-s32/s32flex-plus/README.md) | Not supported by ATSB Flasher yet | **sources only, [testers wanted](#testers-wanted).** One real S32 ran SoundGrid and AoIP 0.2.0 at 48 and 96 kHz. The present sources are simulated and not on a box yet |
 | Behringer SD8 and SD16, revision B | none | Not supported | recognised, not writable |
 | Midas DL32 | none | Not supported | planned next. [What is known of it](boxes/midas-dl32/README.md) |
-| Behringer S16, Midas DL8, DL16 | none | Not supported | planned. [What is known of them](docs/original-updates.md) |
+| Behringer S16, Midas DL8, DL16 | none | Not supported | planned. [Plan for the DL boxes](docs/midas-dl-plan.md), [what is known of all of them](docs/original-updates.md) |
+| Midas touring boxes (DL231, DL251, DL15x, DL431 and others) | none | Not supported | an idea for later: [plan](docs/midas-touring-plan.md) |
 
 **Proven** means that this exact firmware has run on a real unit of the same model and revision. **Test** is everything else that can be written. Neither is a statement of
 suitability for live events. See

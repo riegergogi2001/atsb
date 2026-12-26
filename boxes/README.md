@@ -10,7 +10,7 @@
 | Behringer SD8 and SD16, revision B (Lattice FPGA) | Not supported | none | recognised and refused. No unit was seen | refused |
 | [Behringer S32](behringer-s32/README.md) (Lattice FPGA) | Not supported | [S32Flex+ SoundGrid and AoIP](behringer-s32/s32flex-plus/README.md), sources here, no manifest | one unit ran SoundGrid at 48 and 96 kHz and AoIP channel 1 at 48 and 96 kHz; the loader swapped both ways. ATSB Flasher cannot write an S32 | not tried after this firmware |
 | [Midas DL32](midas-dl32/README.md) | Not supported | none, planned next | not here. Julian Ruppel has a SoundGrid port of his own running on one of the old revision | none |
-| Behringer S16, Midas DL8, DL16 | Not supported | none, planned | no unit was seen. Known: [what their official updates say](../docs/original-updates.md) | none |
+| Behringer S16, Midas [DL8](midas-dl8/README.md), [DL16](midas-dl16/README.md) | Not supported | none, planned: [plan](../docs/midas-dl-plan.md) | no unit was seen. Known: [what their official updates say](../docs/original-updates.md) | none |
 
 | Level | Means | In ATSB Flasher |
 |---|---|---|
