@@ -20,6 +20,8 @@ struct MainView: View {
             }
             .disabled(!model.usable)
             .opacity(model.usable ? 1 : 0.5)
+            Theme.line.frame(height: 1)
+            credit
         }
         // As wide as the user likes, exactly as high as the channels need, and never higher than with 16 of them: more scroll inside their list.
         .frame(minWidth: 850, idealWidth: 860, maxWidth: .infinity)
@@ -47,6 +49,19 @@ struct MainView: View {
         } message: { order in
             Text(order.consequence)
         }
+    }
+
+    /// The last line of the window: who made it, and which version it is.
+    private var credit: some View {
+        HStack {
+            Text(ATSBVSCApp.credit)
+            Spacer()
+            Text("\(ATSBVSCApp.name) \(ATSBVSCApp.version)")
+        }
+        .font(Theme.caption)
+        .foregroundStyle(Theme.faintInk)
+        .padding(.horizontal, Theme.inset)
+        .padding(.vertical, 7)
     }
 
     private var confirming: Binding<Bool> {

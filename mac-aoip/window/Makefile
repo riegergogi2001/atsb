@@ -19,6 +19,7 @@ app:
 	rm -rf "$(APP)"
 	mkdir -p "$(APP)/Contents/MacOS"
 	lipo -create build/arm64-apple-macosx/release/ATSBVSC build/x86_64-apple-macosx/release/ATSBVSC -output "$(APP)/Contents/MacOS/ATSB VSC"
+	strip -S "$(APP)/Contents/MacOS/ATSB VSC"      # its debug entries name the folder of whoever built it
 	mkdir -p "$(APP)/Contents/Resources"
 	swift icon/draw.swift build/icon.iconset
 	iconutil -c icns build/icon.iconset -o "$(APP)/Contents/Resources/icon.icns"
