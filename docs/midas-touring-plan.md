@@ -25,7 +25,7 @@ From [issue 8](https://github.com/riegergogi2001/atsb/issues/8). None of it was 
 | Audio over AES50 without a console | works: the DL251 feeds a DP48 directly | in daily use |
 | Gain set over Ethernet | the level rises. The setting stays without the controller, and after a power cycle | heard. How many dB, and at which inputs, is open |
 | 48 V set over Ethernet | the 48 V lamp of the box changes | seen. Not measured at the sockets |
-| Reading the gain back | not found | the answer of the box says only that a command was sent |
+| Reading the gain back | not seen on a real box. The answer to an Ethernet command says only that it was sent. The program of the box has a report of the stored gain and 48 V, by multicast from `225.0.0.20:7050` | the report: only in an emulation of the program. **The request for it can also set values:** listen only, do not send it |
 
 **Do not try command numbers by guessing.** By the same reports, gain and 48 V of neighbouring inputs share numbers, so a wrong kind of command could switch 48 V on.
 
