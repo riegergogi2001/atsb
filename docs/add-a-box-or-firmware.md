@@ -152,20 +152,21 @@ Every word the program shows about a box comes from this file. An unknown or mis
 
 Leave unknown values `null` or the list empty. Never fill them with a guess.
 
-**Optional: a drawing of the front**, `boxes/<box>/front.json`. Without it the box is a plain outline with its name. Draw it from your own
-description or your own photo, never from a picture of the manufacturer. `width` and `height` give the units, `parts` holds:
+**Optional: a drawing of the front**, `boxes/<box>/front.json`. Without it the box is a plain outline with its name. Draw it yourself, from a unit, a photo
+or a product picture: you may measure on it where things are, and the `note` of the file says so. Never put the picture itself, a logo or the lettering of a manufacturer into it. `width` and `height` give the units, `parts` holds:
 
 | `kind` | `at` | More |
 |---|---|---|
-| `case`, `panel` | x, y, width, height | the housing and the front plate. `round`; `tone`: black, grey, or light for a plate with dark words (their `tone`: black) |
-| `rect`, `display` | x, y, width, height | an outline, a dark window. `round` |
+| `case`, `panel` | x, y, width, height | the housing and the front plate. `round`; `tone`: black, grey, blue, or light for a plate with dark words (their `tone`: black) |
+| `grille`, `label` | x, y, width, height | a field of round holes, a strip to write on. `round`; of a grille: how far its corners are cut off |
+| `rect`, `display` | x, y, width, height | an outline, a dark window. `round`; `tone`: cream for an outline, blue for a lit display |
 | `handle` | x, y, height | `align`: left or right, its side of the box; `tone`: black |
 | `hole` | x, y of the middle | of a rack ear |
 | `socket` | x, y of the middle | `male`: an output; `latch`: an input for XLR only; `bare`: round, held by two screws, without a square plate; `pin_up`: an output with its single pin above the other two; `text`: before its number; `size`: its width, 32 without it; `channel`: `in` or `out`, for its level on the live side, only at the usual size |
 | `network`, `usb`, `jack` | x, y of the middle | sockets without a number. `turned`: a network socket on its side |
 | `button`, `knob` | x, y of the middle | `tone` of a button: red; `size` of a knob |
 | `lamp`, `power` | x, y of the middle | a lamp and the sign of the power lamp. `size` of a lamp |
-| `text` | x, y of the base line | `text`, `size`, `bold`, `turned`, `align`: left, right or center |
+| `text` | x, y of the base line | `text`, `size`, `bold`, `turned`, `align`: left, right or center; `tone`: black or cream |
 
 `lit`: `power`, for a lamp that lights up while the box is connected. `repeat`: `{"count", "step": [x, y], "first"}` draws
 a part several times; sockets are numbered from `first`. The program refuses a drawing with an unknown field, a

@@ -12,6 +12,7 @@ from conftest import ROOT  # noqa: E402
 from atsb.devices.front import FrontError, load_front, parse_front  # noqa: E402
 from atsb.ui import theme  # noqa: E402
 from atsb.ui.front_painter import PLAIN  # noqa: E402
+from atsb.ui.front_view import FrontView  # noqa: E402
 from atsb.ui.one_click import State  # noqa: E402
 from atsb.ui.widgets import ElidedLabel  # noqa: E402
 from simulated import SimulatedStagebox  # noqa: E402
@@ -252,3 +253,16 @@ def test_a_wrong_drawing_is_refused(damage, tmp_path):
     with pytest.raises(FrontError):
         load_front(file)
     assert load_front(tmp_path / "nothing.json") is None
+
+
+def test_the_holes_of_a_grille_stay_in_their_place(gui):
+    """Also with cut corners: a hole beside its field would lie on the edge of the box."""
+    parts = [{"kind": "panel", "at": [0, 0, 200, 100], "tone": "blue"}, {"kind": "grille", "at": [50, 20, 100, 60], "round": 23}]
+    view = FrontView()
+    view.show_box(parse_front({"width": 200, "height": 100, "parts": parts}), "Grille")
+    view.resize(800, 400)
+    picture = view.grab().toImage()
+    scale = picture.width() / 200
+    dark = [(x, y) for x in range(2, 198) for y in range(2, 98) if picture.pixelColor(int(x * scale), int(y * scale)).lightness() < 20]
+    assert dark and all(50 <= x <= 150 and 20 <= y <= 80 for x, y in dark)
+    assert not [p for p in dark if p[0] < 58 and p[1] < 28], "the corner is cut off"

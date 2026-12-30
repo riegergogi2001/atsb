@@ -11,12 +11,14 @@ from . import theme
 from .socket_painter import draw_socket
 
 EDGE, FRAME = "#3e424c", "#767c8b"
-CASE = {"": "#17181c", "black": "#17181c", "grey": "#3a3a3d"}
-PANEL = {"": ("#26282e", "#1a1b20"), "black": ("#26282e", "#1a1b20"), "grey": ("#4b4a4c", "#39383b"), "light": ("#94a3a6", "#7f8e91")}   # top, bottom
+CASE = {"": "#17181c", "black": "#17181c", "grey": "#3a3a3d", "blue": "#2350c4"}
+PANEL = {"": ("#26282e", "#1a1b20"), "black": ("#26282e", "#1a1b20"), "grey": ("#4b4a4c", "#39383b"), "light": ("#94a3a6", "#7f8e91"), "blue": ("#255ee0", "#1b3489")}   # top, bottom
 HANDLE = {"": ((0, "#6d7078"), (.35, "#f4f5f7"), (.6, "#b9bcc3"), (1, "#5b5e66")),
           "black": ((0, "#0c0d0f"), (.35, "#4a4d55"), (.6, "#2a2c31"), (1, "#08090a"))}
 BUTTON = {"": "#b9c0cc", "red": "#d8404f"}
-WORDS, FAINT, BRIGHT, INK = "#d5d8df", "#aeb3c0", "#eef0f4", "#1c2022"
+WORDS, FAINT, BRIGHT, INK, CREAM = "#d5d8df", "#aeb3c0", "#eef0f4", "#1c2022", "#f3ecbc"
+GLASS = {"blue": ("#5a62f0", "#8f96ff")}                    # a lit display: its colour, its edge. Every other tone is a dark one
+HOLE, ACROSS, DOWN = 2, 5.8, 5.06                          # of a grille: radius of a hole, from one to the next, from row to row
 LARGER = 1.2               # a socket with a level where no meter stands beside it, as large as on the box
 LAMP_ON, LAMP_OFF = "#ffae1a", "#7b8190"
 PLAIN = Front(566, 246, (Part("case", (2, 4, 562, 238), round=6), Part("panel", (28, 12, 510, 222), round=2),
@@ -80,7 +82,7 @@ class FrontPainter:
         self.p.drawLine(plate.topLeft() + QPointF(part.round + 1, 1), plate.topRight() + QPointF(-part.round - 1, 1))
 
     def _draw_rect(self, part) -> None:
-        self._shape(None, FRAME)
+        self._shape(None, CREAM if part.tone == "cream" else FRAME, .7 if part.tone == "cream" else 1)
         self.p.drawRoundedRect(QRectF(*part.at), part.round, part.round)
 
     def _draw_handle(self, part) -> None:
@@ -124,13 +126,30 @@ class FrontPainter:
 
     def _draw_display(self, part) -> None:
         glass = QRectF(*part.at)
-        self._shape("#050506", "#4a4f5b", .8)
+        self._shape(*GLASS.get(part.tone, ("#050506", "#4a4f5b")), .8)
         self.p.drawRoundedRect(glass, part.round, part.round)
         shine = QLinearGradient(glass.topLeft(), glass.bottomRight())
         for place, strength in ((0, 40), (.42, 14), (.43, 0), (1, 0)):
             shine.setColorAt(place, QColor(255, 255, 255, strength))
         self._shape(shine)
         self.p.drawRoundedRect(glass.adjusted(1, 1, -1, -1), part.round, part.round)
+
+    def _draw_grille(self, part) -> None:
+        """Rows of holes, every second one shifted by half a step. Only whole holes, so the field stays inside of its place."""
+        x, y, width, height = part.at
+        self._shape("#07080c")
+        for row in range(int((height - 2 * HOLE) / DOWN) + 1):
+            low = HOLE + row * DOWN
+            cut = max(0, part.round - min(low, height - low)) * ACROSS / DOWN / 2          # the edge of a cut corner follows the holes
+            at = HOLE + row % 2 * ACROSS / 2
+            while at <= width - HOLE:
+                if cut <= at <= width - cut:
+                    self._disc(x + at, y + low, HOLE)
+                at += ACROSS
+
+    def _draw_label(self, part) -> None:
+        self._shape(CREAM)
+        self.p.drawRoundedRect(QRectF(*part.at), part.round, part.round)
 
     def _draw_hole(self, part) -> None:
         """Of a rack ear: what is behind the box shows through, so it is the darkest place."""
@@ -192,7 +211,7 @@ class FrontPainter:
         self.p.drawLine(QPointF(x, y - 3.2), QPointF(x, y - .4))
 
     def _draw_text(self, part) -> None:
-        colour = INK if part.tone == "black" else BRIGHT if part.bold else FAINT if part.size < 7 else WORDS
+        colour = INK if part.tone == "black" else CREAM if part.tone == "cream" else BRIGHT if part.bold else FAINT if part.size < 7 else WORDS
         self.text(QPointF(*part.at), part.text, part.size, part.align, colour, part.bold, part.turned)
 
     def _draw_socket(self, part) -> None:

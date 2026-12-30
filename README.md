@@ -46,7 +46,7 @@ Every box below has two firmwares of ours, and ATSB Flasher switches between the
 | Behringer [SD8](boxes/behringer-sd8/docs/test-list-rev-b.md) and [SD16](boxes/behringer-sd16/README.md) | B | 8 / 8, 16 / 8 | up to 48 kHz | not yet: meant to be locked off, not measured with this version | No, simulated only |
 | [Midas DL8](boxes/midas-dl8/README.md) | one type | 8 / 8 | up to 48 kHz | not yet: meant to be locked off, not measured with this version | No, simulated only |
 | [Behringer S16](boxes/behringer-s16/README.md), [Midas DL16](boxes/midas-dl16/README.md) | A and B | 16 / 8 | up to 48 kHz | not from us | No, simulated only |
-| Midas touring boxes (DL231, DL251, DL15x, DL431 and others) | | | | | No firmware yet, an idea for later: [plan](docs/midas-touring-plan.md) |
+| Midas touring boxes: DL151 to DL155, DL231, DL251, DL252, DL351, DL431, DL451 | | | | | **Planned**, without a date. No firmware yet: [plan](docs/midas-touring-plan.md) |
 
 **Versions, tests and limits of each one: [all stageboxes](boxes/README.md).** ATSB Flasher shows the same before it writes. **Proven** there means that exactly this firmware has run on a real unit of the same model and revision, **Test** is everything else. Neither says that
 it is fit for a live event.

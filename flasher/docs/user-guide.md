@@ -51,7 +51,7 @@ The **(i)** at the bottom left shows the steps for the selected model.
 The stagebox is detected automatically: its name appears at the top, **Connected** at the right. In normal use, always power it on **without** USB.
 
 The name at the top is a menu with the connected stageboxes, their serial numbers and all known models. For a model marked
-**Not supported**, the page shows its front only: no firmware is available yet, and nothing can be written.
+**Planned**, the page shows its drawing only: there is no firmware yet and no date for it, and nothing can be written.
 
 On a Mac, the last line of the menu is **This Mac**: the place for [ATSB VSC](../../mac-aoip/README.md), a virtual sound card on the audio network. It is in development.
 **Install…** opens its package in the Installer of macOS, which asks for the password of the Mac. **All sound of the Mac stops for a moment**, so close programs that play or

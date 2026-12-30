@@ -14,6 +14,10 @@ the repository as a whole.
 | S32Flex+ SoundGrid and AoIP, sources for the Behringer S32 | [its changelog](boxes/behringer-s32/s32flex-plus/CHANGELOG.md) |
 | ATSB VSC, the virtual sound card for the Mac | [its page](mac-aoip/README.md) |
 
+## ATSB Flasher 0.14.3, 2026-12-30
+
+- **Eleven touring boxes of Midas are shown as Planned**, each with a drawing of its blue front: DL151 to DL155, DL231, DL251, DL252, DL351, DL431 and DL451. There is no firmware for them and no date, and nothing can be written to them: [plan](docs/midas-touring-plan.md).
+
 ## ATSB Flasher 0.14.2, 2026-12-29
 
 - **Every box of revision B but the S32: SoundGrid 1.7.1 and AoIP 0.3.5, simulated only.** The first two real SD8 of this revision showed two faults of ours ([issue 4](https://github.com/riegergogi2001/atsb/issues/4),

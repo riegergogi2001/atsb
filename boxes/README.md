@@ -23,12 +23,14 @@
 | [Behringer S16](behringer-s16/README.md), revision A (Xilinx FPGA) | Simulated | [ATSB for SoundGrid](behringer-sd16/soundgrid/README.md) 1.7.0, up to 48 kHz, 270 pages | simulated only, no unit was seen | can be written, level Test: simulated only. Nobody has reported yet that the original firmware came back after an ATSB firmware. Our files are larger than the original |
 | [Behringer S16](behringer-s16/README.md), revision A (Xilinx FPGA) | Simulated | [ATSB for AoIP](behringer-sd16/aoip/README.md) 0.3.4, up to 48 kHz, 290 pages | simulated only, no unit was seen | see above |
 | [Behringer S16](behringer-s16/README.md), revision B (Lattice FPGA) | Simulated | [ATSB for SoundGrid](behringer-sd16/soundgrid/README.md) 1.7.1 and [ATSB for AoIP](behringer-sd16/aoip/README.md) 0.3.5, up to 48 kHz. No gain and no 48 V from us | simulated only, no unit was seen | can be written, level Test: simulated only. Nobody has reported yet that the original firmware came back after an ATSB firmware |
+| Midas DL151, DL152, DL153, DL154, DL155, DL231, DL251, DL252, DL351, DL431, DL451 | Planned | none yet, and no date: [plan](../docs/midas-touring-plan.md) | nothing, no unit was seen | ATSB does not know these boxes well enough to write anything to them |
 
 | Level | Means | In ATSB Flasher |
 |---|---|---|
 | **Proven** | exactly this firmware was written to a real unit of this model, revision and controller version, and ran there | written with one click; with **Check** and a warning first where nobody has put the original back after an ATSB firmware |
 | **Simulated**, in the program "Test" | not proven on a real unit: only simulated, only a first short run, or a file that nobody vouches for | **Check** opens a page with what to watch out for; one more press writes it |
-| **Not supported** | ATSB knows its name, and has no firmware for it | nothing is written |
+| **Not supported** | a revision that ATSB knows and has no firmware for | nothing is written |
+| **Planned** | we want to support this model later. No firmware, no date | its drawing is shown, nothing is written |
 
 "Proven" does not mean fit for a show. It counts only from a manifest in this folder: a package that somebody adds on his computer
 cannot call itself proven.

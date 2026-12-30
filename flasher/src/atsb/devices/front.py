@@ -8,11 +8,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # Numbers in `at`. case, panel: x, y, width, height of the housing and of the front plate. handle: x, y, height. rect: an outline.
-# display: the dark window of one. network: a socket for a network plug. hole: of a rack ear. jack: for headphones. power: the sign of
+# grille: a field of round holes. label: a strip to write on. display: the dark window of one. network: a socket for a network plug. hole: of a rack ear. jack: for headphones. power: the sign of
 # the power lamp. The others: x, y of the middle.
-KINDS = {"case": 4, "panel": 4, "rect": 4, "display": 4, "handle": 3, "network": 2, "usb": 2, "socket": 2, "jack": 2, "knob": 2, "button": 2,
+KINDS = {"case": 4, "panel": 4, "rect": 4, "grille": 4, "label": 4, "display": 4, "handle": 3, "network": 2, "usb": 2, "socket": 2, "jack": 2, "knob": 2, "button": 2,
          "hole": 2, "lamp": 2, "power": 2, "text": 2}
-TONES = ("", "black", "grey", "light", "red")                                       # "": the usual colour of the part
+TONES = ("", "black", "grey", "light", "red", "blue", "cream")                                       # "": the usual colour of the part
 PLATE = 32                                                                 # width of a socket, unless it has a size
 LIT = ("power",)                                                           # what the program knows while a box is connected
 MAX_PARTS = 500
@@ -27,7 +27,7 @@ class FrontError(ValueError):
 
 @dataclass(frozen=True)
 class Part:
-    """`at`: see KINDS. `align`: of a text, or the side of a handle. `lit`: when a lamp lights up. `text`: the words, for a socket what
+    """`at`: see KINDS. `round`: of the corners; of a grille, how far they are cut off. `align`: of a text, or the side of a handle. `lit`: when a lamp lights up. `text`: the words, for a socket what
     stands before its number. `size`: height of letters, width of a lamp, a knob or a socket. `turned`: a text that runs down, or a network socket that lies on its side.
     `male`: a socket with pins, an output. `latch`: an input for XLR only, others take a jack too. `bare`: a round
     socket held by two screws, without a square plate. `pin_up`: an output whose single pin is above the other two. `tone`: another colour than the

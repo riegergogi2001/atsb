@@ -1,4 +1,4 @@
 """ATSB Flasher: writes a firmware, or the original one, to a supported stagebox."""
 
-__version__ = "0.14.2"
+__version__ = "0.14.3"
 APP_NAME = "ATSB Flasher"

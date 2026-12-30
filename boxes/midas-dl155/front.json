@@ -1,0 +1,29 @@
+{
+  "note": "The blue front, drawn by us, with the places of its parts measured on product pictures of the maker. The sockets are on the other side. Plain letters, no logo and no lettering of the maker.",
+  "width": 594,
+  "height": 109,
+  "parts": [
+    {"kind": "case", "at": [1, 1, 592, 107], "round": 2, "tone": "blue"},
+    {"kind": "panel", "at": [1, 1, 592, 107], "round": 2, "tone": "blue"},
+    {"kind": "hole", "at": [10.8, 7.4]},
+    {"kind": "hole", "at": [10.8, 101.4]},
+    {"kind": "hole", "at": [583.2, 7.4]},
+    {"kind": "hole", "at": [583.2, 101.4]},
+    {"kind": "text", "at": [297.0, 26.7], "text": "DL155", "size": 14, "align": "center", "tone": "cream", "bold": true},
+    {"kind": "grille", "at": [46.0, 11.5, 97.3, 86.1], "round": 43},
+    {"kind": "rect", "at": [154.8, 42.0, 67.6, 24.5], "round": 2, "tone": "cream"},
+    {"kind": "text", "at": [188.6, 48.3], "text": "PSU", "size": 4, "align": "center", "tone": "cream"},
+    {"kind": "lamp", "at": [166.7, 56.1], "size": 3.6, "repeat": {"count": 5, "step": [11.1, 0.0]}},
+    {"kind": "rect", "at": [225.0, 42.0, 24.5, 24.5], "round": 2, "tone": "cream"},
+    {"kind": "text", "at": [237.2, 48.3], "text": "ETHERNET", "size": 3.6, "align": "center", "tone": "cream"},
+    {"kind": "lamp", "at": [237.2, 56.1], "size": 3.6},
+    {"kind": "rect", "at": [252.1, 42.0, 40.5, 24.5], "round": 2, "tone": "cream"},
+    {"kind": "text", "at": [272.3, 48.3], "text": "AES50", "size": 4, "align": "center", "tone": "cream"},
+    {"kind": "lamp", "at": [269.2, 56.1], "size": 3.6, "repeat": {"count": 2, "step": [6.3, 0.0]}},
+    {"kind": "lamp", "at": [269.2, 62.7], "size": 3.6, "repeat": {"count": 2, "step": [6.3, 0.0]}},
+    {"kind": "display", "at": [305.5, 44.9, 80.2, 18.9], "round": 1, "tone": "blue"},
+    {"kind": "text", "at": [310.7, 57.5], "text": "DL155", "size": 8, "align": "left", "tone": "cream"},
+    {"kind": "button", "at": [411.3, 45.3], "repeat": {"count": 2, "step": [18.6, 0.0]}},
+    {"kind": "button", "at": [411.3, 63.9], "repeat": {"count": 2, "step": [18.6, 0.0]}}
+  ]
+}

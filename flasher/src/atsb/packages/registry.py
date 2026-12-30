@@ -18,7 +18,7 @@ from ..devices.front import load_front
 from ..devices.schema import validate_box
 from ..flashing.factory import OfficialUpdate, holds_manufacturer_content
 from ..platform.paths import SOURCE
-from .levels import KNOWN, PROVEN, SIMULATED
+from .levels import KNOWN, PLANNED, PROVEN, SIMULATED
 from .local import LocalPackages, Owners
 from .manifest import ManifestError, same_content, validate_manifest, version_key
 from .package import Package
@@ -244,7 +244,9 @@ class Registry:
                    for r in ([revision] if revision else definition.supported_revisions))
 
     def level(self, definition: DeviceDefinition) -> str:
-        """The best level of the firmwares that the program knows for a box."""
+        """The best level of the firmwares that the program knows for a box. A box that is not enabled is one that we want to support later."""
+        if not definition.enabled:
+            return PLANNED
         found = {p.data.get("level", SIMULATED) for p in self.firmware if p.device == definition.id
                  and {r.id for r in definition.supported_revisions} & set(p.revisions)}
         return next((x for x in (PROVEN, SIMULATED) if x in found), KNOWN)

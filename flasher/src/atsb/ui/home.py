@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
 
 from ..core.errors import ManagerError
 from ..operations.choices import versions_for
-from ..packages.levels import KNOWN, PROVEN, SHORT, SIMULATED
+from ..packages.levels import KNOWN, PLANNED, PROVEN, SHORT, SIMULATED
 from . import theme
 from .firmware_panel import FirmwarePanel
 from .front_view import FrontView
@@ -254,7 +254,7 @@ class HomePage(QWidget):
         elif error:
             status, state = "blocked", "USB error"
         elif definition and not definition.enabled:
-            status, state = "neutral", SHORT[KNOWN]
+            status, state = "neutral", SHORT[PLANNED]
         elif len(devices or ()) > 1:
             status, state = "warning", f"{len(devices)} connected"
         else:
@@ -278,7 +278,7 @@ class HomePage(QWidget):
             return ()
         units = [Entry(d.name, self._number(d, devices) or TWINS, lambda k=d.key: self.pick(k), d is device, bool(self._number(d, devices)))
                  for d in devices]
-        models = [Entry(d.marketing_name, "" if d.enabled else SHORT[KNOWN], lambda i=d.id: self.pick_model(i), d is definition and not device)
+        models = [Entry(d.marketing_name, "" if d.enabled else SHORT[PLANNED], lambda i=d.id: self.pick_model(i), d is definition and not device)
                   for d in sorted(self.s.registry.devices, key=lambda d: (not d.enabled, d.marketing_name)) if d not in [u.definition for u in devices]]
         mac = (Entry(), Entry("This Mac", "ATSB VSC", self.mac_wanted.emit)) if sys.platform == "darwin" else ()
         return (*units, *([Entry()] if units and models else []), *models, *mac)

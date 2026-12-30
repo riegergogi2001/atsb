@@ -51,7 +51,7 @@ def ready(box, device, choice, no_file: bool, warning: str, problem: Problem | N
     if problem:
         return Line(problem.words, Info(lines=problem.lines), problem.head, "warning" if problem.head else "")
     if not choice:
-        return Line("No firmware available for this stagebox", Info(lines=box.limitations[:3]))
+        return Line("Planned. No firmware for this stagebox yet", Info(lines=box.limitations[:3]))
     if no_file:
         official = choice.wanted
         return Line("Official file required" if choice.needs else "Firmware file required", Info(lines=(

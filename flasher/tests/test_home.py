@@ -218,20 +218,20 @@ def test_a_model_of_the_list_while_another_box_is_connected(gui, services, facto
 
 def test_the_menu_has_every_model_and_says_which_have_no_firmware(gui, unit):
     """Those come last. Nothing can be written on their page, with or without another box connected."""
-    assert [x for x in gui.entries() if x != "This Mac ATSB VSC"] == ["Behringer SD16", "Behringer SD8", *(f"{name} Not supported" for name in (
+    assert [x for x in gui.entries() if x != "This Mac ATSB VSC"] == ["Behringer SD16", "Behringer SD8", *(f"{name} Planned" for name in (
         "Behringer S16", "Behringer S32", "Midas DL16", "Midas DL32", "Midas DL8"))]
     gui.w.action("Supported stageboxes").trigger()
     gui.idle()
     text = gui.text()
-    for word in ("Behringer SD8", "Behringer S32", "Proven", "Not supported"):
+    for word in ("Behringer SD8", "Behringer S32", "Proven", "Planned"):
         assert word in text, word
     gui.w.open_home()
     for connected in ((), (unit,), (unit, SimulatedStagebox("SD16 03.00", serial="SIM2"))):
         gui.connect(*connected)
         for name in ("S16", "S32", "DL16", "DL32", "DL8"):
-            gui.pick_box(f" {name} Not supported")
-            assert gui.box_name().endswith(f" {name}") and "Not supported" in gui.text()
-            assert "No firmware available for this stagebox" in gui.text() and not cards(gui) and not gui.bar.write.isVisible()
+            gui.pick_box(f" {name} Planned")
+            assert gui.box_name().endswith(f" {name}") and "Planned" in gui.text()
+            assert "Planned. No firmware for this stagebox yet" in gui.text() and not cards(gui) and not gui.bar.write.isVisible()
     assert not unit.reports
 
 

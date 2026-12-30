@@ -1,0 +1,14 @@
+{
+  "id": "midas-dl152",
+  "manufacturer": "Midas",
+  "model": "DL152",
+  "enabled": false,
+  "backend": null,
+  "usb_vid": null,
+  "product_pattern": null,
+  "revisions": [],
+  "controller_versions": null,
+  "limitations": [
+    "Planned, without a date. ATSB has no firmware for it. Nothing is built, and it is not known yet how a firmware of ours would get into the box."
+  ]
+}

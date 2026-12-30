@@ -2,14 +2,15 @@
 
 Copyright (c) 2026 Rieger Gergő and the ATSB contributors.
 
-**An idea for later. Nothing has been built, and ATSB Flasher does not know these boxes.** They are the large ones for the PRO, XL8 and Heritage-D consoles. One of them costs many times an SD16, so nothing is written to one
+**Planned, without a date. Nothing has been built.** ATSB Flasher shows these boxes with a drawing and the word **Planned**, and writes nothing to them. They are the large ones for the PRO, XL8 and Heritage-D consoles. One of them costs many times an SD16, so nothing is written to one
 before the open questions below have answers.
 
 | Box | What it is | How known |
 |---|---|---|
 | DL251 | 48 inputs, 16 outputs, 3 AES50 ports, Ethernet for control | External: Midas |
+| DL252 | the DL251 the other way round: 16 inputs, 48 outputs | External: Midas |
 | DL231 | 24 inputs with two preamps each, 24 outputs, 4 AES50 ports, Ethernet for control, 48 and 96 kHz | External: Midas |
-| DL151, DL152, DL153, DL154, DL155 | smaller boxes of the same family | External: named by dealers as usable with the Heritage-D |
+| DL151, DL152, DL153, DL154, DL155 | smaller boxes of the same family, 2 units high, 2 AES50 ports: 24 inputs; 24 outputs; 16 and 8; 8 and 16; 8 and 8 with 8 channels of AES3 each way | External: Midas |
 | DL431 | splitter: 24 inputs with three preamps each, AES50 | External: Midas |
 | DL351, DL451 | frames for cards: up to 64 x 64 and 24 x 24 | External: Midas |
 | FPGA, processor, how they are updated, way back to the original firmware | **Unknown**, but for the DL251 below | an updater of Midas for the DL231 and DL251 exists |

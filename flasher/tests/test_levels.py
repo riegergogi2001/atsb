@@ -14,7 +14,7 @@ from atsb.operations.base import Job, Outcome
 from atsb.operations.choices import versions_for
 from atsb.operations.firmware import InstallFirmware, RestoreFactory, unproven
 from atsb.operations.package_maker import make_package, recognise
-from atsb.packages.levels import KNOWN, PROVEN, SIMULATED
+from atsb.packages.levels import KNOWN, PLANNED, PROVEN, SIMULATED
 from atsb.packages.registry import Registry
 from atsb.platform.paths import SOURCE
 from simulated import SimulatedStagebox
@@ -176,7 +176,7 @@ def test_original_firmware(services, factory_file, usb):
 def test_level_of_a_box(make_services, resource_copy, services):
     def levels(s):
         return {d.model: s.registry.level(d) for d in s.registry.devices}
-    assert levels(services)["SD8"] == PROVEN and levels(services)["S32"] == KNOWN
+    assert levels(services)["SD8"] == PROVEN and levels(services)["S32"] == PLANNED
     change_manifest(resource_copy, level="simulated")
     assert levels(make_services(root=resource_copy))["SD8"] == SIMULATED
     change_manifest(resource_copy, revisions=["B"])

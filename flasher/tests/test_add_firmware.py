@@ -8,7 +8,7 @@ from PySide6.QtWidgets import QFileDialog  # noqa: E402
 from conftest import UPDATE, placeholder_bit  # noqa: E402
 from firmware_files import make  # noqa: E402
 from invented import LanternBackend, Unit, bare_services, files  # noqa: E402, F401
-from atsb.packages.levels import KNOWN, PROVEN, SIMULATED  # noqa: E402
+from atsb.packages.levels import KNOWN, PLANNED, PROVEN, SIMULATED  # noqa: E402
 from simulated import SimulatedStagebox  # noqa: E402
 
 
@@ -147,8 +147,8 @@ def test_all_boxes(gui, services, tmp_path):
     for d in services.registry.devices:
         assert d.marketing_name in text
     assert "Second 0.1.0 (local)" in text and "Revision B (Lattice FPGA)" in text and "ATSB for SoundGrid, file not added" in text
-    assert "2 of 7 models are supported." in page.bar.status.accessibleName()
-    assert {services.registry.level(d) for d in services.registry.devices} == {PROVEN, KNOWN} and SIMULATED
+    assert "2 models are supported, 5 more are planned." in page.bar.status.accessibleName()
+    assert {services.registry.level(d) for d in services.registry.devices} == {PROVEN, KNOWN, PLANNED} and SIMULATED
     gui.shot("all-boxes")
     gui.click("Back")
     gui.w.action("Supported stageboxes").trigger()

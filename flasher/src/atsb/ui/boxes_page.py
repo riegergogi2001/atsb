@@ -6,7 +6,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QGridLayout, QVBoxLayout, QWidget
 
 from ..operations.choices import versions_for
-from ..packages.levels import KNOWN, MEANING, PROVEN, SHORT, SIMULATED
+from ..packages.levels import KNOWN, MEANING, PLANNED, PROVEN, SHORT, SIMULATED
 from . import theme
 from .front_view import FrontView
 from .info_button import Info, InfoButton
@@ -43,7 +43,7 @@ class BoxesTable(QWidget):
             self._grid.addWidget(line(), self._grid.rowCount(), 0, 1, len(HEADINGS))
             lines = [self._firmware(d, c) for versions in versions_for(self.s, d) for c in versions]
             lines += [(r.name, KNOWN) for r in d.revisions if r not in d.supported_revisions]
-            lines = lines or [("", registry.level(d))]
+            lines = lines or [("No firmware yet", registry.level(d))]
             first = self._grid.rowCount()
             self._grid.addWidget(self._box(d), first, 0, len(lines) + 1, 1, Qt.AlignTop)
             self._grid.setRowStretch(first + len(lines), 1)      # an empty row takes what the drawing is higher than the lines
@@ -97,7 +97,7 @@ class BoxesPage(QWidget):
         super().__init__()
         self.s = services
         outer = page_layout(self)
-        levels = InfoButton("the levels", lambda: Info(lines=tuple(f"{SHORT[x]}: {MEANING[x]}" for x in (PROVEN, SIMULATED, KNOWN))))
+        levels = InfoButton("the levels", lambda: Info(lines=tuple(f"{SHORT[x]}: {MEANING[x]}" for x in (PROVEN, SIMULATED, KNOWN, PLANNED))))
         outer.addWidget(page_head("Supported stageboxes", levels))
         area, inner = scroll(spacing=0)
         self.table = BoxesTable(services)
@@ -114,5 +114,7 @@ class BoxesPage(QWidget):
     def showEvent(self, event) -> None:
         self.table.refresh()
         boxes = self.s.registry.devices
-        self.bar.say(f"{sum(d.enabled for d in boxes)} of {len(boxes)} models are supported.")
+        ready = sum(d.enabled for d in boxes)
+        planned = len(boxes) - ready
+        self.bar.say(f"{ready} models are supported" + (f", {planned} more are planned." if planned else "."))
         super().showEvent(event)

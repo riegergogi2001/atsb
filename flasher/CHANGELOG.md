@@ -1,5 +1,11 @@
 # Changelog of ATSB Flasher
 
+## 0.14.3, 2026-12-30
+
+- **Eleven touring boxes of Midas are shown as Planned**, each with a drawing of its blue front: DL151 to DL155, DL231, DL251, DL252, DL351, DL431 and DL451. There is no firmware for them and no date, and nothing can be written to them: [plan](../docs/midas-touring-plan.md).
+- A model without a firmware is marked **Planned** now, not "Not supported". That word stays for a revision without a firmware.
+- The firmware inside is the same as in 0.14.2.
+
 ## 0.14.2, 2026-12-29
 
 - **Every box of revision B but the S32 (Behringer SD8, SD16 and S16, Midas DL8, DL16 and DL32) gets ATSB for SoundGrid 1.7.1 and ATSB for AoIP 0.3.5, simulated only.** They take the place of 1.7.0 and 0.3.4, with which two real SD8 showed faults of ours: no link at port A, so no IP address and no

@@ -14,7 +14,7 @@ from atsb.devices.base import RawDevice, identify
 from atsb.devices.schema import BoxError, validate_box
 from atsb.flashing.backends import hid_blocks, sdx_hid
 from atsb.operations.services import Services
-from atsb.packages.levels import KNOWN, PROVEN, SIMULATED, WORD
+from atsb.packages.levels import PLANNED, PROVEN, SIMULATED, WORD
 from atsb.packages.local import LocalPackages
 from atsb.packages.manifest import version_key
 from atsb.packages.registry import Registry
@@ -101,6 +101,15 @@ def test_table_of_the_boxes(registry):
         assert any(d.model in r.split("|")[1] and r.split("|")[2].strip(" *") == WORD[registry.level(d)] for r in rows), d.id
 
 
+def test_a_planned_box_can_only_be_looked_at(registry):
+    """The touring boxes are in the program so that their owners see them coming: with a drawing, and with nothing that could be taken for a way to write them."""
+    planned = [d for d in registry.devices if not d.enabled]
+    assert {d.model for d in planned} >= {"DL151", "DL152", "DL153", "DL154", "DL155", "DL231", "DL251", "DL252", "DL351", "DL431", "DL451"}
+    for d in planned:
+        assert registry.level(d) == PLANNED and registry.fronts[d.id] and "without a date" in d.limitations[0], d.id
+        assert not (d.revisions or d.backend or d.usb_vid or d.firmware_choices) and not [p for p in registry.firmware if p.device == d.id], d.id
+
+
 def test_every_enabled_box_is_the_only_one_that_matches(registry):
     for d in (d for d in registry.devices if d.enabled):
         assert d.id in PRODUCTS, f"{d.id}: say in PRODUCTS what a unit calls itself"
@@ -123,7 +132,7 @@ def test_templates_are_accepted_as_they_are(tmp_path, monkeypatch, usb, open_win
         monkeypatch.setattr(module, "HidApi", lambda usb_ids: OwnBoxes(usb, usb_ids))
     s = Services(paths, r := Registry(root, LocalPackages(paths.local_firmware)), lock_file=tmp_path / "lock")
     box = next(d for d in r.devices if d.id == "maker-model")
-    assert r.level(box) == KNOWN and not box.supported_revisions
+    assert r.level(box) == PLANNED and not box.supported_revisions
     p = next(p for p in r.firmware if p.root.name == "my-firmware")
     assert p.data["level"] == SIMULATED and not [k for k in REQUIRED if not p.data.get(k)]
     usb.devices.clear()
