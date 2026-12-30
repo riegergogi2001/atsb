@@ -33,6 +33,7 @@ SoundGrid box at all rates.
 
 **Look at the page first:** at 48 kHz it must show 48000 Hz for the PLL. If not, stop there and report the number. Then at the ports: `up` without a speed at both, with a cable in one only, means that our image has not found two
 network chips. Then use port A: with SoundGrid a cable in B alone gives [no network](../../docs/lineup.md#the-network-chips-of-the-lattice-boards).
+**If there is no network with a cable in one socket only, plug in both:** which network chip is port A is not known on this box.
 
 **Hear every output once before anything is connected.** Which outputs share a line was read from the original image by simulation, and on the [DL32](../midas-dl32/README.md) such a reading was wrong by one line, as a real
 S32 showed. Here the same mistake would put outputs 7 and 1 on one converter, which nobody builds, so it is unlikely; that 1 to 4 and 5 to 8 have changed places cannot be ruled out.

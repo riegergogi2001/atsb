@@ -133,7 +133,7 @@ usually come first. That one address is enough for both chips, and that the ones
 a microsecond after the end of the reset, and the KSZ8081 wants 100 of them before it is spoken to, so whether the chips take it is not known. `boxes/shared/lattice/rtl/mdio_poll.v` looks for them at every start:
 
 1. 20 ms after their reset it reads who is at address 0. Two KSZ8081 both answer there, with the same number.
-2. Only if that is a KSZ8081 it writes the one bit that ends this (register `0x16`, B-CAST_OFF). A LAN8720A is never written.
+2. Only if that is a KSZ8081 it writes the one bit that ends this (register `0x16`, B-CAST_OFF). With two LAN8720A there is no write at all. No box with one of each is known; there, a LAN8720A at address 0 would hear this write too.
 3. It asks the addresses 0 to 7. The first chip is port A, the second port B; so it is on the S32, and it fits what was found on the SD8. On the other boxes nobody has looked. If it is the other way round there, the box sends to the socket without a cable: **no network with one cable in A or B: plug in both.**
    Then it writes that bit once more, and again after every round of reading, 1.5 ms: a chip that wakes late or starts again by itself answers at address 0 as well, and would speak against the other one for as long as the box runs.
 4. If there are not two answers, it searches seven times more, 7 ms in all. Then both ports count as plugged in, so that the box goes on the network at port A all the same.
@@ -145,14 +145,15 @@ test image and the simulation show. One chip that answers may be two at the same
 **Open, for the first real box: how the chips are strapped.** Our gateware never writes register 0, so they run as their straps say, and it needs auto-negotiation or the same fixed setting at the other end. The originals
 ask for a fixed 100 Mbit/s, so a board may have auto-negotiation off without anybody noticing. In a KSZ8081RNA or RND that strap means 10 Mbit/s too, which our gateware does not speak; in any chip a switch then takes half
 duplex. It was the same up to 0.14.0. To read with a cable to a switch, for both ports: register 0, bit 12 (slot 0 of `mdio_poll.v`), and the speed (slot 7). The web page shows the speed; register 0 no image shows yet.
-No write is added before that is known: a LAN8720A is never written.
+No other write is added before that is known.
 
 Up to SoundGrid 1.7.0 and AoIP 0.3.4 all of them but the DL32 asked the addresses 0 and 1 for ever. With two KSZ8081 that gives port B no link, and port A one that depends on both cables. **Seen on two real SD8** by their owners: a build of these files had no link with a cable in A alone, and with SoundGrid 1.7.0 the LED
 of port A blinked red and the web page never came, while LV1 worked with the box ([issue 4](https://github.com/riegergogi2001/atsb/issues/4)). **What a missing link does:** IPv4 never starts; the LED says so; the program never tries another
 instant at which the network inputs are taken (`fw/rxphase.c`), so 1.7.0 stayed on the first one, right or not; and the original controller hears "no link" (`mcu_bus.v`). In the simulation audio goes on both ways all the same. That
 settles nothing for a real box: the simulated network chip suits the first instant, and the simulated controller opens the outputs whatever it hears of the link. So silent outputs, rising errors and missing routes, which another owner of an SD8
 saw with 1.7.0, **may come from the missing link, and the simulation cannot answer it.** One good frame is enough to stay on an instant for good, so a poor one shows by the wrong checks on the page, not by a change. The search as it is now is **simulated only**, with models of both chips at the
-addresses 0/3, 0/1 and 1/3, one chip alone, none, two at the same address, a chip that wakes late at any moment of the search, falls silent or starts again alone, and a line without a strong pull-up: `make -C boxes/shared/lattice test-phys`. What a KSZ8081
+addresses 0/3, 0/1 and 1/3, one chip alone, none, two at the same address, a chip that wakes late, at three moments of the search, falls silent or starts again alone, and a line without a strong pull-up: `make -C boxes/shared/lattice test-phys`. **Not covered:** two chips at 1 and 3, of which
+one wakes during the last of the eight tries. The ports would then be mapped wrongly until power-off. With a chip at address 0 this cannot happen. What a KSZ8081
 does was compared with its data sheet (Microchip DS00002199A, the RNA and RND, which have 0 or 3); which letter stands on the chips of an SD8 is not known.
 
 **The clock of the network** is made from the 16 MHz crystal, and every reset of the box waits until that PLL has locked. Up to those versions its phase detector ran at 4 MHz, and the data sheet of the ECP5 (FPGA-DS-02012-3.4, table 3.23) asks for

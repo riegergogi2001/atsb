@@ -12,7 +12,24 @@ before the open questions below have answers.
 | DL151, DL152, DL153, DL154, DL155 | smaller boxes of the same family | External: named by dealers as usable with the Heritage-D |
 | DL431 | splitter: 24 inputs with three preamps each, AES50 | External: Midas |
 | DL351, DL451 | frames for cards: up to 64 x 64 and 24 x 24 | External: Midas |
-| FPGA, processor, how they are updated, way back to the original firmware | **Unknown** | an updater of Midas for the DL231 and DL251 exists |
+| FPGA, processor, how they are updated, way back to the original firmware | **Unknown**, but for the DL251 below | an updater of Midas for the DL231 and DL251 exists |
+
+### What an owner of a DL251 reports
+
+From [issue 8](https://github.com/riegergogi2001/atsb/issues/8). None of it was checked by us.
+
+| Point | Reported | How |
+|---|---|---|
+| FPGA | Xilinx Spartan-3 XC3S4000 | read from the files of the update, not from the board |
+| Processor | ARM920T, with Linux | log of the box, and the files of the update |
+| Audio over AES50 without a console | works: the DL251 feeds a DP48 directly | in daily use |
+| Gain set over Ethernet | the level rises. The setting stays without the controller, and after a power cycle | heard. How many dB, and at which inputs, is open |
+| 48 V set over Ethernet | the 48 V lamp of the box changes | seen. Not measured at the sockets |
+| Reading the gain back | not found | the answer of the box says only that a command was sent |
+
+**Do not try command numbers by guessing.** By the same reports, gain and 48 V of neighbouring inputs share numbers, so a wrong kind of command could switch 48 V on.
+
+For way A this means that audio and gain can be separate: a bridge may carry the audio while something else sets the gain over Ethernet.
 
 ## Two ways
 

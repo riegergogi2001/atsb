@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
 // The search for the network chips and the rounds behind it (rtl/mdio_init.v, rtl/mdio_poll.v), connected as top.v does with KSZ_PHYS, against two models of a chip on one wire.
 // KIND: 0 no chip, 1 LAN8720A, 2 KSZ8081, for A_ and B_ each, with its address and speed. Every combination of cables, and each change from one to another while the rounds run.
+// A change is waited for 500 us. The link of one port is read in every fourth frame of 46 us, a lost link stands in the register until it is read once, and the write of the round can come between: 414 us.
 // LATE_NS: the second chip wakes that much later. SLOW_NS: no strong pull-up; the line keeps its level for so long after the last one lets go of it. For two chips only.
 `timescale 1ns/1ps
 module tb;
@@ -77,14 +78,14 @@ module tb;
         calm = 1;
         #1700000;
         for (c = 0; c < 4; c = c + 1) for (d = 0; d < 4; d = d + 1) begin
-            cable = c; #400000;
+            cable = c; #500000;
             must(link === (BOTH ? c : 3), "link, before the change");
-            cable = d; #400000;
+            cable = d; #500000;
             must(link === (BOTH ? d : 3), "link, after the change");
         end
         if (BOTH) begin                  // a loss shorter than the time between two reads is seen all the same
-            cable = 3; #400000 cable = 1; #2000 cable = 3;
-            d = 0; for (c = 0; c < 400; c = c + 1) begin #1000 if (link === 2'b01) d = 1; end
+            cable = 3; #500000 cable = 1; #2000 cable = 3;
+            d = 0; for (c = 0; c < 500; c = c + 1) begin #1000 if (link === 2'b01) d = 1; end
             must(d == 1 && link === 2'b11, "a short loss of port B");
         end
         if (CHIPS) begin
@@ -99,10 +100,10 @@ module tb;
         end else must(regs[255:128] === {16'd0, 16'hFFFF, 96'd0}, "registers of port B without a chip");
         must(`A_KIND == 2 || `B_KIND == 2 ? writes >= 1 : writes == 0, "number of writes");
         if (BOTH) begin                  // a chip that falls silent has no link, and the other one keeps its own
-            calm = 0; cable = 3; #400000 awake = 0; #400000 must(link === 2'b01, "a link of a chip that does not answer"); awake = 1;
+            calm = 0; cable = 3; #500000 awake = 0; #500000 must(link === 2'b01, "a link of a chip that does not answer"); awake = 1;
             // It is back, and has forgotten the write: two rounds later it must be quiet at address 0, and each port have its own link again.
             #3200000 calm = 1;
-            for (c = 0; c < 4; c = c + 1) begin cable = c; #400000 must(link === c, "link, after one chip has started again by itself"); end
+            for (c = 0; c < 4; c = c + 1) begin cable = c; #500000 must(link === c, "link, after one chip has started again by itself"); end
             must(regs[16*7 +: 3] === A_SPEED && regs[16*15 +: 3] === B_SPEED, "speed, after one chip has started again by itself");
         end
         // A reset of the chips, as after a loss of the clock: all again.
