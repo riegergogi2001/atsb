@@ -21,8 +21,9 @@
 //
 // Another FPGA or another box: write this file anew, it is the one that knows the board. docs/porting.md goes through it part by part. The parts of Xilinx in it are the
 // input buffers and clock buffers (IBUFG, IBUF, BUFG), the clock manager (DCM_SP: 100 MHz from 16), the flip-flops in the pads (IOB) and JTAG (BSCAN_SPARTAN3A).
-// MCU_PLL: what register 0x0B holds while the controller talks to the PLL, 0 on the SD8 and SD16. MAIL_LOCKED: of a message to the controller only the two words of its head get into the
-// mailbox, those with gain and 48 V are always 0: for a board that must never ask for them, whatever the program does.
+// FPGA_SETS_PLL: the clock chip gets its settings and 64 x Fs from the FPGA and hears nothing of the controller (boxes/shared/lattice/rtl/clock_chip.v), for a board on which it gives no clock else.
+// PREAMP_WORD_LINE: one line more, ada_word_n, low while a word goes to the preamps; its rise is the latch pulse of boards whose latch rests high (SD8 and SD16 revision B, DL8).
+// MCU_PLL: what register 0x0B holds while the controller talks to the PLL, 0 on the SD8 and SD16.
 `ifndef MCU_PLL
 `define MCU_PLL 3'd0
 `endif
@@ -37,11 +38,6 @@
 `define SPEED_AT 0
 `else
 `define SPEED_AT 2
-`endif
-`ifdef MAIL_LOCKED
-`define MCU_MAIL (mb_a < 4'd2 ? mb_wd : 32'd0)
-`else
-`define MCU_MAIL mb_wd
 `endif
 module top #(
     parameter RXPHASE = 1,               // sampling instant of the reception at power-up, see ../base/sd16/rtl/eth/rmii_in.v
@@ -66,6 +62,9 @@ module top #(
     // ADDA board: converters (TDM), control ports and preamp chain (74HCT595)
     output mclk, output bclk, output fsync, input adc_d0, input adc_d1, output dac_d0,
     output ada_sclk, output ada_sdout, output ada_slat, output ada_soen_n,
+`ifdef PREAMP_WORD_LINE
+    output ada_word_n,
+`endif
     output cs_ad_n, output cs_da_n, output adda_rst_n
 `endif
 `ifndef AES_PINS_OFF
@@ -300,6 +299,7 @@ module top #(
     wire [31:0] mb_wd;
     wire [15:0] mb_acks, mb_reads;
     wire rp_act, rp_sclk, rp_sdo;                        // word sent again to the preamps (mcu_bus)
+    wire rp_word;                                        // from the first to behind the last bit of such a word
     wire rp_busy, ds_act, ds_cs_n, ds_sclk, ds_sdo;      // the preamp word goes out, or is about to; speed of the DAC (dac_speed)
     wire pre_ok;                                         // preamps released by the firmware (soc, register 0x70)
     // The preamps are driven from the release by the firmware until the processor starts again, whatever the OUT switch does. The program
@@ -327,9 +327,9 @@ module top #(
 `ifdef NO_AUDIO
                 .mb_we(mb_we), .mb_a(mb_a), .mb_wd(32'd0), .mb_go(1'b0),                 // never a message, and nothing in it
 `else
-                .mb_we(mb_we), .mb_a(mb_a), .mb_wd(`MCU_MAIL), .mb_go(mb_go),
+                .mb_we(mb_we), .mb_a(mb_a), .mb_wd(mb_wd), .mb_go(mb_go),
 `endif
-                .mb_full(mb_full), .mb_acks(mb_acks), .mb_reads(mb_reads), .pre_ok(pre_en), .restart(~resetn), .ada_busy(ds_act), .rp_busy(rp_busy), .slat(slat), .nlat(),
+                .mb_full(mb_full), .mb_acks(mb_acks), .mb_reads(mb_reads), .pre_ok(pre_en), .restart(~resetn), .ada_busy(ds_act), .rp_busy(rp_busy), .rp_word(rp_word), .slat(slat), .nlat(),
 `ifdef NO_AUDIO
                 .chain_len(chain_len),
 `else
@@ -343,9 +343,11 @@ module top #(
     // the PLL. Its lines are then connected to the PLL as they are; outside a selection, clock and data stay at 0
     // (the PLL does not see the traffic of the register bus).
     wire pll_sel = ~sel1_n & (r0b[2:0] == `MCU_PLL);
+`ifndef FPGA_SETS_PLL                    // else clock_chip.v below has these lines
     assign pll_cs_n = ~pll_sel;
     assign pll_sck = pll_sel & spi_clk;
     assign pll_din = pll_sel & spi_mosi;
+`endif
 
 `ifdef NO_AUDIO
     assign adc_rst_n = 1'b0, dac_rst_n = 1'b0;
@@ -372,6 +374,11 @@ module top #(
         arst_q <= (j0[9:8] == 2'd0) ? r0e[28] : (j0[9:8] == 2'd1);
     end
     assign ada_slat = slat_q;
+`ifdef PREAMP_WORD_LINE
+    reg word_q = 0;
+    always @(posedge clk16) word_q <= rp_word;
+    assign ada_word_n = ~word_q;
+`endif
     assign ada_soen_n = soen_q;
     assign adda_rst_n = arst_q;
 `ifdef DAC_CARD
@@ -386,7 +393,11 @@ module top #(
     wire [2:0] clkctl;                   // bit 2: converters in double speed
     wire [17:0] rate;                    // sample rate, Hz
     wire [31:0] pll_m;
+`ifdef FPGA_SETS_PLL
+    clock_chip chip (.clk16(clk16), .clk100(clk), .locked(locked), .on(clkctl[0]), .rate(rate), .trim(trim), .ref64(pll_in), .cs_n(pll_cs_n), .sck(pll_sck), .din(pll_din));
+`else
     assign pll_in = wclk;
+`endif
 `ifdef SIM
     assign pll_clk = pll_out;
 `else

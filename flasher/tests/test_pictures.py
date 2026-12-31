@@ -16,7 +16,7 @@ from simulated import SimulatedStagebox  # noqa: E402
 from simulated_web import WebBox, WebNetwork  # noqa: E402
 
 SD16 = "boxes/behringer-sd16"
-SD8_AOIP = "boxes/behringer-sd8/aoip/0.3.5-b.json"
+SD8_AOIP = "boxes/behringer-sd8/aoip/0.3.6-b.json"
 
 
 @pytest.fixture

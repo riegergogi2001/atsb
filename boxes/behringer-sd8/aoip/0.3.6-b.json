@@ -1,0 +1,53 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd8-b-aoip-0.3.6",
+  "name": "ATSB for AoIP",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "version": "0.3.6",
+  "note": "This version simulated only. Gain and 48 V unlocked: test with caution",
+  "facts": {
+    "Sample rate": "44.1 and 48 kHz",
+    "Gain and 48 V": "unlocked, test with caution",
+    "Redundancy": "port A + B",
+    "Live use": "no"
+  },
+  "level": "simulated",
+  "device": "behringer-sd8",
+  "revisions": [
+    "B"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "lattice-bit",
+  "backend": "lattice-usb-hid",
+  "path": "behringer-sd8-b-aoip-0.3.6.bit",
+  "size": 364508,
+  "sha256": "3a425d68127606508f0342b88e012641d0c3e27b9ebb8856922f908e454b18cc",
+  "payload_sha256": "3a425d68127606508f0342b88e012641d0c3e27b9ebb8856922f908e454b18cc",
+  "minimum_manager_version": "0.14.0",
+  "build": {
+    "name": "top",
+    "commit": "60be84c",
+    "date": "2026-12-31"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "boxes/shared and boxes/behringer-sd16/aoip of this repository, built for this box from the state 60be84c before it was published here.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "This version was never written to a real box. 178 pages; the original has 285. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. The finished circuit of this file does what its sources do, from the start to an answered ping and with audio both ways, simulated. Two real SD8 of this type ran an earlier firmware; one had gain and 48 V in a build of its owner.",
+  "limitations": [
+    "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
+    "The pins were read from the original firmware. On a real SD8 of this type its owner saw which line has inputs 1 to 8; the order of the outputs was not looked at one by one.",
+    "44.1 and 48 kHz only.",
+    "Only one box of this model with this file on one network: two would have the same address.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
+    "Not for live use."
+  ]
+}

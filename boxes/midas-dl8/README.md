@@ -1,8 +1,10 @@
 # Midas DL8
 
+**From SoundGrid 1.7.2 and AoIP 0.3.6 on, gain and 48 V are unlocked on this box. Simulated only, never measured: test with caution**, by the [three steps](../behringer-sd16/soundgrid/CHANGELOG.md) before anything is connected.
+
 Copyright (c) 2026 Rieger Gergő and the ATSB contributors.
 
-**Level Test: simulated only, no real DL8 has run it.** ATSB Flasher writes it, and the original firmware of Midas or Behringer too, and says before every write that it is not tested. Write the original once first, and check that the box works. There are ATSB for SoundGrid 1.7.1 and ATSB for AoIP 0.3.5, 8 inputs and 8 outputs, 44.1 and 48 kHz, with **gain and 48 V meant to be locked off** (the level that does it was read, not measured with this version or any other: 0 V at every input has to be measured first): simulated only, no DL8 was ever seen
+**Level Test: simulated only, no real DL8 has run it.** ATSB Flasher writes it, and the original firmware of Midas or Behringer too, and says before every write that it is not tested. Write the original once first, and check that the box works. There are ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6, 8 inputs and 8 outputs, 44.1 and 48 kHz, with gain and 48 V: simulated only, no DL8 was ever seen
 or measured. They are the sources of the SD16 with [a description](../shared/lineup/dl8.h) and [a board](../shared/lattice/boards/dl8.v): [lineup](../../docs/lineup.md).
 
 ```sh
@@ -10,7 +12,7 @@ make image BOX=dl8 KIND=aoip          # or soundgrid
 make -C boxes/shared/lattice test-box-locked BOX=dl8 KIND=aoip     # the whole box as the image has it, simulated
 ```
 
-**Simulated** with a model of stereo converters at the four lines: both programs with the locks of the board, audio both ways at 48 kHz, gain, 48 V and 96 kHz asked for and refused; the AoIP gateware at its pins and the
+**Simulated** with a model of stereo converters at the four lines: both programs with the locks of the board, audio both ways at 48 kHz, gain and 48 V at the balls of the preamps, 96 kHz asked for and refused; the AoIP gateware at its pins and the
 SoundGrid box at all rates.
 
 > **The DL8 is not an SD8 in another colour. Never write an SD8 or SD16 firmware to it, by no tool:** it can damage the box.
@@ -22,10 +24,10 @@ SoundGrid box at all rates.
 | Main board | network, controller bus and PLL on the balls of the SD8 revision B | read from the original image |
 | Converters | **not** those of the SD8: one ADC of 8 channels, and stereo converters on four lines, with outputs 1 and 3, 2 and 4, 5 and 7, 6 and 8 | read from the original image. Which chips: Unknown |
 | Register 0x10 | `80020002`, an SD8 has `80020000` | read from the original image |
-| Lock of gain and 48 V | ball D1, high = off | likely, as on the SD8 revision B. Held high from the first moment. The latch of the chain, D2, is held high too, where the original rests it |
+| Gain and 48 V | ball D1, low = on; latch of the chain D2, low during a word | likely, as on the SD8 revision B. D1 is high from the first moment until a whole word has been latched |
 | Network chips, type and addresses | Unknown | our image [looks for them](../../docs/lineup.md#the-network-chips-of-the-lattice-boards) at every start |
 | Clock from the PLL, 512 times the sample rate | Unknown | taken over from the SD8 revision A. The original runs it at 1024 times; what its controller sets with our image nobody has seen |
-| Preamp chain: length, which bit is which input | Unknown | the FPGA only passes it on |
+| Preamp chain: length, which bit is which input | Unknown | 72 bits taken over from the SD8. A word of another length is never passed on: then there is no gain and no 48 V |
 | Ball T1 | held low by the original, a clock on the SD8. Ours holds it low in the same way | what it is for: Unknown |
 | Way back to the original firmware | the official update of Midas, not tried here | |
 

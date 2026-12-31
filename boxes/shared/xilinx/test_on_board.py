@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
-"""The folder for ISE is the one of this board: every pad has its ball and no other, nothing drives a ball that the way back to the original firmware needs, the locks are in it, and the
+"""The folder for ISE is the one of this board: every pad has its ball and no other, nothing drives a ball that the way back to the original firmware needs, and the
 program is that of the box. usage: test_on_board.py <board> aoip|soundgrid <folder made by ise/stage.py or on_board.py>
 
 BALLS is the list of the balls written a second time, on purpose: it comes from the reading of the original image and not from the constraint file."""
@@ -24,8 +24,8 @@ HELD_HIGH = {'dl16': set(), 'dl32': {'T12'}}
 ALLOWED = {'dl16': {'T14': 'MISO of the bus of the controller, only while it selects the FPGA (sim/dl16_tb.v)',
                           'T12': 'the answers of the two boards to the controller, the same function of the same two inputs as in the original'},
            'dl32': {'T14': 'MISO of the bus of the controller, only while it selects the FPGA'}}
-# What stands in the board file whatever else changes: the lock of the preamps and the line that passes through; on a DL32 the FPGA has neither.
-BOARD_SAYS = {'dl16': (r'top\s+#\(\.NO_PREAMPS\(1\)\)', r'assign serial_card_a = serial_in, serial_card_b = serial_in;'), 'dl32': (r'\.ada_soen_n\(\)', r'\.u1rx\(init_b\)')}
+# What stands in the board file whatever else changes: the line of the preamps that passes through; on a DL32 the FPGA has none.
+BOARD_SAYS = {'dl16': (r'assign serial_card_a = serial_in, serial_card_b = serial_in;',), 'dl32': (r'\.ada_soen_n\(\)', r'\.u1rx\(init_b\)')}
 
 out, inputs = (set(s.split()) for s in BALLS[BOX])
 ucf, top, board = ((STAGE / n).read_text() for n in ('top.ucf', 'top.v', 'board.v'))
@@ -45,7 +45,7 @@ for way, width, name in re.findall(r'\b(input|output|inout)\s+(?:\[(\d):0\]\s*)?
         ports[one] = way
 assert set(ports) == set(placed), set(ports) ^ set(placed)
 assert {placed[n] for n, way in ports.items() if way != 'input'} == driven, 'a pad has another direction than its line in the constraints'
-assert all(re.search(p, seen) for p in BOARD_SAYS[BOX]), 'lock or serial line'
+assert all(re.search(p, seen) for p in BOARD_SAYS[BOX]), 'serial line'
 
 # No way to the configuration logic but the test port, and none to the flash.
 whole = ''.join((STAGE / n).read_text() for n in re.findall(r'"(.*)"', (STAGE / 'top.prj').read_text()))
@@ -54,8 +54,7 @@ bitgen = next(line for line in (STAGE / 'build.sh').read_text().splitlines() if 
 assert re.findall(r'-g (\S+)', bitgen) == ['ConfigRate:25', 'DriveDone:Yes', 'Compress', 'UnusedPin:Pulldown'], 'these give the settings that the original image has'
 
 inner = subprocess.run(['iverilog', '-E', '-o', '-', str(STAGE / 'top.v')], capture_output=True, text=True, check=True).stdout
-LOCKED = BOX == 'dl16'                     # on a DL32 the controller moves gain and 48 V on our message, off at the start
-assert top.splitlines()[0] == '`define AES_PINS_OFF' and (".mb_wd((mb_a < 4'd2 ? mb_wd : 32'd0))" in inner) == LOCKED, 'the digital outputs, or the lock of the messages'
+assert top.splitlines()[0] == '`define AES_PINS_OFF' and '.mb_wd(mb_wd)' in inner, 'the digital outputs, or a lock of the messages'
 assert '-top board\n' in (STAGE / 'top.xst').read_text()
 names = {n for k, n in re.findall(r'^(NET|INST) "([^"]+)"', ucf, re.M)} - set(placed)
 JTAG = () if '`define NO_JTAG' in top else ('drck2', 'upd')

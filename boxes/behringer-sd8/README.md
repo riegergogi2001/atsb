@@ -1,8 +1,10 @@
 # Behringer SD8
 
+**From SoundGrid 1.7.2 and AoIP 0.3.6 on, gain and 48 V are unlocked on this box in revision B. Simulated only, never measured: test with caution**, by the [three steps](../behringer-sd16/soundgrid/CHANGELOG.md) before anything is connected.
+
 8 microphone inputs, 8 line outputs. ATSB Flasher shows which hardware revision you have.
 
-**Revision B** (Lattice FPGA): ATSB for SoundGrid 1.7.1 and ATSB for AoIP 0.3.5, level Test, up to 48 kHz, gain and 48 V locked off, not measured with this version. **These two versions are simulated only.** They close two faults that owners of real ones found
+**Revision B** (Lattice FPGA): ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6, level Test, up to 48 kHz. **These two versions are simulated only.** They close two faults that owners of real ones found
 in 1.7.0 or in a build of their own ([issue 4](https://github.com/riegergogi2001/atsb/issues/4), [issue 6](https://github.com/riegergogi2001/atsb/issues/6)): no link and no web page, and input 1 at input 9. Do not use 1.7.0 and 0.3.4 on it.
 The way back to the original 3.1 worked for both. What was seen, by whom, and what to look at now: [test list](docs/test-list-rev-b.md).
 

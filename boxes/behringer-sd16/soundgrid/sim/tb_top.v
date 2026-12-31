@@ -125,6 +125,9 @@
 `else
 `define TOP dut
 `endif
+`ifdef FPGA_SETS_PLL
+`include "clock_chip_model.v"             // boxes/shared/bench
+`endif
 module tb_top;
     reg clk100 = 0; always #5 clk100 = ~clk100;
     reg clk16 = 0; always #31.25 clk16 = ~clk16;
@@ -154,6 +157,17 @@ module tb_top;
 
     // Model of the PLL: 512 times the word clock received.
     wire pll_in, pll_cs_n, pll_din, pll_sck;
+    // Each period of its word clock gives HALVES changes of the output. FPGA_SETS_PLL: the ratio that the chip was told, for 64 x Fs, and nothing before it was told; else x 512, taken for granted.
+`ifdef FPGA_SETS_PLL
+    wire [31:0] chip_ratio; wire chip_on; reg [5:0] ref_n = 0;
+    always @(posedge pll_in) ref_n <= ref_n + 1'b1;
+    wire pll_heard = ref_n[5]; wire [31:0] halves = chip_on ? chip_ratio >> 13 : 0;
+`else
+    wire pll_heard = pll_in; wire [31:0] halves = 1024;
+`endif
+`ifdef FPGA_SETS_PLL
+    clock_chip_model chip (.cs_n(pll_cs_n), .sck(pll_sck), .din(pll_din), .ratio(chip_ratio), .ready(chip_on));
+`endif
     reg pll_out = 0;
     realtime tp = 0, per = 0;
     // Average of the input period, and a slow correction of the phase, as a real PLL: 512 cycles per period without
@@ -164,17 +178,18 @@ module tb_top;
     // cells 114 to 128 after the outputs had opened, and nothing seats it again then (outputs_tick() of fw/outputs.c). No scenario
     // shows that now. Whether the real PLL does it is measured on the unit: boxes/behringer-sd16/soundgrid/docs/hardware-checklist.md, step 8.
     realtime avg = 0, p; integer nout = 0; reg cut = 0;
-    always @(posedge pll_in) begin
+    always @(posedge pll_heard) begin
         p = $realtime - tp;
-        if (tp != 0) begin
+        if (halves == 0) begin avg = 0; per = 0; cut = 0; end
+        else if (tp != 0) begin
             if (cut || p > 1.05 * avg || p < 0.95 * avg) begin cut = !cut; avg = p; nout = 0; end
-            else begin avg = avg + (p - avg) / 32.0; nout = nout - 1024; end
-            per = avg / 1024.0 * (1.0 + nout / 65536.0);
+            else begin avg = avg + (p - avg) / 32.0; nout = nout - halves; end
+            per = avg / halves * (1.0 + nout / 65536.0);
 `ifdef PLL_DEAD
             per = 0;
 `endif
 `ifdef PLL_OFF
-            per = avg / 1024.0 / `PLL_OFF;
+            per = avg / halves / `PLL_OFF;
 `endif
         end
         tp = $realtime;

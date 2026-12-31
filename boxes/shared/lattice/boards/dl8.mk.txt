@@ -4,8 +4,9 @@ BOX_NUMBER := 3
 BOARD := dl8
 BOARD_MAIN := main_board
 # Only 44.1 and 48 kHz: which of four balls is the master clock of the ADC is not known, and what the stereo converters need above 48 kHz neither (dl8.v).
-BOARD_FWDEFS := -DBOX_RATES=2 -DBOX_PREAMPS_OFF=1
-# D1 low lets the gain relays and 48 V on. D2 is the latch of their chain: the original rests it high and pulls it low only while a word goes out (dl8.v).
+BOARD_FWDEFS := -DBOX_RATES=2
+# D2 is the latch of the preamp chain and rests high (dl8.v).
+BOARD_DEFINES := PREAMP_WORD_LINE
 # T1 is low for good in the original; what it is for is not known.
-BOARD_LEVELS := D1=1 D2=1 T1=0
+BOARD_LEVELS := T1=0
 include boards/lattice_board.mk.txt

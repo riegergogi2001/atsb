@@ -3,10 +3,11 @@
 // one ADC of 8 channels, and stereo converters at the outputs, on four lines with clocks of their own (../../audio/stereo_out.v). On K1 the SD8 listens and the DL8 sends, so the image of
 // the one must never go to the other.
 //
-// Gain and 48 V are locked off here: `preamp_off` (ball D1) stands high whatever happens, and top is built with NO_PREAMPS. Which level of that ball lets 48 V on was
-// only read from the original image; the lock goes when somebody has measured it on a box.
-// `preamp_latch` (ball D2) stands high for good, the level at which the original image rests it: there it goes low when a word for the preamps begins and high again behind its last bit, no more.
-// Whoever opens the lock has to give the ball that waveform. `ada_slat` of top is another one, low at rest with a short high pulse behind the word.
+// Gain and 48 V: `preamp_off` (ball D1) low lets the relays and 48 V on. It is high from the first moment, until the program has released the preamps and the first whole word of the controller
+// has been latched (soen_q of top.v), and with SoundGrid again while the OUT switch is on 17-24. The level was read from the original image. Nobody has measured it on a DL8. A word is latched only if it has exactly
+// CHAIN bits: 72 is taken over from the SD8. If a DL8 has another length, gain and 48 V stay off.
+// `preamp_latch` (ball D2) rests high, as in the original: it goes low when a word for the preamps begins, and its rise behind the last bit is the latch pulse. Revision A has another one, low at
+// rest with a short high pulse behind the word (`ada_slat`).
 // `held_low` (ball T1) is low for good, as in the original. What it switches is not known.
 // That the PLL gives 512 x Fs back for our word clock is taken over from revision A of the SD8: in the original of this board it runs at 1024 x Fs, and what its controller sets with our image
 // nobody has seen. The page of the box shows the rate: 48000 Hz at 48 kHz, or the outputs stay silent.
@@ -26,10 +27,8 @@ module board #(parameter CHAIN = 72)(
 
     wire bc;
     assign bit_clock = {4{bc}};
-    assign preamp_off = 1'b1;
-    assign preamp_latch = 1'b1;
     assign held_low = 1'b0;
-    top #(.CHAIN(CHAIN), .NO_PREAMPS(1)) unit (.fpgaclk(clk16),
+    top #(.CHAIN(CHAIN)) unit (.fpgaclk(clk16),
         .phy0_rclk(a_clk), .phy0_txen(a_txen), .phy0_txd(a_txd), .phy0_dv(a_dv), .phy0_err(a_err), .phy0_rxd(a_rxd),
         .phy1_rclk(b_clk), .phy1_txen(b_txen), .phy1_txd(b_txd), .phy1_dv(b_dv), .phy1_err(b_err), .phy1_rxd(b_rxd),
         .n_phyrst(phy_rst_n), .phymdc(mdc), .phymdio(mdio),
@@ -37,5 +36,5 @@ module board #(parameter CHAIN = 72)(
         .pll_in(pll_word), .pll_cs_n(pll_cs_n), .pll_din(pll_din), .pll_sck(pll_sck), .pll_out(pll_out),
         .mclk(), .bclk(bc), .fsync(adc_frame), .adc_d0(adc_d), .adc_d1(1'b0), .dac_d0(),
         .st_mclk(), .st_bclk(dac_bit_clock), .st_lrck(dac_frame), .st_d(dac_d),
-        .ada_sclk(control_sck), .ada_sdout(control_sdo), .ada_slat(), .ada_soen_n(), .cs_ad_n(adc_cs_n), .cs_da_n(dac_cs_n), .adda_rst_n(converter_rst_n));
+        .ada_sclk(control_sck), .ada_sdout(control_sdo), .ada_slat(), .ada_word_n(preamp_latch), .ada_soen_n(preamp_off), .cs_ad_n(adc_cs_n), .cs_da_n(dac_cs_n), .adda_rst_n(converter_rst_n));
 endmodule

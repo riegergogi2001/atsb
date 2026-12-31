@@ -157,7 +157,7 @@ Behringer SD8 and SD16 revision B, S32 revision A, S16, and Midas DL8, DL16 and 
 
 - **Update mode:** the S16 and DL16 need **CONFIG held while you switch them on**. The others need USB connected at power-on. The page says it for your box.
 - Write the original firmware once first, and check that the box works.
-- 44.1 and 48 kHz only. On the SD8, SD16 (revision B) and DL8, gain and 48 V are meant to be locked off, not measured with this version. On the S16 and DL16 we ask for neither, but the box itself may switch 48 V on. On the DL32 and the S32 (revision A) the box switches both when LV1, Dante or the web page asks for it: whoever is on the network can do that.
+- 44.1 and 48 kHz only. **Gain and 48 V are unlocked on every box, simulated only on most: test with caution**, by the [three steps](../../boxes/behringer-sd16/soundgrid/CHANGELOG.md). LV1, Dante or the web page switches them: whoever is on the network can do that.
 - **Unplug every source before the write, and measure 48 V at every input afterwards.** Which input gets it was read from the original firmware, and tried on that DL32 only.
 - Revision B: only one box of the same model with the same file on one network. Two would have the same address.
 - S32, S16, DL16 and DL32 of revision A: our files are larger than the original. The page says once more that you may not be able to go back, but for a file on the DL32 that is no larger than the SoundGrid 1.6.2 from which somebody did.

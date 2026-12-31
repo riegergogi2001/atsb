@@ -3,7 +3,7 @@
 #   make -f Makefile -f sim/parts_test.mk.txt test-phys
 # Read once only: the Makefile may include it too.
 ifndef PARTS_TESTS
-PARTS_TESTS := test-phys test-pll test-numbers
+PARTS_TESTS := test-phys test-pll test-clock-chip test-numbers
 PHY_MODEL := ../bench/phy_model.v
 SD16_RTL := ../../behringer-sd16/soundgrid/rtl
 
@@ -24,6 +24,12 @@ test-pll:
 	@mkdir -p build/test
 	iverilog -g2005 -s tb -o build/test/pll sim/pll_tb.v rtl/xilinx_parts.v
 	vvp -n build/test/pll | tee build/test/pll.txt; grep -q '^OK' build/test/pll.txt
+
+## make test-clock-chip    the clock chip of the converters where the FPGA sets it up: its settings, and 64 periods of its reference for each sample
+test-clock-chip:
+	@mkdir -p build/test
+	iverilog -g2005 -s tb -o build/test/clock_chip sim/clock_chip_tb.v rtl/clock_chip.v ../bench/clock_chip_model.v ../../behringer-s32/s32flex-plus/aoip/rtl/s32_clock.v $(SD16_RTL)/audio/sample_clock.v
+	vvp -n build/test/clock_chip | tee build/test/clock_chip.txt; grep -q '^OK' build/test/clock_chip.txt
 
 ## make test-numbers       the Ethernet address of every box, kind of firmware and unit, by the program's own mode_mac(), both of them: no two alike
 NUMBERS := build/test/numbers

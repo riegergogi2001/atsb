@@ -74,7 +74,7 @@ What nobody has measured is locked by the board, not by the box, and goes away i
 | Setting | Effect | Now |
 |---|---|---|
 | `-DBOX_RATES=2` | 44.1 and 48 kHz only: no other rate is announced or taken, and the page says so. On a SoundGrid network at 88.2 or 96 kHz the box follows the clock and stays silent | SD8 and SD16 revision B, DL8: which of three or four balls is the master clock is not known. Old DL16: the FPGA has no line to the control port of the DACs. New DL16: both. DL32: the converters need another setting above 48 kHz, and only the controller reaches them |
-| `-DBOX_PREAMPS_OFF=1` | no message to the controller ever asks for gain or 48 V. The gateware of the board has a lock of its own beside it (`NO_PREAMPS`, the enable ball at a fixed level; `MAIL_LOCKED` where the controller alone switches them) | the same |
+| `-DBOX_PREAMPS_OFF=1` | no message to the controller ever asks for gain or 48 V. The gateware of the board has a lock of its own beside it (`NO_PREAMPS`, the enable ball at a fixed level) | none since AoIP 0.3.6 and SoundGrid 1.7.2: gain and 48 V are open on every box, and simulated only on most ([caution](../boxes/behringer-sd16/soundgrid/CHANGELOG.md)) |
 | `-DBOX_SAYS_NO_CLOCK=1` | locks nothing: a box whose converters have no clock says so, on its page in the row PLL, and to LV1 by a temperature of 0.0 (IONIC 16 only; a DL32 has no such field that LV1 shows). To the network such a box looks healthy | every Lattice board. Older revisions do not have it: their programs stay as they are |
 | `OUTPUTS_OFF`, in `BOARD_DEFINES` | the data of the output converters has no ball: the outputs are silent, whatever the network plays | no box. The new DL16 plays on M19, which is likely and not measured |
 | `DAC_SINGLE`, in `BOARD_DEFINES` | zeros above 48 kHz on the lines to converters that only the controller can set up | DL32 |
@@ -88,8 +88,8 @@ What nobody has measured is locked by the board, not by the box, and goes away i
 3. `make -C boxes/shared/lineup images`, and the older revisions with `REVISION=a`: each image is built again from the same files, and each needs its own word on what was tested.
 
 The sources of SD16 and SD8 revision A are in use on real units. A change that is meant for another box only must leave their preprocessed text as it was: put it behind a definition that they do not have, as
-`STEREO_LINES` and `BUS_VERSION` are. The gateware knows these: `BUS_VERSION` and `MCU_PLL` (what the controller expects in register 0x10, and with what it selects the PLL),
-`MAIL_LOCKED`, `DAC_CARD` (a second board of converters with clocks and a reset of its own), `SMI_OFF`, `STEREO_LINES`, `AES_PINS_OFF`, `WIDE_AUDIO` (32 inputs, 16 outputs), `LARGE_MEMORY`, `FAULT_MUTES`, `KSZ_PHYS` (network chips that may be KSZ8081: every Lattice board).
+`STEREO_LINES` and `BUS_VERSION` are. The gateware knows these: `BUS_VERSION` and `MCU_PLL` (what the controller expects in register 0x10, and with what it selects the PLL), `FPGA_SETS_PLL` (the clock chip gets settings and reference from the FPGA and not from the controller: DL32 of the new revision),
+`PREAMP_WORD_LINE` (the latch of the preamps rests high and is low during a word: SD8 and SD16 revision B, DL8), `DAC_CARD` (a second board of converters with clocks and a reset of its own), `SMI_OFF`, `STEREO_LINES`, `AES_PINS_OFF`, `WIDE_AUDIO` (32 inputs, 16 outputs), `LARGE_MEMORY`, `FAULT_MUTES`, `KSZ_PHYS` (network chips that may be KSZ8081: every Lattice board).
 For the old DL32: `FEW_BLOCK_RAMS` (32 inputs with 32 block RAMs; the program knows it too), `SPARTAN_PADS` (`adda_s32.v` with the pads of Xilinx), `NO_JTAG`.
 
 Two pairs of files are not one, and a fix has to go into both: `boxes/behringer-sd16/aoip/base` is a snapshot of the SoundGrid sources that the AoIP firmware was built on, with
@@ -119,8 +119,8 @@ The bench of a firmware, `sim/tb_top.v`, is the same for every box: controller, 
 
 | Command | Board | Locks |
 |---|---|---|
-| `test-box` | DL16 and DL32: yes. SD8, SD16 revision B and DL8: `top` alone, because gain, 48 V and more than 48 kHz have no balls there | open |
-| `test-box-locked` | every one | as in the image: `BOARD_FWDEFS` and all of `BOARD_DEFINES`. Audio both ways at 48 kHz; gain and 48 V asked for, which arrive on the DL32 only, where nothing locks them |
+| `test-box` | DL16 and DL32: yes. SD8, SD16 revision B and DL8: `top` alone, because more than 48 kHz has no balls there | open |
+| `test-box-locked` | every one | as in the image: `BOARD_FWDEFS` and all of `BOARD_DEFINES`. Audio both ways at 48 kHz; gain and 48 V asked for, which arrive at the pins of the board, and at no other input |
 
 SD8 and SD16 revision A are tested by the Makefiles of the firmware, without a board file.
 
@@ -158,7 +158,7 @@ does was compared with its data sheet (Microchip DS00002199A, the RNA and RND, w
 
 **The clock of the network** is made from the 16 MHz crystal, and every reset of the box waits until that PLL has locked. Up to those versions its phase detector ran at 4 MHz, and the data sheet of the ECP5 (FPGA-DS-02012-3.4, table 3.23) asks for
 at least 10. Now it has the numbers of the original images: 16 MHz there, 800 in the oscillator. The old numbers ran on real S32 boxes, by the word of others, and the S32 keeps them; they ran on two real SD8 too, one with SoundGrid 1.7.0. The new ones
-have run on no box with our gateware: a box that stays dark with 1.7.1 or 0.3.5 and did not with the version before points here.
+have run on no box with our gateware: a box that stays dark with 1.7.1 or 0.3.5 or newer and did not with the version before points here.
 The first test of a type of box that nobody has run yet is a [small image without audio](../boxes/shared/first-test/README.md) (`KIND=first-test`), not one of the full ones.
 
 ## The way back

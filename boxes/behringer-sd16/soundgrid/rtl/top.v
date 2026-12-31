@@ -22,8 +22,9 @@
 // Outputs 9 to 12 are two AES3 pairs on the balls that lead to the ULTRANET sockets. AES_PINS_OFF (macro, set by AES_PINS=0 of the
 // build script) leaves out those four pads and nothing else: the balls are then inputs with a pull-down, like every unused one.
 // A macro and not a parameter, because a port that exists is never an unused ball.
-// MCU_PLL: what register 0x0B holds while the controller talks to the PLL, 0 on the SD8 and SD16. MAIL_LOCKED: of a message to the controller only the two words of its head get into the
-// mailbox, those with gain and 48 V are always 0: for a board that must never ask for them, whatever the program does.
+// FPGA_SETS_PLL: the clock chip gets its settings and 64 x Fs from the FPGA and hears nothing of the controller (boxes/shared/lattice/rtl/clock_chip.v), for a board on which it gives no clock else.
+// PREAMP_WORD_LINE: one line more, ada_word_n, low while a word goes to the preamps; its rise is the latch pulse of boards whose latch rests high (SD8 and SD16 revision B, DL8).
+// MCU_PLL: what register 0x0B holds while the controller talks to the PLL, 0 on the SD8 and SD16.
 // NO_JTAG: nothing for a JTAG adapter, on a board whose gateware leaves no room for it. FEW_BLOCK_RAMS: soc.v, rtl/audio/audio.v.
 // WIDE_AUDIO: a box with 32 inputs and 16 outputs (DL32), rtl/audio/audio.v. The inputs come on four lines, the outputs leave on two, and the converter link is that of the S32
 // (boxes/behringer-s32/s32flex-plus/aoip/rtl/adda_s32.v), whose converter board it has. DAC_SINGLE: the converters on those two lines have been set up for 44.1 and 48 kHz by the
@@ -52,11 +53,6 @@
 `ifndef MCU_PLL
 `define MCU_PLL 3'd0
 `endif
-`ifdef MAIL_LOCKED
-`define MCU_MAIL (mb_a < 4'd2 ? mb_wd : 32'd0)
-`else
-`define MCU_MAIL mb_wd
-`endif
 module top #(
     parameter RXPHASE = 1,               // sampling instant of the reception at power-up, of both ports: rtl/eth/rmii_in.v
     parameter PORTW = 26,                // times of the choice of the port, see rtl/eth/port_select.v
@@ -80,6 +76,9 @@ module top #(
     // ADDA board: converters (TDM), control ports and preamp chain (74HCT595)
     output mclk, output bclk, output fsync, input adc_d0, input adc_d1, output dac_d0,
     output ada_sclk, output ada_sdout, output ada_slat, output ada_soen_n,
+`ifdef PREAMP_WORD_LINE
+    output ada_word_n,
+`endif
     output cs_ad_n, output cs_da_n, output adda_rst_n
 `ifndef AES_PINS_OFF
     // ULTRANET sockets: pair A carries outputs 9 and 10, pair B 11 and 12 (rtl/audio/aes3_tx.v)
@@ -326,6 +325,7 @@ module top #(
     wire [15:0] mb_acks, mb_reads;
     wire [7:0] nlat, chain_len;
     wire rp_act, rp_sclk, rp_sdo;                        // word sent again to the preamps (mcu_bus)
+    wire rp_word;                                        // from the first to behind the last bit of such a word
     wire rp_busy, pre_ok;                                // preamps released by the firmware (soc, register 0x70)
     wire ds_act, ds_cs_n, ds_sclk, ds_sdo;               // speed of the DAC (dac_speed)
     // SAFETY, gain relays and 48 V. `pre_en`: they may be driven. It needs all of: the key of the firmware (`pre_ok`, never written in safe mode), the OUT
@@ -354,8 +354,8 @@ module top #(
                 .last_rval(last_rval), .wcount(wcount), .rcount(rcount), .nframes(nframes),
                 .nbad(nbad), .nspi(nspi), .minlo(), .minhi(), .fptr(), .wptr(), .sptr(),
                 .fra(7'd0), .frd(), .wra(6'd0), .wrd(), .sra(8'd0), .srd(),
-                .mb_we(mb_we), .mb_a(mb_a), .mb_wd(`MCU_MAIL), .mb_go(mb_go),
-                .mb_full(mb_full), .mb_acks(mb_acks), .mb_reads(mb_reads), .pre_ok(pre_en), .restart(~resetn), .ada_busy(ds_act), .rp_busy(rp_busy), .slat(slat), .nlat(nlat), .chain_len(chain_len),
+                .mb_we(mb_we), .mb_a(mb_a), .mb_wd(mb_wd), .mb_go(mb_go),
+                .mb_full(mb_full), .mb_acks(mb_acks), .mb_reads(mb_reads), .pre_ok(pre_en), .restart(~resetn), .ada_busy(ds_act), .rp_busy(rp_busy), .rp_word(rp_word), .slat(slat), .nlat(nlat), .chain_len(chain_len),
                 .rp_act(rp_act), .rp_sclk(rp_sclk), .rp_sdo(rp_sdo));
     assign spi_miso = miso_oe ? miso : 1'bz;
 
@@ -364,9 +364,11 @@ module top #(
     // the PLL. Its lines are then connected to the PLL as they are; outside a selection, clock and data stay at 0
     // (the PLL does not see the traffic of the register bus).
     wire pll_sel = ~sel1_n & (r0b[2:0] == `MCU_PLL);
+`ifndef FPGA_SETS_PLL                    // else clock_chip.v below has these lines
     assign pll_cs_n = ~pll_sel;
     assign pll_sck = pll_sel & spi_clk;
     assign pll_din = pll_sel & spi_mosi;
+`endif
 
     // ADDA board: 0x0B = 1 preamp chain, 2 ADC (CS5368), 3 DAC (CS4385). SCLK and SDIN are common to the three;
     // only the selections differ. The latch pulse of the 74HCT595s is given at the end of a selection with 0x0B = 1
@@ -387,6 +389,11 @@ module top #(
         arst_q <= (j0[9:8] == 2'd0) ? r0e[28] : (j0[9:8] == 2'd1);
     end
     assign ada_slat = slat_q;
+`ifdef PREAMP_WORD_LINE
+    reg word_q = 0;
+    always @(posedge clk16) word_q <= rp_word;
+    assign ada_word_n = ~word_q;
+`endif
     assign ada_soen_n = soen_q;
     assign adda_rst_n = arst_q;
 `ifdef DAC_CARD
@@ -397,9 +404,14 @@ module top #(
 
     wire wclk, pll_clk;
     wire [23:0] trim;
+    wire [17:0] rate;                                    // sample rate, Hz
     wire [2:0] clkctl;                                   // bit 2: converters in double speed
     wire [31:0] pll_m;
+`ifdef FPGA_SETS_PLL
+    clock_chip chip (.clk16(clk16), .clk100(clk), .locked(locked), .on(clkctl[0]), .rate(rate), .trim(trim), .ref64(pll_in), .cs_n(pll_cs_n), .sck(pll_sck), .din(pll_din));
+`else
     assign pll_in = wclk;
+`endif
 `ifdef SIM
     assign pll_clk = pll_out;
 `else
@@ -459,7 +471,7 @@ module top #(
 `endif
              .tx_send(tx_send), .tx_len(tx_len), .tx_stamp(tx_stamp), .tx_busy(tx_busy),
              .mac(mac), .st(st), .link({link_used, use_b, link}), .speed(speed), .aes_state({aes_m2, aes_pins}), .counters({n_lost, n_good}),
-             .wclk(wclk), .trim(trim), .clkctl(clkctl), .pll_mon(pll_m),
+             .rate_o(rate), .wclk(wclk), .trim(trim), .clkctl(clkctl), .pll_mon(pll_m),
              .tick_o(tick), .aud_we(aud_we), .aud_re(aud_re), .aud_a(aud_a), .aud_wd(aud_wd), .aud_rd(aud_rd),
              .spare_rd(spare_rd), .spare(spare),
              .mb_we(mb_we), .mb_a(mb_a), .mb_wd(mb_wd), .mb_go(mb_go), .mb_full(mb_full),

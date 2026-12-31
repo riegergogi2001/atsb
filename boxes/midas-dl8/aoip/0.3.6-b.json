@@ -1,0 +1,51 @@
+{
+  "kind": "firmware",
+  "id": "midas-dl8-b-aoip-0.3.6",
+  "name": "ATSB for AoIP",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "version": "0.3.6",
+  "note": "Simulated only. Gain and 48 V unlocked: test with caution",
+  "facts": {
+    "Sample rate": "44.1 and 48 kHz",
+    "Gain and 48 V": "unlocked, test with caution",
+    "Redundancy": "port A + B",
+    "Live use": "no"
+  },
+  "level": "simulated",
+  "device": "midas-dl8",
+  "revisions": [
+    "B"
+  ],
+  "format": "lattice-bit",
+  "backend": "lattice-usb-hid",
+  "path": "midas-dl8-b-aoip-0.3.6.bit",
+  "size": 363357,
+  "sha256": "ba2e098251ea4c8d872f1f63adbc0a7076aa8923ebe3af98f75fa09a81e268cf",
+  "payload_sha256": "ba2e098251ea4c8d872f1f63adbc0a7076aa8923ebe3af98f75fa09a81e268cf",
+  "minimum_manager_version": "0.14.0",
+  "build": {
+    "name": "top",
+    "commit": "60be84c",
+    "date": "2026-12-31"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "boxes/shared and boxes/behringer-sd16/aoip of this repository, built for this box from the state 60be84c before it was published here.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "This version was never written to a real box. 178 pages; the original has 285. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. The finished circuit of this file does what its sources do, from the start to an answered ping and with audio both ways, simulated.",
+  "limitations": [
+    "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
+    "Every pin was read from the original firmware, nothing was measured on a box.",
+    "44.1 and 48 kHz only.",
+    "Only one box of this model with this file on one network: two would have the same address.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
+    "The preamp chain is taken to have 72 bits, as on the SD8. If it has another length, gain and 48 V stay off.",
+    "Not for live use."
+  ]
+}

@@ -4,7 +4,7 @@ BOARD := sd_rev_b
 BOARD_MAIN := main_board
 # Only 44.1 and 48 kHz: which of three balls is the master clock is not known, and above 48 kHz it is another signal than the bit clock (sd_rev_b.v). The box says so on the network
 # and on its page.
-BOARD_FWDEFS := -DBOX_RATES=2 -DBOX_PREAMPS_OFF=1
-# D1 low lets the gain relays and 48 V on. E1 is the latch of their chain: the original rests it high and pulls it low only while a word goes out (sd_rev_b.v).
-BOARD_LEVELS := D1=1 E1=1
+BOARD_FWDEFS := -DBOX_RATES=2
+# E1 is the latch of the preamp chain and rests high (sd_rev_b.v).
+BOARD_DEFINES := PREAMP_WORD_LINE
 include boards/lattice_board.mk.txt

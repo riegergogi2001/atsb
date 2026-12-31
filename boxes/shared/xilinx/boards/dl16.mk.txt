@@ -3,7 +3,7 @@
 # gives the known ones of the DL32 and the SD16 too; none was measured on a box.
 #   MCU_PLL   register 0x0B while the controller sets the PLL up
 #   DAC_CARD      the output board has clocks and a reset of its own           SMI_OFF   a line that silences the management of the PHYs
-#   MAIL_LOCKED   gain and 48 V are the business of the controller here, which sends them to the boards over its serial line: we never ask it for either
-BOARD_DEFINES := MCU_PLL=3'd2 DAC_CARD SMI_OFF MAIL_LOCKED
-# The program: no rate above 48 kHz, where the DACs need a setting for which the FPGA has no line here; and no message that asks for gain or 48 V, as MAIL_LOCKED.
-BOARD_FWDEFS := -DBOX_RATES=2 -DBOX_PREAMPS_OFF=1
+# Gain and 48 V are the business of the controller here, which sends them to the boards over its serial line when our message asks for them, off at start.
+BOARD_DEFINES := MCU_PLL=3'd2 DAC_CARD SMI_OFF
+# The program: no rate above 48 kHz, where the DACs need a setting for which the FPGA has no line here. The version of the AoIP program (version.h).
+BOARD_FWDEFS := -DBOX_RATES=2 -DBOX_AOIP_MINOR=3 -DBOX_AOIP_PATCH=6

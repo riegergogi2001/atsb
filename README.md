@@ -68,11 +68,11 @@ and a firmware for another box or revision is refused.
 |---|---|
 | Behringer SD8, revision A | The first run of SoundGrid 1.7.0 and AoIP 0.3.4 on a real box: [test list](boxes/behringer-sd8/docs/test-list.md) |
 | Behringer SD16, revision A | The first run of SoundGrid 1.7.0, with the [test of a patch](boxes/behringer-sd16/soundgrid/docs/hardware-checklist.md#test-of-a-patch), and of AoIP 0.3.4. AoIP 0.3.2 with other Dante devices, best with a genuine redundant one: inputs, gain, 48 V, long runs |
-| Behringer SD8 and SD16, revision B | **The first run of SoundGrid 1.7.1 or AoIP 0.3.5**, which close what two owners of real SD8 found; for the SD16 the first report at all: [test list](boxes/behringer-sd8/docs/test-list-rev-b.md) |
+| Behringer SD8 and SD16, revision B | **The first run of SoundGrid 1.7.2 or AoIP 0.3.6, with gain and 48 V: measure first**: [test list](boxes/behringer-sd8/docs/test-list-rev-b.md) |
 | Behringer S32, revision B (Lattice) | **The first run from ATSB Flasher, on either kind of this S32, and the way back to the original**: nobody has reported any of it yet. Write the original first, then ours, then the original again: [what to look at](boxes/behringer-s32/docs/usb-image.md#open-questions-for-somebody-with-a-real-s32), [hardware test](boxes/behringer-s32/s32flex-plus/aoip/docs/hardware-test.md) |
 | Behringer S32, revision A (Xilinx) | The first write of a real one, the original first: [what is known](boxes/behringer-s32/README.md#old-revision-with-the-xilinx-fpga) |
-| Midas DL32, both revisions | Revision A: the first run of SoundGrid 1.7.0, with the [test of a patch](boxes/behringer-sd16/soundgrid/docs/hardware-checklist.md#test-of-a-patch). Revision B: the first write of a real one, the original first. [What is known](boxes/midas-dl32/README.md) |
-| Behringer [S16](boxes/behringer-s16/README.md), Midas [DL8](boxes/midas-dl8/README.md), [DL16](boxes/midas-dl16/README.md) | The first write of a real one, the original first, with a box that you can afford to lose |
+| Midas DL32, both revisions | Revision A: the first run of SoundGrid 1.7.0, with the [test of a patch](boxes/behringer-sd16/soundgrid/docs/hardware-checklist.md#test-of-a-patch). **Revision B: the first run of AoIP 0.3.6 or SoundGrid 1.7.2**, which are to have a clock and sound. [What is known](boxes/midas-dl32/README.md) |
+| Behringer [S16](boxes/behringer-s16/README.md), Midas [DL8](boxes/midas-dl8/README.md), [DL16](boxes/midas-dl16/README.md) | The first write of a real one, the original first, with a box that you can afford to lose. Gain and 48 V: measure first |
 | ATSB VSC, the Mac sound card | Intel Macs, and more than 16 channels |
 | ATSB Flasher | Windows and Intel Macs |
 

@@ -144,9 +144,8 @@ TEST_B ?= build/test/$(BOX)-$(KIND)$(if $(AS_BUILT),-locked)
 SIMULATOR ?= iverilog
 SIM_RTL := $(if $(filter aoip,$(KIND)),TOP_RTL,RTL)
 # What test-box leaves out of BOARD_DEFINES. The bench of AoIP plays at every rate on both kinds of output board; that of SoundGrid knows the lines that are silent above 48 kHz.
-OPEN_LOCKS := MAIL_LOCKED OUTPUTS_OFF $(if $(filter aoip,$(KIND)),DAC_SINGLE)
-# The boards of the SD8, SD16 and DL8 (BOARD_MAIN) are locked in their files: NO_PREAMPS, no balls for the chain of the preamps, and no ball that is known to be a master clock above 48 kHz.
-# What plays with gain, 48 V or such a rate has `top` alone there; AS_BUILT=1, from test-box-locked, goes through the board.
+OPEN_LOCKS := OUTPUTS_OFF $(if $(filter aoip,$(KIND)),DAC_SINGLE)
+# The boards of the SD8, SD16 and DL8 (BOARD_MAIN) have no ball that is known to be a master clock above 48 kHz. What plays with such a rate has `top` alone there; AS_BUILT=1, from test-box-locked, goes through the board.
 THROUGH_BOARD = $(if $(AS_BUILT)$(if $(BOARD_MAIN),,1),BOARD_FILE=$(abspath $(BOARD_V)) \
 	  BOARD_DEFINES="$(addprefix -D,$(if $(AS_BUILT),$(BOARD_DEFINES) AS_BUILT,$(filter-out $(OPEN_LOCKS),$(BOARD_DEFINES))))" $(if $(filter 0,$(call box,DIGITAL)),AES_PINS=0))
 test-box:

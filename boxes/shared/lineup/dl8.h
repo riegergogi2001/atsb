@@ -11,7 +11,7 @@
 #define BOX_ANALOGUE       8                               /* outputs with an XLR */
 #define BOX_DIGITAL        0                               /* outputs behind them, as AES3 pairs */
 #define BOX_PREAMPS        "chain"
-#define BOX_CHAIN          72                              /* not known, as on the SD8: only a simulation uses it. The preamps are locked off (boards/dl8.v, as sd_rev_b.v) */
+#define BOX_CHAIN          72                              /* not known, as on the SD8: a word of another length is never latched, and gain and 48 V stay off then */
 #define BOX_STEREO_LINES   4
 #define BOX_STEREO_ORDER   "75643120"                      /* outputs from 0, line by line from the last one on, the right half before the left: J1 has 1 and 3, G1 2 and 4, H1 5 and 7, F1 6 and 8. Simulated from the original image, not measured: which output a slot has is assumed (../audio/stereo_out.v) */
 #define BOX_BUS_VERSION    "80020002"                      /* register 0x10, by which the controller knows the gateware. An SD8 or SD16 has 80020000 */

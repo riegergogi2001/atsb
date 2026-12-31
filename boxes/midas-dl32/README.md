@@ -2,7 +2,7 @@
 
 Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors.
 
-**Level Test.** For both revisions there are an AoIP and a [SoundGrid](soundgrid/README.md) firmware of ours. **One real DL32 of the old revision ran an earlier SoundGrid, 1.6.2, with LV1. What is offered now, SoundGrid 1.7.0 and AoIP 0.3.4 for revision A, 1.7.1 and 0.3.5 for revision B, is simulated only.** Which of them this version of ATSB Flasher has: [table](../README.md). ATSB Flasher writes them and the original firmware of Midas, and says before every write what is not tested. Write the original once first, and check that the box works. The box exists in two revisions with
+**Level Test.** For both revisions there are an AoIP and a [SoundGrid](soundgrid/README.md) firmware of ours. **One real DL32 of the old revision ran an earlier SoundGrid, 1.6.2, with LV1. What is offered now, SoundGrid 1.7.0 and AoIP 0.3.4 for revision A, 1.7.2 and 0.3.6 for revision B, is simulated only.** Which of them this version of ATSB Flasher has: [table](../README.md). ATSB Flasher writes them and the original firmware of Midas, and says before every write what is not tested. Write the original once first, and check that the box works. The box exists in two revisions with
 different FPGAs, and an image for the one must never go into the other, nor into an SD16 or SD8: there one of the outputs of this board switches 48 V on.
 
 | | Old revision | New revision |
@@ -19,6 +19,8 @@ ours; bootloader and controller program stay.
 
 - 32 inputs, 16 outputs, two networks, web page. **44.1 and 48 kHz only:** above that the converters need another setting, and the controller, which alone reaches them, knows no higher rate.
 - **Gain and 48 V are not locked here.** The controller switches them when our message asks for it, off at every start. This follows the notes on the old revision, seen there on a real box; on the new one nobody has.
+- **The FPGA sets the clock chip of the converters up** ([clock_chip.v](../shared/lattice/rtl/clock_chip.v)), from AoIP 0.3.6 and SoundGrid 1.7.2 on. With the settings of the controller a real one had no clock and no sound
+  (AoIP 0.3.5, [issue 8](https://github.com/riegergogi2001/atsb/issues/8)): **do not use 0.3.5 or 1.7.1 on this revision.** Row PLL of the web page: 48,000 or 44,100 Hz is right.
 - Two kinds of output board exist, and the original image drives both: two lines of 8 channels and eight of 2. So does ours. Which one a box has is not known.
 - **The order of the eight lines, T19, T20, R20, R18, P20, P19, N19, N20 for outputs 1/2 to 15/16, was measured on a real S32 with that kind of board, not on a DL32**
   ([issue 3](https://github.com/riegergogi2001/atsb/issues/3)). The manufacturer gives both boxes the same FPGA image, byte for byte, so the same ball carries the same outputs. The images are built that way from SoundGrid 1.7.0 and AoIP 0.3.4 on. **Those of 1.6.0 and 0.3.2, never released, were
@@ -32,7 +34,7 @@ make -C boxes/shared/lattice test-box BOX=dl32              # the whole box behi
 make -C boxes/shared/lattice test-box BOX=dl32 BOX_TESTS="test-system test-pull" SIMULATOR=verilator       # faster
 ```
 
-What was read from the official image of the new revision by simulating its netlist, and not measured: register `0x10` answers `0x80010002`; 2 in register `0x0B` passes the bus on to the PLL; bit 28 of `0x0E` releases the input
+What was read from the official image of the new revision by simulating its netlist, and not measured: register `0x10` answers `0x80010002`; 2 in register `0x0B` passes the bus on to the PLL, which our image does not do any more; bit 28 of `0x0E` releases the input
 converters, bit 27 the output converters; the frame clock is one bit long. For the eight lines this method said R18, T19, T20, R20, N20, P20, P19, N19, which is wrong by one
 place in each half: it does not see where the counters start. The same method gives the known version of the SD16, `0x80020000`.
 
@@ -52,7 +54,7 @@ make -C boxes/shared/xilinx test-board BOX=dl32 KIND=aoip   # the pads from the 
 make -C boxes/shared/xilinx test-box test-box-locked BOX=dl32 KIND=aoip SIMULATOR=verilator   # the whole box with a model of its controller, with every rate and as built
 ```
 
-Versions: [SoundGrid](soundgrid/CHANGELOG.md) 1.7.1 and [AoIP](aoip/CHANGELOG.md) 0.3.5. **Images of earlier builds, SoundGrid 1.6.0 and AoIP 0.3.2 of this revision, must not be used:** the compiler had built a memory of the processor wrongly, and a real DL32 stayed dark with
+Versions: [SoundGrid](soundgrid/CHANGELOG.md) 1.7.2 (this revision 1.7.0) and [AoIP](aoip/CHANGELOG.md) 0.3.6 (this revision 0.3.4). **Images of earlier builds, SoundGrid 1.6.0 and AoIP 0.3.2 of this revision, must not be used:** the compiler had built a memory of the processor wrongly, and a real DL32 stayed dark with
 that SoundGrid. No released ATSB Flasher ever had them. Since then the block RAMs are [named one by one](../shared/xilinx/rtl/byte_ram.v).
 
 **How it fits.** This FPGA has 32 block RAMs, all in use on the SD16 with half of the inputs. As built for the new revision AoIP would need 45 and SoundGrid 53. Nothing was taken away for it, neither a function nor time in a buffer:

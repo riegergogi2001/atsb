@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
 `timescale 1ns/1ps
-// The old DL16 board as it is built, with its locks and with the program of either image running: what the pads do from the first moment, before any clock runs, and what the original
+// The old DL16 board as it is built, with the program of either image running: what the pads do from the first moment, before any clock runs, and what the original
 // controller finds on its bus. The numbers it is compared with are written here a second time on purpose. `make test-board`; ends with OK or with the first thing that is wrong.
 // Both revisions; DL16_B: the new one, with the three copies of the controller bus, the fifth clock and the balls that are held low.
 module dl16_tb;
@@ -13,7 +13,7 @@ module dl16_tb;
 
     reg smi_off = 0;
     reg serial_in = 1, answer_a = 1, answer_b = 1;
-    wire card_a, card_b, answer, soen_n, slat, dac_d;
+    wire card_a, card_b, answer, dac_d;
     assign quiet = dac_d === 1'b0;
 `ifdef OUTPUTS_OFF
     assign dac_d = dut.dac_d0;                       // no ball: what would be on it
@@ -43,13 +43,12 @@ module dl16_tb;
 `endif
         .dac_rst_n(dac_rst_n),
         .serial_in(serial_in), .serial_card_a(card_a), .serial_card_b(card_b), .answer_card_a(answer_a), .answer_card_b(answer_b), .answer_out(answer),
-        .ada_sclk(), .ada_sdout(), .ada_slat(slat), .ada_soen_n(soen_n), .cs_ad_n(), .cs_da_n(),
+        .ada_sclk(), .ada_sdout(), .ada_slat(), .ada_soen_n(), .cs_ad_n(), .cs_da_n(),
         .sim_clk100(clk100), .sim_clk16(clk16), .sim_dbg(), .sim_drck(1'b0), .sim_shift(1'b0), .sim_tdo());
     defparam dut.unit.GATE = 160000;
 
     // ---------------------------------------------------------------- all the time
     integer passed = 0;
-    always @(posedge clk16) must(soen_n === 1'b1 && slat === 1'b0, "the preamp lines of the SD16 gateware move");
     always #3331 begin
         {serial_in, answer_a, answer_b} = $random;
         #1 must(card_a === serial_in && card_b === serial_in, "the serial line to the boards is not passed on");
@@ -58,7 +57,7 @@ module dl16_tb;
     end
 
     initial begin
-        before_the_clock; must(soen_n === 1'b1 && passed > 25, "preamps or serial lines at the start");
+        before_the_clock; must(passed > 25, "serial lines at the start");
         first_reads(32'h80030002);
         resets_and_pll;
         // The management of the PHYs, and its lock.
@@ -68,19 +67,16 @@ module dl16_tb;
         smi_off = 1; #100 n = pa.edges; for (i = 0; i < 100; i = i + 1) #2000 must(mdc === 1'b0 && mdio === 1'b0, "MDC and MDIO do not stay low");
         must(pa.edges == n, "MDC moves"); must({dut.unit.link1, dut.unit.link0} === 2'b11, "no network without the management line"); smi_off = 0;
 `endif
-        // A message that asks for nothing.
+        // The first message of the program: 48 V off on all 16 inputs, no gain above step 1 (0 dB), nothing for inputs that the box does not have.
         first_message;
-        for (i = 2; i < 15; i = i + 1) begin read_reg(32'h42000 + i); must(got === 32'd0, "the program asks for gain or 48 V"); end
-        // Even a program gone wild cannot ask for it: every word it writes, with every bit set.
-        for (i = 0; i < 16; i = i + 1) begin
-            @(negedge clk16) force dut.unit.mb_we = 1; force dut.unit.mb_a = i[3:0]; force dut.unit.mb_wd = 32'hFFFFFFFF;
-            @(negedge clk16) release dut.unit.mb_we; release dut.unit.mb_a; release dut.unit.mb_wd;
-        end
-        for (i = 2; i < 16; i = i + 1) begin read_reg(32'h42000 + i); must(got === 32'd0, "48 V gets into a message"); end
-        // Nor does the release of the preamps move a line, with the word of an SD16 sent.
-        force dut.unit.pre_ok = 1; write_reg(32'h0B, 1); sel1_n = 0; for (i = 0; i < 9; i = i + 1) shift_out(16, 33'hFFFF); sel1_n = 1; #400000 release dut.unit.pre_ok;
+        for (i = 2; i < 6; i = i + 1) begin read_reg(32'h42000 + i); must((got & 32'hFEFEFEFE) === 32'd0, "the program asks for gain or 48 V at the start"); end
+        for (i = 6; i < 15; i = i + 1) begin read_reg(32'h42000 + i); must(got === 32'd0, "something for inputs that this box does not have"); end
+        // What the program asks for later reaches the controller as it was written: 48 V and a gain step of input 1.
+        @(negedge clk16) force dut.unit.mb_we = 1; force dut.unit.mb_a = 4'd2; force dut.unit.mb_wd = 32'h00000085;
+        @(negedge clk16) release dut.unit.mb_we; release dut.unit.mb_a; release dut.unit.mb_wd;
+        read_reg(32'h42002); must(got === 32'h00000085, "gain and 48 V do not get into a message");
         goes_on;
-        $display("OK DL16 board, %s revision, locked: safe levels before the first clock, %0d changes of the serial lines passed on, version, resets and PLL as the original, no gain, no 48 V, no sound", REVISION, passed);
+        $display("OK DL16 board, %s revision: safe levels before the first clock, %0d changes of the serial lines passed on, version, resets and PLL as the original, no gain and no 48 V until asked for, no sound", REVISION, passed);
         $finish;
     end
 endmodule

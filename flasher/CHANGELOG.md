@@ -1,5 +1,11 @@
 # Changelog of ATSB Flasher
 
+## 0.14.4, 2026-12-31
+
+- **CAUTION: gain and 48 V are unlocked on every box.** They were locked off, or never asked for, on the Behringer SD8 and SD16 of revision B, the S16, and the Midas DL8 and DL16. **ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6** have them, simulated only. Measure before you connect anything: [three steps](../boxes/behringer-sd16/soundgrid/CHANGELOG.md).
+- **Midas DL32 of revision B: the converters get their clock from our FPGA image.** A real one had no clock and no sound with AoIP 0.3.5 ([issue 8](https://github.com/riegergogi2001/atsb/issues/8)). Do not use 0.3.5 or 1.7.1 on it any more. An owner has sound with the same change in a build of their own; ours is simulated only.
+- Revision A of the SD8, SD16, S32 and DL32, and the S32 of revision B, have the same firmware as before.
+
 ## 0.14.3, 2026-12-30
 
 - **Eleven touring boxes of Midas are shown as Planned**, each with a drawing of its blue front: DL151 to DL155, DL231, DL251, DL252, DL351, DL431 and DL451. There is no firmware for them and no date, and nothing can be written to them: [plan](../docs/midas-touring-plan.md).

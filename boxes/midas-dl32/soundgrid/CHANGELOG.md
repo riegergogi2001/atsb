@@ -5,6 +5,12 @@ Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors.
 Its sources are those of the SD16: [their changelog](../../behringer-sd16/soundgrid/CHANGELOG.md). This page lists what concerns the images of the DL32, and those of the Behringer S32 with the
 Xilinx FPGA, which has the same gateware. Which of them have an image: [table](../../README.md).
 
+## 1.7.2, revision B only, test release, 2026-12-31
+
+**Simulated only, never written to a real one.** The clock of the converters is set up by the FPGA now: 64 x Fs to the clock chip and the ratio 8, as on the S32 with our AoIP, and nothing from the controller. A real DL32 with AoIP 0.3.5
+showed "no converter clock, no sound" ([issue 8](https://github.com/riegergogi2001/atsb/issues/8), reported by magoostus, who found this way out for their own build first). There the chip got 1 x Fs and the settings of the
+controller. SoundGrid 1.7.1 did the same, so the same is expected of it. Why these give no clock is not proven. Revision A runs with them and stays at 1.7.0.
+
 ## 1.7.1, revision B only, test release, 2026-12-29
 
 **Simulated only, never written to a real one.** The network chips are looked for at every start, whichever type and address they have; the clock of the network has the numbers of the original image; memories of 4 bits no longer

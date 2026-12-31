@@ -1,14 +1,14 @@
 {
   "kind": "firmware",
-  "id": "midas-dl32-b-soundgrid-1.7.1",
+  "id": "midas-dl32-b-soundgrid-1.7.2",
   "name": "ATSB for SoundGrid",
   "short": "SoundGrid",
   "purpose": "For Waves LV1",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "note": "Simulated only, never on a real one of this type",
   "facts": {
     "Sample rate": "44.1 and 48 kHz",
-    "Gain and 48 V": "yes, never measured",
+    "Gain and 48 V": "unlocked, test with caution",
     "Redundancy": "port A + B",
     "Live use": "no"
   },
@@ -19,15 +19,15 @@
   ],
   "format": "lattice-bit",
   "backend": "lattice-usb-hid",
-  "path": "midas-dl32-b-soundgrid-1.7.1.bit",
-  "size": 416905,
-  "sha256": "f73b5c28ce2505aa7029b839299cefc61edfbdfeeba82407868446dbc590f672",
-  "payload_sha256": "f73b5c28ce2505aa7029b839299cefc61edfbdfeeba82407868446dbc590f672",
+  "path": "midas-dl32-b-soundgrid-1.7.2.bit",
+  "size": 425888,
+  "sha256": "b869979d938656e417d8117298a62ab413e3b56c4ca11bfa56d14612447fa9c8",
+  "payload_sha256": "b869979d938656e417d8117298a62ab413e3b56c4ca11bfa56d14612447fa9c8",
   "minimum_manager_version": "0.14.0",
   "build": {
     "name": "top",
-    "commit": "c91d6c0",
-    "date": "2026-12-29"
+    "commit": "60be84c",
+    "date": "2026-12-31"
   },
   "authors": [
     "Rieger Gergő",
@@ -35,18 +35,18 @@
     "shaneyake (WavesProtocol)"
   ],
   "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
-  "source": "boxes/shared and boxes/behringer-sd16/soundgrid of this repository, built for this box from the state c91d6c0 before it was published here.",
+  "source": "boxes/shared and boxes/behringer-sd16/soundgrid of this repository, built for this box from the state 60be84c before it was published here.",
   "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
-  "validation": "This version was never written to a real box. 204 pages; the original has 285. Simulated from its sources: the search for the network chips in 18 cases, also with a chip that wakes late or starts again alone, the whole box with its locks and audio both ways at 48 kHz. The finished circuit of this file does what its sources do, from the start to an answered ping, and with audio both ways, simulated.",
+  "validation": "This version was never written to a real box. 208 pages; the original has 285. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. The finished circuit of this file does what its sources do, from the start to an answered ping and with audio both ways, simulated. A real DL32 had no clock and no sound with AoIP 0.3.5. The FPGA sets the clock chip up now; an owner has sound with the same change in a build of their own.",
   "limitations": [
     "With 1.6.1 of the same sources an output of a real DL32 jumped to full level at the moment of a patch. The likely cause is closed in 1.7.0, shown in the simulation, not on a box: keep loudspeakers and earphones off when you patch for the first time, and watch a meter.",
     "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
     "Nothing was measured on a DL32 of this type. The pins were read from the original firmware; the order of the outputs is that of a real S32 with the same original FPGA image. Check every input and every output by itself.",
-    "Gain and 48 V are switched by the original controller. Which input gets 48 V was never measured: unplug all sources and check every input first.",
-    "Without a password: whoever is on the network can switch on 48 V.",
     "Which network chip is port A is not known: if there is no network with one cable, plug in both sockets.",
     "44.1 and 48 kHz only.",
     "Only one box of this model with this file on one network: two would have the same address.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
     "Not for live use."
   ]
 }

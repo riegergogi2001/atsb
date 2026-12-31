@@ -1,0 +1,54 @@
+{
+  "kind": "firmware",
+  "id": "behringer-sd8-b-soundgrid-1.7.2",
+  "name": "ATSB for SoundGrid",
+  "short": "SoundGrid",
+  "purpose": "For Waves LV1",
+  "version": "1.7.2",
+  "note": "This version simulated only. Gain and 48 V unlocked: test with caution",
+  "facts": {
+    "Sample rate": "44.1 and 48 kHz",
+    "Gain and 48 V": "unlocked, test with caution",
+    "Redundancy": "port A + B",
+    "Live use": "no"
+  },
+  "level": "simulated",
+  "device": "behringer-sd8",
+  "revisions": [
+    "B"
+  ],
+  "controller_versions": [
+    "03.00"
+  ],
+  "format": "lattice-bit",
+  "backend": "lattice-usb-hid",
+  "path": "behringer-sd8-b-soundgrid-1.7.2.bit",
+  "size": 349728,
+  "sha256": "bc5f303bb1bf9421ed74507673e562bb841a572a126275be8518aabcb0873c28",
+  "payload_sha256": "bc5f303bb1bf9421ed74507673e562bb841a572a126275be8518aabcb0873c28",
+  "minimum_manager_version": "0.14.0",
+  "build": {
+    "name": "top",
+    "commit": "60be84c",
+    "date": "2026-12-31"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "shaneyake (WavesProtocol)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
+  "source": "boxes/shared and boxes/behringer-sd16/soundgrid of this repository, built for this box from the state 60be84c before it was published here.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
+  "validation": "This version was never written to a real box. 171 pages; the original has 285. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. The finished circuit of this file does what its sources do, from the start to an answered ping and with audio both ways, simulated. Two real SD8 of this type ran an earlier firmware; one had gain and 48 V in a build of its owner.",
+  "limitations": [
+    "With 1.6.1 of the same sources an output of a real DL32 jumped to full level at the moment of a patch. The likely cause is closed in 1.7.0, shown in the simulation, not on a box: keep loudspeakers and earphones off when you patch for the first time, and watch a meter.",
+    "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
+    "The pins were read from the original firmware. On a real SD8 of this type its owner saw which line has inputs 1 to 8; the order of the outputs was not looked at one by one.",
+    "44.1 and 48 kHz only.",
+    "Only one box of this model with this file on one network: two would have the same address.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
+    "Not for live use."
+  ]
+}

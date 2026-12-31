@@ -1,33 +1,33 @@
 {
   "kind": "firmware",
-  "id": "behringer-s16-b-soundgrid-1.7.1",
+  "id": "midas-dl16-b-soundgrid-1.7.2",
   "name": "ATSB for SoundGrid",
   "short": "SoundGrid",
   "purpose": "For Waves LV1",
-  "version": "1.7.1",
-  "note": "Simulated only, never on a real one of this type",
+  "version": "1.7.2",
+  "note": "Simulated only. Gain and 48 V unlocked: test with caution",
   "facts": {
     "Sample rate": "44.1 and 48 kHz",
-    "Gain and 48 V": "not from us",
+    "Gain and 48 V": "unlocked, test with caution",
     "Redundancy": "port A + B",
     "Live use": "no"
   },
   "level": "simulated",
-  "device": "behringer-s16",
+  "device": "midas-dl16",
   "revisions": [
     "B"
   ],
   "format": "lattice-bit",
   "backend": "lattice-usb-hid",
-  "path": "behringer-s16-b-soundgrid-1.7.1.bit",
-  "size": 352998,
-  "sha256": "919dad9ffee667a0a50823d7c5f9f2e2b5ddaaf6556804422775dc19d9663187",
-  "payload_sha256": "919dad9ffee667a0a50823d7c5f9f2e2b5ddaaf6556804422775dc19d9663187",
+  "path": "midas-dl16-b-soundgrid-1.7.2.bit",
+  "size": 357829,
+  "sha256": "6c86da920715710eab7de488250aa0e777a7a3691c8016bb7248c792b3ea2d5a",
+  "payload_sha256": "6c86da920715710eab7de488250aa0e777a7a3691c8016bb7248c792b3ea2d5a",
   "minimum_manager_version": "0.14.0",
   "build": {
     "name": "top",
-    "commit": "c91d6c0",
-    "date": "2026-12-29"
+    "commit": "60be84c",
+    "date": "2026-12-31"
   },
   "authors": [
     "Rieger Gergő",
@@ -35,19 +35,21 @@
     "shaneyake (WavesProtocol)"
   ],
   "licence": "PolyForm-Noncommercial-1.0.0 AND MIT",
-  "source": "boxes/shared and boxes/behringer-sd16/soundgrid of this repository, built for this box from the state c91d6c0 before it was published here.",
+  "source": "boxes/shared and boxes/behringer-sd16/soundgrid of this repository, built for this box from the state 60be84c before it was published here.",
   "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence and the MIT text of WavesProtocol.",
-  "validation": "This version was never written to a real box. 173 pages; the original has 285. Simulated from its sources: the search for the network chips in 18 cases, also with a chip that wakes late or starts again alone, its board with the bus of the controller and the locks. The finished circuit of this file does what its sources do, from the start to an answered ping; with audio it was not compared, simulated. It was simulated as a DL16 of the same type, which has the same gateware.",
+  "validation": "This version was never written to a real box. 175 pages; the original has 285. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. The finished circuit of this file does what its sources do, from the start to an answered ping and with audio both ways, simulated.",
   "limitations": [
     "With 1.6.1 of the same sources an output of a real DL32 jumped to full level at the moment of a patch. The likely cause is closed in 1.7.0, shown in the simulation, not on a box: keep loudspeakers and earphones off when you patch for the first time, and watch a meter.",
     "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
     "Every pin was read from the original firmware, nothing was measured on a box.",
-    "We ask for no gain and no 48 V. The original controller can switch 48 V on by itself, and our firmware cannot stop it: measure 0 V at every input before anything is connected.",
     "The outputs may stay silent or play something else: the line on which they leave was only inferred from the original firmware.",
     "Which line has inputs 1 to 8 was read from the original firmware, not measured: check with one source.",
     "Which network chip is port A is not known: if there is no network with one cable, plug in both sockets.",
     "44.1 and 48 kHz only.",
     "Only one box of this model with this file on one network: two would have the same address.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
+    "The original controller switches gain and 48 V when we ask. That it takes the message of the SD16 is an assumption: they may do nothing.",
     "Not for live use."
   ]
 }

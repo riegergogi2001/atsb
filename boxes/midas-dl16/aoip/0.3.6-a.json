@@ -1,14 +1,14 @@
 {
   "kind": "firmware",
-  "id": "midas-dl16-a-aoip-0.3.4",
+  "id": "midas-dl16-a-aoip-0.3.6",
   "name": "ATSB for AoIP",
   "short": "AoIP",
   "purpose": "Dante compatible",
-  "version": "0.3.4",
-  "note": "Simulated only, never on a real one of this type",
+  "version": "0.3.6",
+  "note": "Simulated only. Gain and 48 V unlocked: test with caution",
   "facts": {
     "Sample rate": "44.1 and 48 kHz",
-    "Gain and 48 V": "not from us",
+    "Gain and 48 V": "unlocked, test with caution",
     "Redundancy": "port A + B",
     "Live use": "no"
   },
@@ -19,15 +19,15 @@
   ],
   "format": "xilinx-bit",
   "backend": "sdx-usb-hid",
-  "path": "midas-dl16-a-aoip-0.3.4.bit",
-  "size": 593507,
-  "sha256": "b3f896b35ffd1ced899542dcc5822d3c859fa66168e129ca9171f67bfddbb6e3",
-  "payload_sha256": "8ead2d0b62bc9b797bc83bbd1e721474fa9bee9b39efacc69d0236d3949b0b20",
+  "path": "midas-dl16-a-aoip-0.3.6.bit",
+  "size": 592927,
+  "sha256": "45600f8f55f82870bad379df1cf6ff84d01b21acee1133a51d3da3e481d3e52c",
+  "payload_sha256": "fcbba96b221635d65e7ea8873136332c243f414a9b080be5fe8be766475cb9f0",
   "minimum_manager_version": "0.14.0",
   "build": {
     "name": "top",
-    "commit": "103cce4",
-    "date": "2026-12-29"
+    "commit": "60be84c",
+    "date": "2026-12-31"
   },
   "authors": [
     "Rieger Gergő",
@@ -35,16 +35,18 @@
     "Nick (Inferno-FPGA)"
   ],
   "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
-  "source": "boxes/shared and boxes/behringer-sd16/aoip of this repository, built for this box from the state 103cce4 before it was published here.",
+  "source": "boxes/shared and boxes/behringer-sd16/aoip of this repository, built for this box from the state 60be84c before it was published here.",
   "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
-  "validation": "Never written to a real box. 290 pages; the original has 250. Built with every check of the build passed, 0.075 ns to spare. The start of the compiled circuit was compared with the sources for earlier builds, not for this file. Simulated: what 0.3.4 changes, each fault by a test that fails with 0.3.2. The whole box, with a network, a clock leader and a better one and both directions of the audio, was simulated with 0.3.2.",
+  "validation": "This version was never written to a real box. 290 pages; the original has 250. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. The finished circuit was not compared with its sources.",
   "limitations": [
     "Nobody has heard this version on a real box: keep loudspeakers and earphones off at the first start and the first patch, and watch a meter.",
     "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
     "Larger than the original firmware, which ATSB Flasher has never written over a larger one: the way back may not work.",
     "Every pin was read from the original firmware, nothing was measured on a box.",
-    "We ask for no gain and no 48 V. The original controller can switch 48 V on by itself, and our firmware cannot stop it: measure 0 V at every input before anything is connected.",
     "44.1 and 48 kHz only.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
+    "The original controller switches gain and 48 V when we ask. That it takes the message of the SD16 is an assumption: they may do nothing.",
     "Not for live use."
   ]
 }

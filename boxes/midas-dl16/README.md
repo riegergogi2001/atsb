@@ -1,8 +1,10 @@
 # Midas DL16
 
+**From SoundGrid 1.7.2 and AoIP 0.3.6 on, gain and 48 V are unlocked on this box. Simulated only, never measured: test with caution**, by the [three steps](../behringer-sd16/soundgrid/CHANGELOG.md) before anything is connected.
+
 Copyright (c) 2026 Rieger Gergő and the ATSB contributors.
 
-**Level Test: simulated only, no real DL16 has run it.** ATSB Flasher writes it, and the original firmware of Midas or Behringer too, and says before every write that it is not tested. Write the original once first, and check that the box works. For both revisions there is firmware of ours, ATSB for SoundGrid and ATSB for AoIP, 1.7.0 and 0.3.4 for revision A, 1.7.1 and 0.3.5 for revision B: **simulated only, no DL16 has run them.** The old revision has it for the first time in ATSB Flasher 0.14.0. Which image is ready stands in the [table](../README.md). The box exists in two revisions with
+**Level Test: simulated only, no real DL16 has run it.** ATSB Flasher writes it, and the original firmware of Midas or Behringer too, and says before every write that it is not tested. Write the original once first, and check that the box works. For both revisions there is firmware of ours, ATSB for SoundGrid and ATSB for AoIP, 1.7.2 and 0.3.6 for both: **simulated only, no DL16 has run them.** The old revision has it for the first time in ATSB Flasher 0.14.0. Which image is ready stands in the [table](../README.md). The box exists in two revisions with
 different FPGAs, and an image for the one must never go into the other.
 
 | | Old revision | New revision | How known |

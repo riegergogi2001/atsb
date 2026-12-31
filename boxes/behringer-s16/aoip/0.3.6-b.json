@@ -1,0 +1,54 @@
+{
+  "kind": "firmware",
+  "id": "behringer-s16-b-aoip-0.3.6",
+  "name": "ATSB for AoIP",
+  "short": "AoIP",
+  "purpose": "Dante compatible",
+  "version": "0.3.6",
+  "note": "Simulated only. Gain and 48 V unlocked: test with caution",
+  "facts": {
+    "Sample rate": "44.1 and 48 kHz",
+    "Gain and 48 V": "unlocked, test with caution",
+    "Redundancy": "port A + B",
+    "Live use": "no"
+  },
+  "level": "simulated",
+  "device": "behringer-s16",
+  "revisions": [
+    "B"
+  ],
+  "format": "lattice-bit",
+  "backend": "lattice-usb-hid",
+  "path": "behringer-s16-b-aoip-0.3.6.bit",
+  "size": 372852,
+  "sha256": "c012ed53951b80da0581b6637ce7877a88f44f4c60f042b4ab87a2ea9052521c",
+  "payload_sha256": "c012ed53951b80da0581b6637ce7877a88f44f4c60f042b4ab87a2ea9052521c",
+  "minimum_manager_version": "0.14.0",
+  "build": {
+    "name": "top",
+    "commit": "60be84c",
+    "date": "2026-12-31"
+  },
+  "authors": [
+    "Rieger Gergő",
+    "Norman Alié and the OpenStagebox contributors",
+    "Nick (Inferno-FPGA)"
+  ],
+  "licence": "PolyForm-Noncommercial-1.0.0 AND Apache-2.0",
+  "source": "boxes/shared and boxes/behringer-sd16/aoip of this repository, built for this box from the state 60be84c before it was published here.",
+  "redistribution": "The image is not in this repository. Whoever passes it on adds both Required Notice lines, the PolyForm Noncommercial licence, the Apache 2.0 licence and the notice for Inferno-FPGA.",
+  "validation": "This version was never written to a real box. 183 pages; the original has 285. The whole box as built, simulated from its sources: audio both ways at 48 kHz, gain and 48 V arrive at the input that was asked for and at no other, 96 kHz refused. It was simulated as a DL16 of the same type too, which has the same gateware. The finished circuit of this file does what its sources do, from the start to an answered ping and with audio both ways, simulated.",
+  "limitations": [
+    "Write the original firmware once with ATSB Flasher before this one, and check that the box works.",
+    "Every pin was read from the original firmware, nothing was measured on a box.",
+    "The outputs may stay silent or play something else: the line on which they leave was only inferred from the original firmware.",
+    "Which line has inputs 1 to 8 was read from the original firmware, not measured: check with one source.",
+    "Which network chip is port A is not known: if there is no network with one cable, plug in both sockets.",
+    "44.1 and 48 kHz only.",
+    "Only one box of this model with this file on one network: two would have the same address.",
+    "Gain and 48 V are unlocked, not measured: before anything is connected, measure 0 V at every input, then switch 48 V on at one input at a time and measure all of them. Test with caution.",
+    "Without a password: whoever is on the network can switch on 48 V.",
+    "The original controller switches gain and 48 V when we ask. That it takes the message of the SD16 is an assumption: they may do nothing.",
+    "Not for live use."
+  ]
+}

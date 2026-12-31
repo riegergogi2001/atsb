@@ -54,6 +54,9 @@
 `else
 `define TOP dut
 `endif
+`ifdef FPGA_SETS_PLL
+`include "clock_chip_model.v"             // boxes/shared/bench
+`endif
 module tb_top;
     localparam WORDS = `CHAIN / 9;       // of 9 bits, one for each input
     reg clk100 = 0; always #5 clk100 = ~clk100;
@@ -63,12 +66,22 @@ module tb_top;
     wire mdio; pullup (mdio);
 
     // PLL: 512 times the word clock, the average of its period.
-    wire pll_in; reg pll_out = 0; realtime tp = 0, avg = 0, per = 0; integer nout = 0;
-    always @(posedge pll_in) begin
-        if (tp != 0) begin
+    wire pll_in;
+    // Each period of its word clock gives HALVES changes of the output. FPGA_SETS_PLL: the ratio that the chip was told, for 64 x Fs, and nothing before it was told; else x 512, taken for granted.
+`ifdef FPGA_SETS_PLL
+    wire [31:0] chip_ratio; wire chip_on; reg [5:0] ref_n = 0;
+    always @(posedge pll_in) ref_n <= ref_n + 1'b1;
+    wire pll_heard = ref_n[5]; wire [31:0] halves = chip_on ? chip_ratio >> 13 : 0;
+`else
+    wire pll_heard = pll_in; wire [31:0] halves = 1024;
+`endif
+    reg pll_out = 0; realtime tp = 0, avg = 0, per = 0; integer nout = 0;
+    always @(posedge pll_heard) begin
+        if (halves == 0) begin avg = 0; per = 0; end
+        else if (tp != 0) begin
             if (avg == 0) begin avg = $realtime - tp; nout = 0; end
-            else begin avg = avg + ($realtime - tp - avg) / 32.0; nout = nout - 1024; end
-            per = avg / 1024.0 * (1.0 + nout / 65536.0);
+            else begin avg = avg + ($realtime - tp - avg) / 32.0; nout = nout - halves; end
+            per = avg / halves * (1.0 + nout / 65536.0);
         end
         tp = $realtime;
     end
@@ -78,6 +91,9 @@ module tb_top;
 `ifdef WIDE_AUDIO
     localparam OUTPUTS = 16;
     wire mclk, bclk, fsync, adc_rst_n, dac_mclk, dac_bclk, dac_fsync, dac_rst_n, st_mclk, st_bclk, st_lrck, pll_cs_n, pll_sck, pll_din; wire [1:0] dac_d; wire [3:0] sd; wire [7:0] st_d;
+`ifdef FPGA_SETS_PLL
+    clock_chip_model chip (.cs_n(pll_cs_n), .sck(pll_sck), .din(pll_din), .ratio(chip_ratio), .ready(chip_on));
+`endif
     reg mclk_b = 0, bclk_b = 0, fs_b = 0, dmclk_b = 0, dbclk_b = 0, dfs_b = 0; reg [1:0] dac_b = 0; reg [3:0] adc_b = 0; reg [7:0] st_b = 0;
     always @(mclk) mclk_b <= #7 mclk;
     always @(bclk) bclk_b <= #7 bclk;
@@ -240,6 +256,9 @@ module tb_top;
     phy_model #(.ADDR(`PHY_B), .KIND(`PHY_KIND)) phy_b (.nrst(n_phyrst), .mdc(mdc), .mdio(mdio), .link(link[1]));
 `ifdef KSZ_PHYS
     defparam `TOP.mp.QUICK = 1;           // the search takes 0.9 ms, and what these benches ask and measure begins sooner
+`endif
+`ifdef FPGA_SETS_PLL
+    defparam `TOP.chip.QUICK = 1;         // the same for the settings of the clock chip, 2.3 ms on a box
 `endif
 
     // Controller: register bus and peripheral bus (../base/sd16/rtl/mcu/mcu_bus.v).

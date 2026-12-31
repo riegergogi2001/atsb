@@ -54,7 +54,7 @@ SIM_RTL := $(if $(filter aoip,$(KIND)),TOP_RTL,RTL)
 WHOLE_BOX = $(MAKE) -C $(FIRMWARE) $(1) BOX=$(BOX) BOARD_FWDEFS="$(strip $(2))" B=../../shared/xilinx/$(BOX_B) BOARD_FILE=$(abspath boards/$(BOARD_FILE)) \
 	  BOARD_DEFINES="$(addprefix -D,$(3))" $(if $(filter 0,$(call box,DIGITAL)),AES_PINS=0) \
 	  $(SIM_RTL)="$$($(MAKE) -s -C $(FIRMWARE) -f Makefile -f $(abspath ../lattice/sim/print_rtl.mk.txt) print-rtl BOX=$(BOX) BOARD_FWDEFS="$(strip $(2))" OWN=) $(abspath sim/spartan_model.v)" $(ARGS)
-OPEN_LOCKS := MAIL_LOCKED OUTPUTS_OFF $(if $(filter aoip,$(KIND)),DAC_SINGLE)         # as in ../lattice/Makefile
+OPEN_LOCKS := OUTPUTS_OFF $(if $(filter aoip,$(KIND)),DAC_SINGLE)         # as in ../lattice/Makefile
 # The locks are open (messages, outputs, rates): these tests play with gain, 48 V and sound.
 test-box:
 	$(call WHOLE_BOX,$(TESTS),$(BOX_FEW_BLOCK_RAMS),$(filter-out $(OPEN_LOCKS),$(BOARD_DEFINES)))

@@ -53,8 +53,8 @@ module soc #(parameter CLK_HZ = 16000000, parameter RXPHASE = 1)(
     input [5:0] speed, input [2:0] aes_state, input [31:0] counters,   // aes_state: top.v; both read in the register of the links
     input [31:0] mcu_r0e,
     output reg [127:0] dbg = 0,
-    // audio clock: word clock to the PLL, fine adjustment, measurement of the PLL
-    output wclk, output reg [23:0] trim = 0, output reg [2:0] clkctl = 0, input [31:0] pll_mon,
+    // audio clock: sample rate in Hz, word clock to the PLL, fine adjustment, measurement of the PLL
+    output [17:0] rate_o, output wclk, output reg [23:0] trim = 0, output reg [2:0] clkctl = 0, input [31:0] pll_mon,
     // audio block: registers 0x80 to 0xFC (see rtl/audio/audio.v)
     output tick_o, output aud_we, output aud_re, output [`SOC_AUD:0] aud_a, output [31:0] aud_wd,
     input [31:0] aud_rd, output spare_rd, input [31:0] spare,   // 0x4C: time to spare of the received streams, cleared by a read
@@ -135,6 +135,7 @@ module soc #(parameter CLK_HZ = 16000000, parameter RXPHASE = 1)(
     // ms: milliseconds since the reset. st: sample counter at the frequency `rate`.
     reg [31:0] ms = 0; reg [15:0] msdiv = 0;
     reg [31:0] rate = 48000;
+    assign rate_o = rate[17:0];
     wire tick;
     sample_clock #(.CLK_HZ(CLK_HZ)) sc (.clk(clk), .rate(rate[17:0]), .trim(trim), .ctl(clkctl[1:0]),
                                         .tick(tick), .wclk(wclk));

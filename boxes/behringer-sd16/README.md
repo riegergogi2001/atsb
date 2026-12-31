@@ -1,9 +1,11 @@
 # Behringer SD16
 
+**From SoundGrid 1.7.2 and AoIP 0.3.6 on, gain and 48 V are unlocked on this box in revision B. Simulated only, never measured: test with caution**, by the [three steps](soundgrid/CHANGELOG.md) before anything is connected.
+
 16 microphone inputs, 8 line outputs. ATSB Flasher shows which hardware revision you have.
 
-**Revision B** (Lattice FPGA): ATSB for SoundGrid 1.7.1 and ATSB for AoIP 0.3.5, level Test, up to 48 kHz. Simulated only, never written to a real SD16. Two real SD8, whose board it shares, showed two faults of the versions before, closed in these; that inputs
-1 to 8 are on the right line now follows from that board and is not measured on an SD16. Gain and 48 V are meant to be locked off, not measured with this version, and on no SD16 with any:
+**Revision B** (Lattice FPGA): ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6, level Test, up to 48 kHz. Simulated only, never written to a real SD16. Two real SD8, whose board it shares, showed two faults of the versions before, closed in these; that inputs
+1 to 8 are on the right line now follows from that board and is not measured on an SD16. Gain and 48 V are open and not measured:
 start with the [test list of the SD8 revision B](../behringer-sd8/docs/test-list-rev-b.md), and do for all 16 inputs what it says for 8.
 
 **Revision A** (Xilinx FPGA) has two firmwares, both in development and not for live use:

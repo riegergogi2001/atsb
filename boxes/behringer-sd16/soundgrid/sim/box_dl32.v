@@ -41,19 +41,25 @@
     // This FPGA has no line to the preamps: nothing of what follows ever moves.
     wire ada_soen_n = 1'b1; wire [143:0] relays = 0; integer nslat = 0, non = 0;
 
-    // The controller. It wants its number in register 0x10, and the PLL hears it while 0x0B holds 2, and only then.
+    // The controller. It wants its number in register 0x10, and the PLL hears it while 0x0B holds 2, and only then. With FPGA_SETS_PLL it hears the FPGA alone:
+    // clock_chip_model.v ends the run at any other write.
     integer pll_n = 0; reg [23:0] pll_bits = 0;
     always @(posedge pll_sck) if (!pll_cs_n) begin pll_n = pll_n + 1; pll_bits = {pll_bits[22:0], pll_din}; end
     reg [31:0] seen;
     task box_boot; begin
         mcu_rd(32'h10, seen); if (seen !== 32'h80010002) begin $display("ERROR: the controller finds version %h", seen); $finish; end
         mcu_spi(0, 24, 24'hFFFFFF); mcu_spi(1, 24, 24'hFFFFFF);
+`ifndef FPGA_SETS_PLL
         if (pll_n != 0) begin $display("ERROR: the PLL hears what is not for it"); $finish; end
+`endif
         if (adc_rst_n !== 0 || dac_rst_n !== 0) begin $display("ERROR: converters not in reset at the start"); $finish; end
     end endtask
     task mcu_converters; begin
         pll_n = 0; mcu_spi(2, 24, 24'h9E0181);
-        if (pll_n != 24 || pll_bits != 24'h9E0181 || adc_rst_n !== 1 || dac_rst_n !== 1) begin $display("ERROR: PLL got %0d bits, %h; resets %b %b", pll_n, pll_bits, adc_rst_n, dac_rst_n); $finish; end
+`ifndef FPGA_SETS_PLL
+        if (pll_n != 24 || pll_bits != 24'h9E0181) begin $display("ERROR: PLL got %0d bits, %h", pll_n, pll_bits); $finish; end
+`endif
+        if (adc_rst_n !== 1 || dac_rst_n !== 1) begin $display("ERROR: resets %b %b", adc_rst_n, dac_rst_n); $finish; end
     end endtask
     // A message is good if type, length and check are: else the real controller drops it without a word.
     function [15:0] fold(input [31:0] w); fold = w[31:16] ^ w[15:0]; endfunction

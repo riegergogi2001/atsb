@@ -1,14 +1,11 @@
 // Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
 // The board of a DL16, both revisions (../xilinx/boards/dl16.v; DL16_B: the new one), in the benches of the whole box: tb_top.v of either firmware includes this inside its module in the place
-// of `top`, and has the converters and the controller around it. Its lock of the preamps is open unless the scenario closes it (LOCKS_OPEN): most tests play with gain and 48 V.
+// of `top`, and has the converters and the controller around it.
 // ../xilinx/sim/dl16_tb.v tests the board as it is built.
 //
 // Watched all the time: random levels on the serial lines of the controller come out at once; the output board has the clocks of the input board; on the new one three lines of the bus go
 // out once more, every fast clock is the same, the fifth one too, and six balls stay low.
 `include "board_wrong.v"
-`ifdef LOCKS_OPEN
-`define BOARD_PARAMETERS .NO_PREAMPS(0)
-`endif
     defparam dut.unit.RSTW = 6, dut.unit.GATE = 160000, dut.unit.DAC_IDLEW = 12;
     reg serial_in = 1, answer_card_a = 1, answer_card_b = 1;
     wire serial_card_a, serial_card_b, answer_out, ball_mclk, dac_mclk, dac_bclk, dac_fsync, dac_rst_n;

@@ -2,6 +2,25 @@
 
 Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors.
 
+## 0.3.6, test release, 2026-12-31
+
+Simulated only. For the boxes with the Lattice FPGA, and for the old DL16 and S16.
+
+**CAUTION: gain and 48 V are unlocked on every box from this version on.** On the SD8, SD16 and S16 of revision B, both revisions of the DL16, the old S16 and the DL8 they were locked off before. They are **simulated only** there, never measured
+with this version. Which input a command really reaches, and that 48 V stays off until it is asked for, only a meter can show. So before anything is connected:
+
+1. All XLRs out. Measure every input at DC volts, pin 2 to pin 1 and pin 3 to pin 1: **0 V** after the start.
+2. Switch 48 V on for one input at a time, and measure **all** inputs: about 48 V at that one, 0 V at the others. Off again: 0 V.
+3. Then one dynamic microphone, gain from low to high, no loudspeakers and no earphones. Ribbon microphones, line outputs and computers only at inputs that were measured.
+
+Whoever is on the network can switch 48 V on: there is no password.
+
+- **SD8 and SD16 revision B, DL8:** the FPGA sends gain and 48 V to the preamps now. The latch of these boards rests high and is low while a word goes out, the other way round than on revision A. An owner of an SD8 had gain and 48 V in a build of their own
+  ([issue 6](https://github.com/riegergogi2001/atsb/issues/6)); on an SD16 or DL8 nobody has. The chain of the DL8 is taken to have 72 bits as on the SD8: with another length gain and 48 V stay off.
+- **DL16 and S16, both revisions:** the original controller is asked for gain and 48 V, in the message that the SD16 and the DL32 take. That theirs takes it is an assumption.
+- SD8, SD16 and DL8: gain and 48 V stay off until the program has released the preamps and a whole word has been latched. **Here the OUT switch does not lock them**, unlike with SoundGrid.
+- DL32 of the new revision: the FPGA sets the clock chip of the converters up ([its changelog](../../midas-dl32/aoip/CHANGELOG.md)).
+
 ## 0.3.5, revision B only, test release, 2026-12-29
 
 Simulated only. For the newer boxes with the Lattice FPGA; revision A stays at 0.3.4, whose images do not change. The program is that of 0.3.4 but for one row of the web page; the gateware has the changes of

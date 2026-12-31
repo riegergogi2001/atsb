@@ -6,7 +6,7 @@ BOARD_RTL := rtl/mdio_init.v rtl/mdio_poll.v
 BOARD_WITHOUT := mdio_poll.v
 # The clock of the converters is seen on the SD8 only, and nobody has looked at it with an instrument: without it the box says so (docs/lineup.md). The version of the AoIP program (version.h):
 # these images have changed since 0.3.4, those of the older revisions have not.
-BOARD_FWDEFS += -DBOX_SAYS_NO_CLOCK=1 -DBOX_AOIP_MINOR=3 -DBOX_AOIP_PATCH=5
+BOARD_FWDEFS += -DBOX_SAYS_NO_CLOCK=1 -DBOX_AOIP_MINOR=3 -DBOX_AOIP_PATCH=6
 # BOX_NUMBER: 1 to 9, another one in each <box>.mk.txt, for the Ethernet address. With a digit for the kind of firmware behind it, it is ADDRESS_GROUP in the gateware
 # (../rtl/xilinx_parts.v, DNA_PORT). Never change one: the address of every unit hangs on it.
 ifeq ($(BOX_NUMBER),)

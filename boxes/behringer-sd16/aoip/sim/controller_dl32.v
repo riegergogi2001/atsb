@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors
 // The original controller of a DL32 beside the gateware, for tb_top.v, which includes this inside its module in place of what it has for the controller of an SD16. Made from the notes of
 // Julian Ruppel (boxes/midas-dl32/docs), a hundred to a thousand times faster than the real one where the bus allows it:
-//  - it stops when register 0x10 is not what it wants; the PLL gets its settings while 0x0B holds 2;
+//  - it stops when register 0x10 is not what it wants; the PLL gets its settings while 0x0B holds 2, or with FPGA_SETS_PLL nothing of them;
 //  - it drives the preamps itself: one message of type 1 at a time out of the mailbox, only while bit 2 of register 0x0F is 0, and thrown away unless type, length and check are right. Gain
 //    steps above 19 count as 19. 48 V goes off at once and on one input after the other;
 //  - it mutes the outputs while bit 31 of 0x0F is 0 or bit 0 is 1, and lets them go some time after both are right.
@@ -32,7 +32,9 @@
             if (value !== DL32_VERSION) begin $display("CONTROLLER: wrong FPGA version %h", value); $finish; end
             write_reg(32'h0E, 0);
             peripheral(0, 24, 24'hFFFFFF); peripheral(2, 48, 48'h9E0181A5C30F);
+`ifndef FPGA_SETS_PLL                    // else clock_chip_model.v ends the run at any write that is not the FPGA's
             if (seen_pll != 48 || pll_bits != 48'h9E0181A5C30F) begin $display("CONTROLLER: the PLL got %0d bits, %h", seen_pll, pll_bits); $finish; end
+`endif
             if (adc_rst_n !== 0 || dac_rst_n !== 0) begin $display("CONTROLLER: a converter is not in reset at the start"); $finish; end
             write_reg(32'h0E, DL32_0E & ~32'h08000000); #1000 if (adc_rst_n !== 1 || dac_rst_n !== 0) begin $display("CONTROLLER: bit 28 is not the reset of the inputs"); $finish; end
             write_reg(32'h0E, DL32_0E); #1000 if (adc_rst_n !== 1 || dac_rst_n !== 1) begin $display("CONTROLLER: bit 27 is not the reset of the outputs"); $finish; end

@@ -4,6 +4,10 @@ Copyright (c) 2026 Rieger Gergő and the OpenStagebox contributors.
 
 Its sources are those of the SD16, and so are its versions: [their changelog](../../behringer-sd16/aoip/CHANGELOG.md).
 
+## 0.3.6, revision B only, test release, 2026-12-31
+
+**CAUTION: gain and 48 V are unlocked. Simulated only, never measured with this version: test with caution**, by the three steps of the [changelog of the sources](../../behringer-sd16/aoip/CHANGELOG.md), which has all changes.
+
 ## 0.3.5, revision B only, test release, 2026-12-29
 
 **Simulated only.** The changes of [SoundGrid 1.7.1](../soundgrid/CHANGELOG.md) in the gateware, and the same words on the web page. Revision A stays at 0.3.4.

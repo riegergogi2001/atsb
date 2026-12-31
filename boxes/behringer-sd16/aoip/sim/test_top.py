@@ -121,13 +121,18 @@ def check(d, two=False):
         assert max(map(abs, e)) <= 75, (name, e)
 
     # ADC to network: input c of frame n of the converters is {c, n}.
-    before = None
+    # Where the FPGA sets the clock chip up, the program is sending before the converters have a clock: zeros first,
+    # and one frame that the clock came into the middle of (0x555555 from the model of the ADC). From the first whole frame on no gap. The real program is closed until the clock stands still.
+    before, early = None, 8 if 'FPGA_SETS_PLL' in os.environ.get('BOARD_DEFINES', '') else 0
     for p in packets:
         assert p[:43] == bytes(range(0x40, 0x40 + 42)) + b'\x02' and len(p) == 51 + 4 * 48 + 4
         date = int.from_bytes(p[43:47], 'big') * RATE + int.from_bytes(p[47:51], 'big')
         v = [int.from_bytes(p[k:k + 3], 'big') for k in range(51, len(p) - 4, 3)]
         for k in range(16):
             a, b, none, c = v[4 * k:4 * k + 4]
+            if before is None and early and v[4 * k:4 * k + 4] in ([0] * 4, [0x555555, 0x555555, 0, 0x555555]):
+                early -= 1
+                continue
             n = a & (1 << COUNT) - 1
             assert (a >> COUNT, b >> COUNT, none, c >> COUNT) == (0, 5, 0, INPUTS - 1) and b - n == 5 << COUNT and c - n == INPUTS - 1 << COUNT, [hex(x) for x in v[:4]]
             assert before is None or (date + k, n) == (before[0] + 1, before[1] + 1), 'an input sample is lost or twice'

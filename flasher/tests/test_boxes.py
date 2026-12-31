@@ -152,13 +152,12 @@ def test_official_updates_have_no_content(registry):
     assert all(len({box for box, _ in u.targets}) == 1 for u in registry.originals.values() if "sdx" not in u.id), "one box, one controller program"
 
 
-def test_what_was_never_measured_is_not_called_a_fact(registry):
-    """The lock of gain and 48 V of the newer types was read from the original firmware."""
+def test_gain_and_48_v_that_nobody_measured_say_so(registry):
+    """They are open on boxes that no one of ours has seen: whoever writes such a firmware is told to measure first."""
     for p in registry.firmware:
-        limits = " ".join(p.data["limitations"])
         fact = p.data["facts"].get("Gain and 48 V", "")
-        if "locked off" in limits or "locked off" in fact:
-            assert "not measured: measure 0 V" in limits and fact == "locked off, not measured", p.id
+        if fact == "unlocked, test with caution":
+            assert "not measured: before anything is connected, measure 0 V at every input" in " ".join(p.data["limitations"]), p.id
 
 
 def test_every_box_says_what_to_do_after_a_write_that_broke_off(registry):

@@ -70,6 +70,7 @@ module mcu_bus #(parameter CHAIN = 144)(
     input restart,                       // the processor is in its reset
     input ada_busy,                      // the FPGA is writing to the DAC (dac_speed)
     output rp_busy,                      // a word is being sent, or starts now
+    output rp_word,                      // from the start of a word to behind its last bit; it falls when `slat` rises
     output reg slat = 0, output reg [7:0] nlat = 0,
     output reg [7:0] chain_len = 0,      // clock edges of the last preamp selection (0x0B = 1), 255 at most
     output reg rp_act = 0, output reg rp_sclk = 0, output reg rp_sdo = 0);
@@ -172,6 +173,7 @@ module mcu_bus #(parameter CHAIN = 144)(
     reg released = 0;                    // the preamps have been released since the configuration
     reg again = 0, seen = 0;             // restarted since, no new message consumed yet; the MCU has read that one waits
     assign rp_busy = rp_act | (rp_pend & pre_ok);
+    assign rp_word = rp_act && rn != CHAIN;
 
     always @(posedge clk) begin
         fwe <= 0; wwe <= 0; swe <= 0;
