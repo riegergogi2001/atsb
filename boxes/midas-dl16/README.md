@@ -22,7 +22,7 @@ The Behringer S16 is related to it. Order, rules and steps before anything is wr
 The gateware and programs are those of the SD16, with a [board](../shared/xilinx/boards/dl16.v) and [balls](../shared/xilinx/boards/dl16.ucf) of its own: [one source for the lineup](../../docs/lineup.md).
 
 - 16 inputs, 8 outputs, both network sockets, web page. **44.1 and 48 kHz only:** above that the DACs need a setting for which the FPGA has no line here.
-- **We ask for no gain and no 48 V.** The program never does, and the gateware lets no such message through to the controller. Both locks go away in [one file](../shared/xilinx/boards/dl16.mk.txt).
+- **We ask the original controller for gain and 48 V**, off at the start, since SoundGrid 1.7.2 and AoIP 0.3.6. That it takes the message of the SD16 is an assumption: they may do nothing.
 - **48 V all the same:** the serial line of the controller to the boards passes through the FPGA unchanged, as in the original. The FPGA cannot make 48 V and cannot stop it. Whatever the original controller
   switches on by itself, at power-on or by its own buttons, is on with our image too. Measure 0 V on all inputs before anything is connected.
 - **The output setting of the box takes the place of the OUT switch of an SD16:** the controller writes it into the same two bits, 15:14 of register `0x0E`. The programs read it at the start as they do there:
@@ -64,11 +64,11 @@ The module of the board, the settings and the locks are those of the old revisio
 [what differs](../shared/lattice/boards/dl16.mk.txt).
 
 - 16 inputs, both network sockets, web page, 44.1 and 48 kHz. **The ball of the eight outputs is only likely,** see below: they may stay silent, or play something else than expected. Nothing connected at the first start.
-- **We ask for no gain and no 48 V, and 48 V is not ours to stop:** what is said above holds here too. R1 goes to L1 and N19, and K2 and N20 come back to W1, by plain logic without a clock, as in the original.
+- **Gain and 48 V are made by the original controller, and 48 V is not ours to stop:** what is said above holds here too. R1 goes to L1 and N19, and K2 and N20 come back to W1, by plain logic without a clock, as in the original.
   In the original nothing else hangs on these balls either: no lock, no register, no lamp. So the FPGA cannot tell the controller when to speak there, and **the controller alone decides about 48 V.**
 - What the controller gets from the FPGA: the version, `0x80030002`; the state in register `0x0F`; the PLL behind 2 in register `0x0B`; and messages, in memories at `0x42000` and `0x52000` that only the
-  AES50 receivers of the original fill. A DL32 sets gain and 48 V by such a message and starts with all of it off; a DL16 likely does the same. Our program sends one that asks for nothing, and the gateware
-  puts zeros in the place of every word that could ask for something.
+  AES50 receivers of the original fill. A DL32 sets gain and 48 V by such a message and starts with all of it off; a DL16 likely does the same. Our program sends one at the start that asks
+  for 48 V nowhere and for 0 dB, and another one at each change.
 - Headphones (with the reset of their converter) and ADAT are held low. AES50 and ULTRANET are not used; their balls are inputs.
 - Which socket is port A is only likely. The network chips are not known; the image [looks for them at every start](../../docs/lineup.md#the-network-chips-of-the-lattice-boards).
   If the page says `up` without a speed at both ports, with a cable in one only, it has not found two: then use port A, because with SoundGrid a cable in B alone gives no network.

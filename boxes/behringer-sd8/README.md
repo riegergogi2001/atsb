@@ -4,7 +4,7 @@
 
 8 microphone inputs, 8 line outputs. ATSB Flasher shows which hardware revision you have.
 
-**Revision B** (Lattice FPGA): ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6, level Test, up to 48 kHz. **These two versions are simulated only.** They close two faults that owners of real ones found
+**Revision B** (Lattice FPGA): ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6, level Test, up to 48 kHz. **SoundGrid 1.7.2 starts on a real one:** network, clock, 0 V at all inputs after the start, and the way back. 48 V on, gain and sound were not tried with it yet, and AoIP 0.3.6 is simulated only. They close two faults that owners of real ones found
 in 1.7.0 or in a build of their own ([issue 4](https://github.com/riegergogi2001/atsb/issues/4), [issue 6](https://github.com/riegergogi2001/atsb/issues/6)): no link and no web page, and input 1 at input 9. Do not use 1.7.0 and 0.3.4 on it.
 The way back to the original 3.1 worked for both. What was seen, by whom, and what to look at now: [test list](docs/test-list-rev-b.md).
 

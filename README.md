@@ -42,10 +42,11 @@ Every box below has two firmwares of ours, and ATSB Flasher switches between the
 | [Midas DL32](boxes/midas-dl32/README.md) | A | 32 / 16 | up to 48 kHz | yes, by its own controller | An earlier SoundGrid, 1.6.2. The newer 1.7.0 and AoIP are simulated only |
 | [Behringer S32](boxes/behringer-s32/README.md) | B | 32 / 16 | up to 96 kHz | yes | Earlier versions, written with other tools. The ones of now are simulated only |
 | [Behringer S32](boxes/behringer-s32/README.md#old-revision-with-the-xilinx-fpga) | A | 32 / 16 | up to 48 kHz | yes, by its own controller | No, simulated only |
-| [Midas DL32](boxes/midas-dl32/README.md) | B | 32 / 16 | up to 48 kHz | yes, by its own controller | No, simulated only |
-| Behringer [SD8](boxes/behringer-sd8/docs/test-list-rev-b.md) and [SD16](boxes/behringer-sd16/README.md) | B | 8 / 8, 16 / 8 | up to 48 kHz | not yet: meant to be locked off, not measured with this version | No, simulated only |
-| [Midas DL8](boxes/midas-dl8/README.md) | one type | 8 / 8 | up to 48 kHz | not yet: meant to be locked off, not measured with this version | No, simulated only |
-| [Behringer S16](boxes/behringer-s16/README.md), [Midas DL16](boxes/midas-dl16/README.md) | A and B | 16 / 8 | up to 48 kHz | not from us | No, simulated only |
+| [Midas DL32](boxes/midas-dl32/README.md) | B | 32 / 16 | up to 48 kHz | yes, by its own controller | Ours of now: no, simulated only. AoIP 0.3.5 had no clock and no sound on one, and an owner has sound with a build of their own: [issue 11](https://github.com/riegergogi2001/atsb/issues/11) |
+| [Behringer SD8](boxes/behringer-sd8/docs/test-list-rev-b.md) | B | 8 / 8 | up to 48 kHz | **unlocked, test with caution:** [measure first](boxes/behringer-sd16/soundgrid/CHANGELOG.md) | **SoundGrid 1.7.2 starts on one:** network on both ports, clock, 0 V at all inputs after the start, and the way back. Not tried yet: 48 V on, gain, sound with this version. AoIP is simulated only |
+| [Behringer SD16](boxes/behringer-sd16/README.md) | B | 16 / 8 | up to 48 kHz | **unlocked, test with caution:** [measure first](boxes/behringer-sd16/soundgrid/CHANGELOG.md) | No, simulated only |
+| [Midas DL8](boxes/midas-dl8/README.md) | one type | 8 / 8 | up to 48 kHz | **unlocked, test with caution:** [measure first](boxes/behringer-sd16/soundgrid/CHANGELOG.md) | No, simulated only |
+| [Behringer S16](boxes/behringer-s16/README.md), [Midas DL16](boxes/midas-dl16/README.md) | A and B | 16 / 8 | up to 48 kHz | **unlocked, test with caution:** [measure first](boxes/behringer-sd16/soundgrid/CHANGELOG.md) | No, simulated only |
 | Midas touring boxes: DL151 to DL155, DL231, DL251, DL252, DL351, DL431, DL451 | | | | | **Planned**, without a date. No firmware yet: [plan](docs/midas-touring-plan.md) |
 
 **Versions, tests and limits of each one: [all stageboxes](boxes/README.md).** ATSB Flasher shows the same before it writes. **Proven** there means that exactly this firmware has run on a real unit of the same model and revision, **Test** is everything else. Neither says that
@@ -68,7 +69,7 @@ and a firmware for another box or revision is refused.
 |---|---|
 | Behringer SD8, revision A | The first run of SoundGrid 1.7.0 and AoIP 0.3.4 on a real box: [test list](boxes/behringer-sd8/docs/test-list.md) |
 | Behringer SD16, revision A | The first run of SoundGrid 1.7.0, with the [test of a patch](boxes/behringer-sd16/soundgrid/docs/hardware-checklist.md#test-of-a-patch), and of AoIP 0.3.4. AoIP 0.3.2 with other Dante devices, best with a genuine redundant one: inputs, gain, 48 V, long runs |
-| Behringer SD8 and SD16, revision B | **The first run of SoundGrid 1.7.2 or AoIP 0.3.6, with gain and 48 V: measure first**: [test list](boxes/behringer-sd8/docs/test-list-rev-b.md) |
+| Behringer SD8 and SD16, revision B | SD8: SoundGrid 1.7.2 has started on a real one. **Next: 48 V at one input at a time with all others measured, then gain and sound**, and the first run of AoIP 0.3.6. SD16: the first run of either. [Test list](boxes/behringer-sd8/docs/test-list-rev-b.md) |
 | Behringer S32, revision B (Lattice) | **The first run from ATSB Flasher, on either kind of this S32, and the way back to the original**: nobody has reported any of it yet. Write the original first, then ours, then the original again: [what to look at](boxes/behringer-s32/docs/usb-image.md#open-questions-for-somebody-with-a-real-s32), [hardware test](boxes/behringer-s32/s32flex-plus/aoip/docs/hardware-test.md) |
 | Behringer S32, revision A (Xilinx) | The first write of a real one, the original first: [what is known](boxes/behringer-s32/README.md#old-revision-with-the-xilinx-fpga) |
 | Midas DL32, both revisions | Revision A: the first run of SoundGrid 1.7.0, with the [test of a patch](boxes/behringer-sd16/soundgrid/docs/hardware-checklist.md#test-of-a-patch). **Revision B: the first run of AoIP 0.3.6 or SoundGrid 1.7.2**, which are to have a clock and sound. [What is known](boxes/midas-dl32/README.md) |
