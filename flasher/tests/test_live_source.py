@@ -10,7 +10,7 @@ from atsb.live import web_source
 from atsb.live.web_api import Page
 from atsb.live.web_source import WebSource
 from atsb.platform.networks import Port
-from simulated_web import WebBox, WebNetwork
+from simulated_web import MODELS, WebBox, WebNetwork
 
 
 @pytest.fixture
@@ -25,7 +25,7 @@ def follow(tmp_path, monkeypatch):
     running = []
 
     def start(net):
-        s = WebSource(State(tmp_path / "state"), "behringer-sd16", "SD16", net.fetch, net.ports)
+        s = WebSource(State(tmp_path / "state"), MODELS, net.fetch, net.ports)
         running.append(s)
         s.start()
         return s
@@ -52,6 +52,21 @@ def test_every_box_is_followed_with_its_own_levels(follow, count):
     assert wait(lambda: {b.key: b.levels["in", 1] for b in s.boxes()} == {
         b.mac: float(-3 if not i else -10 - i) for i, b in enumerate(boxes)})
     assert {b.mode for b in s.boxes()} == ({"SoundGrid", "AoIP"} if count > 1 else {"SoundGrid"})
+
+
+@pytest.mark.parametrize("aoip, says, inputs, model", [
+    (False, "Dec 22 2026, 12:00:00 (sd8-soundgrid 2)", 8, "behringer-sd8"), (False, "Dec 26 2026, 12:00:00 (s32a-soundgrid 1)", 32, "behringer-s32"),
+    (True, "SD8-010203", 8, "behringer-sd8"), (True, "SD16-010203", 16, "behringer-sd16"),
+    (True, "Stage left", 8, "behringer-sd8"), (True, "Drums", 32, "midas-dl32")])
+def test_a_box_is_drawn_as_the_model_that_it_says(follow, aoip, says, inputs, model):
+    """An SD8 was drawn as an SD16 (public issue 10). A name that somebody gave to a box with AoIP says no model: then the number of inputs does."""
+    box = WebBox(1, aoip=aoip)
+    (box.details if aoip else box.state)["name" if aoip else "firmware"] = says
+    for key in ("gain", "p48", "in"):
+        box.state[key] = (box.state[key] * 2)[:inputs]
+    s = follow(WebNetwork(box))
+    assert wait(lambda: s.boxes())
+    assert (s.boxes()[0].model, len(s.boxes()[0].preamps)) == (model, inputs)
 
 
 def test_how_much_is_asked(follow):

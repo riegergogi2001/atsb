@@ -177,7 +177,7 @@ switch and the LEDs is in its own guide.
 
 ## Live
 
-**Live** at the top shows the running SD16 boxes of your network: the level at every socket, gain and 48 V of the inputs, sample rate, clock,
+**Live** at the top shows the running boxes of your network that have ATSB for SoundGrid or AoIP, each drawn as its own model: the level at every socket, gain and 48 V of the inputs, sample rate, clock,
 port and lost packets. It is read only: nothing can be changed from here. The network is used only while this side is open.
 
 1. Connect the computer by cable to the network of the box. It needs an IP address there, as for the

@@ -10,6 +10,7 @@ from ipaddress import IPv4Address, IPv4Interface
 from atsb.live.web_api import NoStagebox, Page
 from atsb.platform.networks import Port
 
+MODELS = {"SD8": "behringer-sd8", "SD16": "behringer-sd16", "S32": "behringer-s32", "DL32": "midas-dl32"}
 STATE = {"firmware": "Dec 22 2026, 12:00:00 (sd16-soundgrid 2)", "safe": 0, "locked": 2, "lv1": 1, "clock": 3, "rate": 96000, "identify": 0, "damaged": 0,
          "gaps": 0, "silence": 0, "reserve": [40, 255, 255, 255], "gain": [24, 30, 12, 0, 40, 18, 22, 10] * 2,
          "p48": [1, 0, 0, 0, 1, 0, 0, 0] * 2, "ref": [24] * 8, "lv1gain": [24] * 16, "lv1p48": [0] * 16,

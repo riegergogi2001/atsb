@@ -3,6 +3,9 @@
 mode, the other one calls itself by its `label`."""
 from __future__ import annotations
 
+import re
+from collections.abc import Mapping
+
 from .source import DASH, LiveBox
 from .web_api import RATES, Details, State
 
@@ -33,6 +36,18 @@ def _host(s: State) -> tuple[str, str]:
 
 def _faults(s: State) -> str:
     return ", ".join(f"{n} {one if n == 1 else many}" for n, one, many in ((s.damaged, "damaged packet", "damaged packets"), (s.gaps, "gap", "gaps")) if n)
+
+
+# A box that says no model we know, such as one with AoIP that somebody renamed: at least the sockets are right.
+BY_INPUTS = {8: "SD8", 16: "SD16", 32: "DL32"}
+
+
+def model_of(s: State, d: Details, models: Mapping[str, str]) -> str:
+    """Which of `models` a box is: the build of SoundGrid names it, "(sd8-soundgrid 2)", and so does the network name of AoIP, "SD8-1a2b3c", until somebody changes it."""
+    build = re.search(r"\((\w+)-soundgrid", s.firmware)
+    said = (build[1] if build else d.name.partition("-")[0]).upper()
+    said = "S32" if said == "S32A" else said             # the older S32 has a build name of its own
+    return said if said in models else BY_INPUTS.get(len(s.inputs), "SD16")
 
 
 def live_box(model: str, name: str, address: str, s: State, d: Details, present: bool) -> LiveBox:

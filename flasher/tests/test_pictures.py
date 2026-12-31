@@ -13,7 +13,7 @@ from atsb.operations.base import Event  # noqa: E402
 from atsb.live.web_source import WebSource  # noqa: E402
 from atsb.ui.one_click import State  # noqa: E402
 from simulated import SimulatedStagebox  # noqa: E402
-from simulated_web import WebBox, WebNetwork  # noqa: E402
+from simulated_web import MODELS, WebBox, WebNetwork  # noqa: E402
 
 SD16 = "boxes/behringer-sd16"
 SD8_AOIP = "boxes/behringer-sd8/aoip/0.3.6-b.json"
@@ -96,7 +96,7 @@ def test_live_side(gui):
     for i, b in enumerate(boxes):
         b.play(i + 1)
     net, page = WebNetwork(boxes[0]), gui.w.home.live
-    page.web = WebSource(gui.w.s.state, "behringer-sd16", "SD16", net.fetch, net.ports)
+    page.web = WebSource(gui.w.s.state, MODELS, net.fetch, net.ports)
     page.sources = [page.web]
     gui.w.s.state.set_setting("live_names", dict(zip([b.mac for b in boxes], ["Stage left", "Stage right", "Drums"], strict=True)))
     gui.connect()

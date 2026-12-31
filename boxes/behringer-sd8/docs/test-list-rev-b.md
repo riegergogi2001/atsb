@@ -14,8 +14,9 @@ For the newer SD8 with the Lattice FPGA, and **ATSB Flasher 0.14.2 or newer**. 0
 | LV1 finds the box, but port A blinks red as without a link and the page never opens | SoundGrid 1.7.0 | issue 4 |
 | A microphone in input 1 shows up at input 9 | SoundGrid 1.7.0 | issue 4 |
 | Sound from an input to an output at 48 kHz, after two changes of the owner: port B's network chip told to answer at its own address only, and the inputs read from the other line | own build from our revision B files | issue 6 |
+| **Steps 6 to 9 passed:** link and page on port A and on port B, PLL 48,000 Hz, no packet lost or damaged, 0 V at all 8 inputs with the lock on, and the original 3.1 with a WING again. Line signals clipped, about 10 dB louder by ear than with the original: with the lock on the gain of LV1 does not reach the preamps | SoundGrid 1.7.1, multimeter | issue 4 |
 
-**Two faults of ours are behind that**, in SoundGrid 1.7.0 and AoIP 0.3.4, both closed since SoundGrid 1.7.1 and AoIP 0.3.5: the network chips, and the inputs. **SoundGrid 1.7.2 and AoIP 0.3.6** also have gain and 48 V. **These two versions are simulated only: nobody has run them on a real box yet.** You may be the first.
+**Two faults of ours are behind the red port and the wrong input**, in SoundGrid 1.7.0 and AoIP 0.3.4, both closed since SoundGrid 1.7.1 and AoIP 0.3.5: the network chips, and the inputs. **SoundGrid 1.7.2 and AoIP 0.3.6** also have gain and 48 V. **These two versions are simulated only: nobody has run them on a real box yet.** You may be the first.
 Open: another owner heard nothing at the outputs with 1.7.0, saw no routes in LV1 with the box as clock master, and errors that kept rising with another device as master. It may come from the missing link, and only a real box can tell. So look at that in part D.
 Use only a box that you can afford to lose.
 

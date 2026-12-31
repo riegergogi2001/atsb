@@ -1,5 +1,10 @@
 # Changelog of ATSB Flasher
 
+## 0.14.5, 2026-12-31
+
+- **Live draws every box as its own model.** An SD8 was shown with the front of an SD16 and 16 inputs ([issue 10](https://github.com/riegergogi2001/atsb/issues/10)). Only the drawing was wrong: Live reads and never changes a box. A box with AoIP that you renamed no longer says its model; it is drawn by its number of inputs.
+- The firmware inside is the same as in 0.14.4.
+
 ## 0.14.4, 2026-12-31
 
 - **CAUTION: gain and 48 V are unlocked on every box.** They were locked off, or never asked for, on the Behringer SD8 and SD16 of revision B, the S16, and the Midas DL8 and DL16. **ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6** have them, simulated only. Measure before you connect anything: [three steps](../boxes/behringer-sd16/soundgrid/CHANGELOG.md).

@@ -9,7 +9,7 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from ipaddress import IPv4Address
@@ -18,7 +18,7 @@ from ..platform import networks
 from . import web_api
 from .source import LiveBox, Source
 from .web_api import Details, NoStagebox, Page, State
-from .words import live_box
+from .words import live_box, model_of
 
 log = logging.getLogger(__name__)
 FIXED = (IPv4Address("192.168.10.100"), IPv4Address("192.168.11.99"))      # what the switch of the box or its firmware can choose
@@ -44,10 +44,10 @@ class _Box:
 
 
 class WebSource(Source):
-    def __init__(self, state, model: str, name: str, fetch: Callable[[IPv4Address, Page], dict] = web_api.get, ports=None):
-        """`state`: keeps the addresses of boxes on this computer. `model`, `name`: the box that has this interface. `fetch`,
+    def __init__(self, state, models: Mapping[str, str], fetch: Callable[[IPv4Address, Page], dict] = web_api.get, ports=None):
+        """`state`: keeps the addresses of boxes on this computer. `models`: the id of each box definition by its model, such as SD8. `fetch`,
         `ports`: replaced by the tests."""
-        self._store, self._model, self._name, self._fetch = state, model, name, fetch
+        self._store, self._models, self._fetch = state, models, fetch
         self._ports = ports or (lambda: networks.ports())
         self._lock = threading.Lock()
         self._boxes: dict[str, _Box] = {}           # by MAC
@@ -77,8 +77,8 @@ class WebSource(Source):
     def boxes(self) -> tuple[LiveBox, ...]:
         now = time.monotonic()
         with self._lock:
-            return tuple(live_box(self._model, self._name, str(b.address), b.state, b.details, now - b.heard < GONE)
-                         for b in self._boxes.values())
+            return tuple(live_box(self._models[m], m, str(b.address), b.state, b.details, now - b.heard < GONE)
+                         for b in self._boxes.values() for m in [model_of(b.state, b.details, self._models)])
 
     def other_ports(self) -> list[tuple[networks.Port, bool]]:
         """The ports that are searched only when the user says so, and whether he did."""

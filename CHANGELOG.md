@@ -14,6 +14,11 @@ the repository as a whole.
 | S32Flex+ SoundGrid and AoIP, sources for the Behringer S32 | [its changelog](boxes/behringer-s32/s32flex-plus/CHANGELOG.md) |
 | ATSB VSC, the virtual sound card for the Mac | [its page](mac-aoip/README.md) |
 
+## ATSB Flasher 0.14.5, 2026-12-31
+
+- **Live draws every box as its own model**: an SD8 was shown as an SD16 ([issue 10](https://github.com/riegergogi2001/atsb/issues/10)). The firmware is the same as in 0.14.4.
+- The first real SD8 of revision B passed the [test list](boxes/behringer-sd8/docs/test-list-rev-b.md) up to the way back, with SoundGrid 1.7.1.
+
 ## ATSB Flasher 0.14.4, 2026-12-31
 
 - **CAUTION: gain and 48 V are unlocked on every box.** They were locked off, or never asked for, on the Behringer SD8 and SD16 of revision B, the S16, and the Midas DL8 and DL16. **ATSB for SoundGrid 1.7.2 and ATSB for AoIP 0.3.6** have them, simulated only. Measure before you connect anything: [three steps](boxes/behringer-sd16/soundgrid/CHANGELOG.md).

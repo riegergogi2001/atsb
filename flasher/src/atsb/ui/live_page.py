@@ -71,8 +71,10 @@ class LivePage(QWidget):
         """`sources`: instead of the web interfaces of the boxes, for the tests."""
         super().__init__()
         self.s = services
-        box = next((d for d in services.registry.devices if d.live_status), None)
-        self.web = WebSource(services.state, box.id, box.model) if box else None
+        devices = services.registry.devices
+        box = next((d for d in devices if d.live_status), None)      # drawn while there is none
+        # The interface is the same on every box with a firmware of ours, and the box says which one it is.
+        self.web = WebSource(services.state, {d.model: d.id for d in devices if d.enabled}) if box else None
         self.sources: list[Source] = sources if sources is not None else [self.web] if self.web else []
         self._boxes: tuple[LiveBox, ...] = ()
         self._open: str | None = None               # key of the box that is large

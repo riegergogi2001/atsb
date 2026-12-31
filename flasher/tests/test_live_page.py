@@ -12,7 +12,7 @@ from atsb.ui import live_page  # noqa: E402
 from atsb.live.web_source import WebSource  # noqa: E402
 from atsb.ui.front_view import SEGMENTS, level_text, lit_segments  # noqa: E402
 from atsb.ui.live_page import ALL, NOTHING, ONE  # noqa: E402
-from simulated_web import WebBox, WebNetwork  # noqa: E402
+from simulated_web import MODELS, WebBox, WebNetwork  # noqa: E402
 
 
 @pytest.fixture
@@ -27,7 +27,7 @@ def live(services, open_window, usb, monkeypatch):  # noqa: F811
     def start(*boxes, open_=True):
         d = open_window(services)
         d.page, d.net = d.w.home.live, WebNetwork(*boxes)
-        d.page.web = WebSource(services.state, "behringer-sd16", "SD16", d.net.fetch, d.net.ports)
+        d.page.web = WebSource(services.state, MODELS, d.net.fetch, d.net.ports)
         d.page.sources = [d.page.web]
         if open_:
             d.click("Live")

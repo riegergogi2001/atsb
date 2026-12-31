@@ -46,6 +46,7 @@ class State:
     p48: tuple[int, ...]
     inputs: tuple[int, ...]
     outputs: tuple[int, ...]
+    firmware: str = ""          # the build, which names the box in SoundGrid
 
 
 @dataclass(frozen=True)
@@ -131,7 +132,7 @@ def state(d: dict) -> State:
     return State(_text(d, "label") if "label" in d else None, _number(d, "clock", 0, 3),
                  _number(d, "rate", 0, 1_000_000), bool(_number(d, "lv1", 0, 1)) if "lv1" in d else None,
                  (sum(x == 3 for x in streams), len(streams)) if streams else None, _number(d, "damaged", 0, 1 << 32, 0),
-                 _number(d, "gaps", 0, 1 << 32, 0), gain, p48, inputs, outputs)
+                 _number(d, "gaps", 0, 1 << 32, 0), gain, p48, inputs, outputs, _text(d, "firmware"))
 
 
 def details(d: dict) -> Details:
